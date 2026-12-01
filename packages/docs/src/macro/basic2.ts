@@ -101,15 +101,21 @@ export const basicPagesPartTwo: MacroDocPage[] = [
         blocks: [
           {
             type: 'example',
+            title: '最简单的横线（LN 单独一段）',
+            code: '5,6;\nLN;\n1,2;',
+            note: '`LN` 单独占一个分号段，不包进行里；它贴在**前一行**的下边缘，并按上下相邻行的可见图元确定跨度。',
+          },
+          {
+            type: 'example',
             title: '上下相邻图元的默认跨度',
             code: 'GRID(\n  KV(columns, 5),\n  ROW(MM(5), MM(6)),\n  LINE,\n  ROW(MM(1), MM(2), MM(3))\n)',
-            note: '省略 `span` 时，横线会从上下相邻行的最左可见图元延伸到两行的最右边界。',
+            note: '这里需要 `columns` 配置，因此写显式 `GRID`。省略 `span` 时，横线会从上下相邻行的最左可见图元延伸到两行的最右边界。',
           },
           {
             type: 'example',
             title: '显式贯穿整个场景',
             code: 'GRID(\n  KV(columns, 4),\n  ROW(MM(5)),\n  LINE(KV(span, full))\n)',
-            note: '需要覆盖内容之外的空列时，显式使用 `span=full`，横线会从第 0 列延伸到第 4 列。',
+            note: '需要覆盖内容之外的空列时，显式使用 `span=full`，横线会从第 0 列延伸到第 4 列。跨度是横线自己的配置，简易写法里的 `LN` 无法携带。',
           },
           {
             type: 'example',
@@ -261,20 +267,20 @@ export const basicPagesPartTwo: MacroDocPage[] = [
         blocks: [
           {
             type: 'example',
-            title: '单输入短除法：60 = 2 × 2 × 3 × 5',
-            code: 'GRID(\n  ROW(MM(2), DIV, VALUE(60)),\n  ROW(MM(2), DIV, VALUE(30)),\n  ROW(MM(3), DIV, VALUE(15)),\n  ROW(VALUE(5))\n)',
-            note: '前三行是过程行，最后一行是不含 DIV 的底行；阶梯、竖线和横线都由编译器生成。',
+            title: '单输入短除法（简易写法）：60 = 2 × 2 × 3 × 5',
+            code: '2,DIV,VALUE(60);\n2,DIV,VALUE(30);\n3,DIV,VALUE(15);\nVALUE(5);',
+            note: '前三行是过程行，最后一行是不含 DIV 的底行；阶梯、竖线和横线都由编译器生成。除数格直接写裸数字，解析时补成 `MM(2)`。',
           },
           {
             type: 'example',
             title: '多输入公因数：60 与 84',
-            code: 'GRID(\n  ROW(MM(2), DIV, VALUE(60), VALUE(84)),\n  ROW(MM(2), DIV, VALUE(30), VALUE(42)),\n  ROW(MM(3), DIV, VALUE(15), VALUE(21)),\n  ROW(VALUE(5), VALUE(7))\n)',
+            code: '2,DIV,VALUE(60),VALUE(84);\n2,DIV,VALUE(30),VALUE(42);\n3,DIV,VALUE(15),VALUE(21);\nVALUE(5),VALUE(7);',
             note: '右侧两个 VALUE 组会各自右对齐，组间保留半格空隙。',
           },
           {
             type: 'code',
-            title: '等价的顶层简写',
-            code: '2,DIV,VALUE(60);2,DIV,VALUE(30);3,DIV,VALUE(15);VALUE(5);',
+            title: '等价的完整写法',
+            code: 'GRID(\n  ROW(MM(2), DIV, VALUE(60)),\n  ROW(MM(2), DIV, VALUE(30)),\n  ROW(MM(3), DIV, VALUE(15)),\n  ROW(VALUE(5))\n)',
           },
         ],
       },
@@ -341,7 +347,7 @@ export const basicPagesPartTwo: MacroDocPage[] = [
             items: [
               { title: 'VALUE · 数值组', text: '理解右侧数值组如何逐位展开与右对齐。', to: '/macro-rules/value' },
               { title: 'GRID · 网格根节点', text: '查看场景级尺寸与留白配置。', to: '/macro-rules/grid' },
-              { title: '录入示例', text: '查看短除法完整版与语法糖版对照。', to: '/macro-rules/examples' },
+              { title: '录入示例', text: '查看短除法完整版与简易写法对照。', to: '/macro-rules/examples' },
             ],
           },
         ],
@@ -424,14 +430,14 @@ export const basicPagesPartTwo: MacroDocPage[] = [
         blocks: [
           {
             type: 'example',
-            title: '两位数数值组',
-            code: 'GRID(\n  ROW(MM(2), DIV, VALUE(60)),\n  ROW(VALUE(30))\n)',
-            note: '过程行的 60 与底行的 30 都展开为两个数字格，并按共同右边界对齐。',
+            title: '两位数数值组（简易写法）',
+            code: '2,DIV,VALUE(60);\nVALUE(30);',
+            note: '过程行的 60 与底行的 30 都展开为两个数字格，并按共同右边界对齐；分号段自动补出 `ROW`。',
           },
           {
             type: 'example',
             title: '两个数值组',
-            code: 'GRID(\n  ROW(MM(2), DIV, VALUE(60), VALUE(84)),\n  ROW(MM(2), DIV, VALUE(30), VALUE(42)),\n  ROW(VALUE(15), VALUE(21))\n)',
+            code: '2,DIV,VALUE(60),VALUE(84);\n2,DIV,VALUE(30),VALUE(42);\nVALUE(15),VALUE(21);',
             note: '每一行都有两个组；组与组之间自动保留半格空隙。',
           },
         ],

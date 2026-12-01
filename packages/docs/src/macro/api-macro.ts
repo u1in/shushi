@@ -18,7 +18,7 @@ export const compileMacroPage = compilePage({
   navLabel: 'compileMacro',
   kicker: 'API · MACRO COMPILER',
   group: 'api',
-  summary: '把完整宏源码一次解析并编译为渲染器可以直接消费的 GridScene。',
+  summary: '把宏源码（简易写法或完整写法都行）一次解析并编译为渲染器可以直接消费的 GridScene。',
   sections: [
     { id: 'name', title: '名称', blocks: [{ type: 'paragraph', text: '`compileMacro`：宏源码的一步式编译入口。' }] },
     {
@@ -77,7 +77,11 @@ console.log(scene.elements.length, themedScene.elements.length) // 文本与线�
           type: 'table',
           columns: ['项目', '类型', '说明'],
           rows: [
-            ['`source`', '`string`', '完整宏源码；允许使用顶层分号行、方括号 CELL 简写和零参数省略。'],
+            [
+              '`source`',
+              '`string`',
+              '可编译的宏源码，简易写法与完整写法都接受；顶层分号行、方括号 CELL 简写和零参数省略会在解析阶段还原。',
+            ],
             [
               '`options.colorTheme`',
               '`AutoColorTheme`',

@@ -135,15 +135,15 @@ export const basicPagesPartOne: MacroDocPage[] = [
         blocks: [
           {
             type: 'example',
-            title: '最小网格',
-            code: 'GRID(\n  ROW(MM(1), MM(2)),\n  ROW(MM(3), MM(4))\n)',
-            note: '省略 `columns`，按两列推导；两行都默认右对齐。',
+            title: '没有配置时：省略整个 GRID',
+            code: '1,2;\n3,4;',
+            note: '两行都默认右对齐，列数按 2 自动推导。这是文档默认的简易写法，解析时会自动补出 `GRID(ROW(...), ROW(...))`。',
           },
           {
             type: 'example',
-            title: '显式尺寸与辅助网格',
+            title: '需要场景配置时才写显式 GRID',
             code: 'GRID(\n  KV(columns, 4),\n  KV(unitWidth, 36),\n  KV(unitHeight, 52),\n  KV(paddingX, 28),\n  KV(paddingY, 16),\n  KV(showGrid, true),\n  ROW(MM(1), MM(2)),\n  ROW(MM(3), MM(4))\n)',
-            note: '`columns=4` 让两列内容整体右对齐到第 3、4 列；`showGrid` 会显示所有真实轨道。',
+            note: '简易写法没有配置入口，因此 `columns`、`unitWidth` 这类键只能写在显式 `GRID(...)` 里。`columns=4` 让两列内容整体右对齐到第 3、4 列；`showGrid` 会显示所有真实轨道。',
           },
         ],
       },
@@ -285,15 +285,15 @@ export const basicPagesPartOne: MacroDocPage[] = [
         blocks: [
           {
             type: 'example',
-            title: '短行自动右对齐',
-            code: 'GRID(\n  ROW(MM(5), MM(6), MM(7)),\n  ROW(MM(8))\n)',
-            note: '两行都按三列场景对齐；第二行只有 8，会落在最右列。',
+            title: '短行自动右对齐（简易写法）',
+            code: '5,6,7;\n8;',
+            note: '两行都按三列场景对齐；第二行只有 8，会落在最右列。分号段本身就是一行，不需要写 `ROW`。',
           },
           {
             type: 'example',
             title: '改为左对齐',
             code: 'GRID(\n  ROW(MM(5), MM(6), MM(7)),\n  ROW(MM(8), MM(9), KV(align, left))\n)',
-            note: '第一行有三格，列数推导为 3；第二行只有两格，左对齐后从第 0 列开始，而不是贴齐右侧。',
+            note: '行内对齐只能写在显式 `ROW` 上，简易写法没有行级参数。第一行有三格，列数推导为 3；第二行左对齐后从第 0 列开始。',
           },
         ],
       },
@@ -420,15 +420,15 @@ export const basicPagesPartOne: MacroDocPage[] = [
         blocks: [
           {
             type: 'example',
-            title: '数字与进位点同格',
-            code: 'GRID(\n  ROW(MM(5), CELL(MM(6), RB(1)))\n)',
-            note: '6 保持中心位置，1 落在同一格右下角；两个图元共享一个 CELL。',
+            title: '数字与进位点同格（方括号写法）',
+            code: '5,[6,RB(1)];',
+            note: '6 保持中心位置，1 落在同一格右下角；`[6,RB(1)]` 就是 `CELL(MM(6), RB(1))` 的短写。',
           },
           {
             type: 'example',
             title: '小数点与跨度',
-            code: 'GRID(\n  ROW(CELL(MM(7), DOT), CELL(MM(8), KV(columnSpan, 2), TBD()))\n)',
-            note: '第一格放了 7 和小数点；第二格跨两列，并在上边界画线。',
+            code: '[7,DOT],[8,KV(columnSpan, 2),TBD];',
+            note: '第一格放了 7 和小数点；第二格跨两列，并在上边界画线。方括号内部同样可以写 `KV` 与边框宏。',
           },
         ],
       },
@@ -558,15 +558,15 @@ export const basicPagesPartOne: MacroDocPage[] = [
         blocks: [
           {
             type: 'example',
-            title: '让 3 落在第二列',
-            code: 'GRID(\n  ROW(MM(8), MM(4), MM(2)),\n  ROW(MM(3), EMPTY(), MM(6))\n)',
-            note: '第二行的 3 占第一列，EMPTY 占第二列，6 落在第三列；两行都按三列场景对齐。',
+            title: '让 3 落在第二列（EMP 简写）',
+            code: '8,4,2;\n3,EMP,6;',
+            note: '第二行的 3 占第一列，`EMP` 占第二列，6 落在第三列；两行都按三列场景对齐。`EMP` 就是 `EMPTY()`。',
           },
           {
             type: 'example',
             title: '一次空出两列',
-            code: 'GRID(\n  ROW(MM(1), EMPTY(KV(columnSpan, 2)), MM(2))\n)',
-            note: '中间的空单元格跨两列，整行共占四列。',
+            code: '1,EMP(KV(columnSpan, 2)),2;',
+            note: '中间的空单元格跨两列，整行共占四列。需要跨度时仍然写 `EMP(...)`，只是省略了全名与空括号。',
           },
         ],
       },

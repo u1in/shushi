@@ -33,8 +33,9 @@ const visibleGroups = computed(() =>
 const singlePage = computed(() => (props.slug ? macroDocPageBySlug.get(props.slug) : undefined))
 
 const pageRoutes: Record<string, string> = {
-  intro: '/macro/语法基础',
+  intro: '/macro/入门',
   syntax: '/macro/语法基础',
+  rewrite: '/macro/完整版与简易版',
   compileMacro: '/technical/api/compileMacro',
   parseMacro: '/technical/api/parseMacro',
   completeMacro: '/technical/api/completeMacro',

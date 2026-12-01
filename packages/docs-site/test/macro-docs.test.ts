@@ -59,6 +59,7 @@ const requiredSlugs = [
   'computeCompositeArithmetic',
   'computeShortDivision',
   'syntax',
+  'rewrite',
   'grid',
   'row',
   'cell',

@@ -1,32 +1,33 @@
 import type { MacroDocPage } from './types'
 
 /**
- * “实践”分组：用各类运算的真实竖式对照完整命令与语法糖，
+ * “实践”分组：用各类运算的真实竖式对照完整命令与简易写法，
  * 最后集中列出容易踩坑的规则。所有 compare 左侧与右侧必须输出同一个 GridScene。
  */
 export const practicePages: MacroDocPage[] = [
   {
     slug: 'examples',
-    title: '录入示例：完整版与语法糖版对照',
+    title: '录入示例：简易写法与完整版对照',
     navLabel: '录入示例',
     kicker: 'PRACTICE · REWRITE',
     group: 'practice',
-    summary: '同一道竖式可以先写成完整命令，再压缩成语法糖版。下面四组例子输出完全相同的 GridScene，适合逐段对照学习。',
+    summary:
+      '日常录入用右侧的简易写法；需要排查结构或补场景配置时，再看左侧的完整命令。下面四组例子输出完全相同的 GridScene。',
     sections: [
       {
         id: 'why',
-        title: '为什么先写完整版',
+        title: '两套写法各用在哪',
         blocks: [
           {
             type: 'paragraph',
-            text: '完整版把每一个 `GRID`、`ROW`、`CELL` 都写出来，结构边界最清楚。语法糖版省略的是重复的包裹，不是结构本身；先写完整版能帮助你确认每一行的列数、同格关系和横线位置。',
+            text: '简易写法省掉的是重复的包裹，不是结构本身：一行一段、逗号分格、`[]` 同格。完整版把每个 `GRID`、`ROW`、`CELL` 都写出来，结构边界最清楚，适合排查“列数不对”“横线贴错行”这类问题。',
           },
           {
             type: 'list',
             items: [
-              '完整版适合调试：报错时能直接看出是哪一层结构出了问题。',
-              '语法糖版适合日常录入：分号分行、方括号同格、零参数省略都能显著缩短源码。',
-              '两者可以混用，但必须遵守各自的边界：方括号可以出现在显式 GRID 中，分号行不能和显式 GRID 混用。',
+              '日常录入用简易写法：分号分行、方括号同格、零参数省略都能显著缩短源码。',
+              '调试和补配置时用完整版：报错能直接定位到哪一层结构，`KV` 也只有完整版能写。',
+              '两者可以部分共存：方括号可以出现在显式 `GRID` 中，但分号行不能和显式 `GRID` 混用。',
               '页面下方的每个对照都经过编译测试，左右两侧的列、行、元素与位置完全一致。',
             ],
           },
@@ -38,14 +39,14 @@ export const practicePages: MacroDocPage[] = [
         blocks: [
           {
             type: 'paragraph',
-            text: '加法需要逐位对齐，并在进位位置使用 `RB(1)`。完整版把每个进位点写进独立的 `CELL`，语法糖版用方括号完成同样的组合。',
+            text: '加法需要逐位对齐，并在进位位置使用 `RB(1)`。日常写法直接用方括号把进位点与数字放进同一格；完整版把每个进位点展开成独立的 `CELL`。',
           },
           {
             type: 'compare',
-            leftTitle: '完整命令版',
+            leftTitle: '完整版（可读）',
             leftCode:
               'GRID(\n  ROW(MM(3), MM(5), MM(6)),\n  ROW(MM(+), CELL(MM(2), RB(1)), CELL(MM(7), RB(1)), MM(8)),\n  LINE,\n  ROW(MM(6), MM(3), MM(4))\n)',
-            rightTitle: '语法糖版',
+            rightTitle: '简易写法（推荐）',
             rightCode: '3,5,6;\n+,[2,RB(1)],[7,RB(1)],8;\nLN;\n6,3,4;',
             note: '首行 3 5 6 右对齐到四列；第二行的 + 和结果 8 都是独立单元格，只有进位点与数字同格。',
           },
@@ -53,7 +54,7 @@ export const practicePages: MacroDocPage[] = [
       },
       {
         id: 'multiplication',
-        title: '乘法：97 × 89 = 8633',
+        title: '乘法：97 × 89 = 8633（本例必须用完整版）',
         blocks: [
           {
             type: 'paragraph',
@@ -61,13 +62,13 @@ export const practicePages: MacroDocPage[] = [
           },
           {
             type: 'compare',
-            leftTitle: '完整命令版',
+            leftTitle: '完整版（可读）',
             leftCode:
               'GRID(\n  KV(lineSpan, full),\n  ROW(MM(9), MM(7)),\n  ROW(MM(×), CELL(MM(8), RB(6)), MM(9)),\n  LINE,\n  ROW(MM(8), MM(7), MM(3)),\n  ROW(CELL(MM(7), RB(1)), CELL(MM(7), RB(1), RT(5)), MM(6), EMPTY()),\n  LINE,\n  ROW(MM(8), MM(6), MM(3), MM(3))\n)',
-            rightTitle: '最简版',
+            rightTitle: '完整版（最简）',
             rightCode:
               'GRID(KV(lineSpan,full),ROW(MM(9),MM(7)),ROW(MM(×),CELL(MM(8),RB(6)),MM(9)),LN,ROW(MM(8),MM(7),MM(3)),ROW(CELL(MM(7),RB(1)),CELL(MM(7),RB(1),RT(5)),MM(6),EMP),LN,ROW(MM(8),MM(6),MM(3),MM(3)))',
-            note: '多条横线共享全宽时，最简宏将 `span` 提升到根 GRID；LN 本身不需要属性。',
+            note: '这个例子需要 `KV(lineSpan, full)` 让多条横线共享全宽，简易写法没有配置入口，因此左右两侧都是完整版：左侧便于阅读，右侧是 `minifyMacro` 的输出。',
           },
         ],
       },
@@ -81,10 +82,10 @@ export const practicePages: MacroDocPage[] = [
           },
           {
             type: 'compare',
-            leftTitle: '完整命令版',
+            leftTitle: '完整版（可读）',
             leftCode:
               'GRID(\n  ROW(MM(2), DIV, VALUE(60)),\n  ROW(MM(2), DIV, VALUE(30)),\n  ROW(MM(3), DIV, VALUE(15)),\n  ROW(VALUE(5))\n)',
-            rightTitle: '语法糖版',
+            rightTitle: '简易写法（推荐）',
             rightCode: '2,DIV,VALUE(60);\n2,DIV,VALUE(30);\n3,DIV,VALUE(15);\nVALUE(5);',
             note: '短除法只有 ROW 与 VALUE，没有 LINE；横线和竖线由 DIV 自动生成。',
           },
@@ -96,14 +97,14 @@ export const practicePages: MacroDocPage[] = [
         blocks: [
           {
             type: 'paragraph',
-            text: '长除法用 `BRACKET` 画厂字弯与厂字横，用 `DOT` 标出小数点，用 `EMPTY` 对齐商与过程数字。这个例子同时使用了本页讲到的多数语法糖。',
+            text: '长除法用 `BRACKET` 画厂字弯与厂字横，用 `DOT` 标出小数点，用 `EMPTY` 对齐商与过程数字。这个例子同时使用了本页讲到的多数简易写法。',
           },
           {
             type: 'compare',
-            leftTitle: '完整命令版',
+            leftTitle: '完整版（可读）',
             leftCode:
               'GRID(\n  ROW(MM(4), MM(0), CELL(MM(9), DOT), MM(2)),\n  ROW(MM(2), MM(5), BRACKET, MM(1), MM(0), MM(2), MM(3), CELL(MM(0), DOT), MM(0)),\n  ROW(MM(1), MM(0), MM(0), EMPTY(), EMPTY(), EMPTY()),\n  LINE,\n  ROW(MM(2), MM(3), MM(0), EMPTY()),\n  ROW(MM(2), MM(2), MM(5), EMPTY()),\n  LINE,\n  ROW(MM(5), MM(0)),\n  ROW(MM(5), MM(0)),\n  LINE,\n  ROW(MM(0))\n)',
-            rightTitle: '语法糖版',
+            rightTitle: '简易写法（推荐）',
             rightCode:
               '4,0,[9,DOT],2;2,5,BRKT,1,0,2,3,[0,DOT],0;1,0,0,EMP,EMP,EMP;LN;2,3,0,EMP;2,2,5,EMP;LN;5,0;5,0;LN;0;',
             note: 'ROW 默认右对齐，因此最简版省略了只用于行首缩进的 EMP；尾部 EMP 仍保留以表达横线和列跨度。BRACKET 独占一格并自动生成厂字横；被除数末尾补 0 并标出小数点，商为 409.2。',
@@ -112,12 +113,12 @@ export const practicePages: MacroDocPage[] = [
       },
       {
         id: 'rewrite',
-        title: '如何从完整版改写为语法糖版',
+        title: '从完整版压缩成简易写法',
         blocks: [
           {
             type: 'steps',
             items: [
-              { title: '先确认列数一致', text: '找出最长行，数清每行的单元格跨度；语法糖只改写法，不应改变列数。' },
+              { title: '先确认列数一致', text: '找出最长行，数清每行的单元格跨度；简易写法只改写法，不应改变列数。' },
               {
                 title: '把 GRID 改成顶层行',
                 text: '如果不需要场景配置，删除最外层 `GRID(...)`，把每个 `ROW(...)` 改成以分号结尾的片段。',
@@ -142,7 +143,7 @@ export const practicePages: MacroDocPage[] = [
         blocks: [
           {
             type: 'table',
-            columns: ['检查项', '完整版看什么', '语法糖版看什么'],
+            columns: ['检查项', '完整版看什么', '简易写法看什么'],
             rows: [
               ['列数', '所有 ROW 的最大 `columnSpan` 之和', '最长分号行的逗号段数（考虑方括号与跨度）'],
               ['行数', '`ROW` 的数量', '普通分号段的数量；`LN` 不算行'],
@@ -166,8 +167,8 @@ export const practicePages: MacroDocPage[] = [
         blocks: [
           {
             type: 'sandbox',
-            title: '把加法语法糖版展开为完整命令',
-            task: '把左侧的加法语法糖版改写为完整命令版：保留每个进位点与横线，输出必须一致。',
+            title: '把加法简易写法展开为完整命令',
+            task: '把左侧的加法简易写法改写为完整命令版：保留每个进位点与横线，输出必须一致。',
             starter: '3,5,6;\n+,[2,RB(1)],[7,RB(1)],8;\nLN;\n6,3,4;',
             answer:
               'GRID(\n  ROW(MM(3), MM(5), MM(6)),\n  ROW(MM(+), CELL(MM(2), RB(1)), CELL(MM(7), RB(1)), MM(8)),\n  LINE,\n  ROW(MM(6), MM(3), MM(4))\n)',

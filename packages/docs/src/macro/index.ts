@@ -20,14 +20,14 @@ export type * from './types'
  * 侧边栏、页尾翻页和路由表都从这里读取，避免新增页面时漏改其中一处。
  */
 export const macroDocGroups: DocGroup[] = [
-  { id: 'guide', title: '宏语言参考', description: '宏语言的目标、基础语法与阅读路线。' },
+  { id: 'guide', title: '快速开始', description: '简易写法入门、基础语法规则，以及完整版与简易版的转换方式。' },
   { id: 'api', title: 'API 文档', description: '按常用 API 与高级 API 两个使用层级组织公共 API 参考。' },
   { id: 'basic', title: '基础宏命令', description: '结构、配置与短除法；每个宏一页。' },
   { id: 'alias', title: '别名宏', description: 'MTD、DOT 以及固定符号的专用零参数简写。' },
   { id: 'orientation', title: '方位宏命令', description: '九宫格文本定位、借位点简写与右边界文字；每个宏一页。' },
   { id: 'symbol', title: '符号与边框宏命令', description: '小数点、删除线、厂字弯与单元格边框；每个宏一页。' },
-  { id: 'sugar', title: '语法糖', description: '只改变源码写法的压缩规则；每个语法糖一页。' },
-  { id: 'practice', title: '实践与排错', description: '完整版与语法糖版对照，以及注意事项。' },
+  { id: 'sugar', title: '简易写法细则', description: '分号行、方括号与零参数省略的逐条解析规则。' },
+  { id: 'practice', title: '实践与排错', description: '简易写法与完整版对照，以及注意事项。' },
 ]
 
 /** 用户手册不再发布可编辑练习；保留旧数据文件只为兼容历史链接与测试素材。 */
