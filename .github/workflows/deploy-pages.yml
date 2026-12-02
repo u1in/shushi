@@ -86,11 +86,11 @@ jobs:
             *) exit "$status" ;;
           esac
 
-          git rm -r --ignore-unmatch -- "$skill_path"
-          mkdir -p skills
-          cp -R "$release_dir/$skill_path" "$skill_path"
+          # 发布分支只存放这一个 Skill，更新整棵文件树以同步目录迁移和文件删除。
+          git rm -r --ignore-unmatch -- .
+          cp -R "$release_dir/$skill_path/." .
           cp "$release_dir/LICENSE" LICENSE
-          git add -- LICENSE "$skill_path"
+          git add --all
           if git diff --cached --quiet; then
             echo 'Skill release is already up to date.'
             exit 0

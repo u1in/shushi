@@ -11,7 +11,7 @@ export default defineConfig({
   // Loom 在输出目录下创建 skills/，这里直接使用仓库根目录。
   output: '../..',
   // 仅配置安装地址，Skill 包内的参考资料链接仍使用相对路径。
-  installDoc: { source: 'https://github.com/u1in/shushi/tree/skill-release/skills/{{name}}' },
+  installDoc: { source: 'https://github.com/u1in/shushi/tree/skill-release' },
   plugins: [
     {
       name: 'shushi:macro-syntax-reference',
