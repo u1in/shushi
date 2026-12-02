@@ -53,7 +53,7 @@ export default defineUserConfig({
           rel: 'noopener noreferrer',
         },
         { text: '查看 API 文档', link: '/technical/api/shushi', type: 'default' },
-        { text: '查看宏命令', link: '/macro/入门', type: 'default' },
+        { text: '查看宏命令', link: '/macro/快速开始', type: 'default' },
         { text: '查看图例文档', link: '/gallery/加法', type: 'default' },
       ],
       footer: 'Copyright © 2026 u1in · 竖式·Shushi · Released under the MIT License',
@@ -81,7 +81,7 @@ export default defineUserConfig({
     sidebarDepth: 0,
     navbar: [
       { text: '文档首页', link: '/' },
-      { text: '宏命令文档', link: '/macro/入门' },
+      { text: '宏命令文档', link: '/macro/快速开始' },
       { text: 'API 文档', link: '/technical/api/shushi' },
       { text: '图例文档', link: '/gallery/加法' },
       { text: '更新日志', link: '/更新日志' },
@@ -94,7 +94,7 @@ export default defineUserConfig({
           collapsible: false,
           children: [
             { text: '文档首页', link: '/' },
-            { text: '宏命令文档', link: '/macro/入门' },
+            { text: '宏命令文档', link: '/macro/快速开始' },
             { text: 'API 文档', link: '/technical/api/shushi' },
             { text: '图例文档', link: '/gallery/加法' },
             { text: '更新日志', link: '/更新日志' },
@@ -106,6 +106,7 @@ export default defineUserConfig({
           text: '快速开始',
           collapsible: false,
           children: [
+            { text: '宏命令快速开始', link: '/macro/快速开始' },
             { text: '前言', link: '/macro/入门' },
             { text: '基础语法规则', link: '/macro/语法基础' },
             { text: '完整版 ↔ 简易版', link: '/macro/完整版与简易版' },
