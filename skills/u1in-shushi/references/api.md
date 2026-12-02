@@ -49,11 +49,11 @@ shushiCore(
 | `12 * 3`、`12 x 3`                      | `×` 的 ASCII 写法                                      |
 | `10230 ÷ 25`、`10230 / 25`              | 长除法，必须单独输入                                   |
 | `34.5 ÷ 5`、`3.45 / 0.5`                | 小数长除法，除数右移；被除数不足位数补零后继续逐位计算 |
-| `                                       | 48`                                                    | 分解质因数       |
-| `                                       | 12 18`                                                 | 自动试除求公因数 |
+| `\|48`                                  | 分解质因数                                             |
+| `\|12 18`                               | 自动试除求公因数                                       |
 | `(13)2`                                 | 十进制 13 转目标进制 2；目标进制为 2–36                |
 
-加法、减法、乘法和长除法表达式可使用非负小数；短除法仍只接受非负整数。小数加减法播放会先按当前可见数位右对齐，再按最长小数位逐个右补零；最后一个零出现后小数点对齐，每补一个 `0` 占用一步；之后才展示结果数位。结果数位完成后单独显示小数点，绝对值小于 `1` 时再补前导 `0`。小数长除法先将除数右移为整数，并同步右移被除数；后者小数位不足时在右侧补 `0` 后再逐位试商。除法不能和 `+`、`-`、`×` 混排；不符合模式时让门户抛出错误，不要在调用方偷偷改写。
+加法、减法、乘法和长除法表达式可使用非负小数。质因数分解与公因数模式要求正整数，进制转换接受非负整数。小数加减法播放会先按当前可见数位右对齐，再按最长小数位逐个右补零；最后一个零出现后小数点对齐，每补一个 `0` 占用一步；之后才展示结果数位。结果数位完成后单独显示小数点，绝对值小于 `1` 时再补前导 `0`。小数乘法省略输入左侧仅用于小数定位的零，最终积的小数点在数位计算后恢复。小数长除法先将除数右移为整数，并同步右移被除数；后者小数位不足时在右侧补 `0` 后再逐位试商。长除法必须单独输入。
 
 加、减、乘布局设置中的 `useMinimalDecimalResult` 默认是 `false`；开启后，完整小数结果末尾的一个 `0` 以 `STRIKE` 标记，`computation` 文本和播放步数保持不变。
 
@@ -182,7 +182,7 @@ shushiCore({
 
 注意：底层函数和 `shushiCore` 的长除法参数顺序是除数在前、被除数在后；字符串表达式仍按用户看到的 `被除数 ÷ 除数` 书写。
 
-`maxDecimalDigits` 只限制已有输入小数之后补出的零位：省略时默认最多补十位，传入非负整数时最多补该位数；传入 `0` 时只完成整数位试商并返回余数，未除尽时保留已计算的小数和当前余数。
+`maxDecimalDigits` 只限制已有输入小数之后补出的零位。省略时默认最多补十位，传入非负整数时最多补该位数。传入 `0` 时处理完输入中的全部数位并保留余数，整数输入只计算整数商。
 
 ### 5.5 短除法
 
@@ -255,9 +255,11 @@ unformatMacro(source)
 completeMacro(source)
 minifyMacro(source)
 minifyMacroForCopy(source)
-compileMacro(source, { colorTheme?, fontFamily? })
-createMacroAstInspection(source)
+compileMacro(source, options?: MacroCompileOptions)
+createMacroAstInspection(source, options?: MacroCompileOptions)
 ```
+
+`MacroCompileOptions` 支持 `colorTheme`、`fontFamily` 和 `showGuideGrid`。`showGuideGrid: true` 为返回的 `scene` 打开辅助网格，源码保持原样。宏命令和简易写法见[宏语法快速开始](macro-syntax.md)。
 
 计算器生成的源码复制到宏编辑器时使用：
 
@@ -278,15 +280,18 @@ const withoutStrike = inspection.removeElementStrike('grid-strike-id')
 // 使用 updated.scene 和 updated.source，不要继续使用旧结果。
 ```
 
+`source` 用于回写编辑器，`minifiedSource` 用于取得最简形式，`references[elementId]` 提供节点路径和可操作的文字、删除线信息。npm `4.2.2` 可修改已有文字和删除线。仓库的后续版本已支持把 `SQ`、`TRI`、`RND` 等固定符号替换成普通文字。固定符号位于方括号 CELL 的后续项时，回写仍保留 `MM(新文字)`。编辑前可检查引用的 `literalPath` 来判断当前版本是否允许修改。
+
 ## 8. 渲染器和网格工具
 
 ```typescript
 renderDomGrid(scene)
 renderSvgGrid(scene)
 renderSvgString(scene, { embedFont: true, fontSubset: 'arithmetic' })
-resolveGridMetrics(scene)
-getGridPositionRect(scene, position)
-getGridElementRect(scene, elementId)
+const metrics = resolveGridMetrics(scene)
+getGridPositionRect(element.position, metrics)
+getGridElementRect(element, metrics)
+getGridTextAnchor(rect, horizontalAlign, verticalAlign)
 extractVisibleTextRows(scene)
 ```
 

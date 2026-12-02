@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run --config vite.test.config.ts",
+    "predocs:dev": "npm run build --workspace @u1in/shushi-skill",
     "docs:dev": "vuepress dev ../docs --config vuepress.config.ts",
     "docs:build": "npm --prefix ../.. run quality:check && vuepress build ../docs --config vuepress.config.ts"
   },
@@ -15,6 +16,7 @@
     "@u1in/shushi-grid": "file:../grid",
     "@u1in/shushi-macro": "file:../macro",
     "@u1in/shushi-renderers": "file:../renderers",
+    "@u1in/shushi-skill": "file:../skill",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0"
   },

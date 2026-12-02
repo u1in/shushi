@@ -1,0 +1,17 @@
+{
+  "name": "@u1in/shushi-skill",
+  "description": "构建和发布 u1in-shushi Skill。",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./install-prompt": "./src/install-prompt.ts"
+  },
+  "scripts": {
+    "build": "loom build",
+    "check": "loom build --check && loom build --check-determinism"
+  },
+  "devDependencies": {
+    "@u1in/loom-core": "0.7.1"
+  }
+}

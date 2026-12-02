@@ -1,0 +1,35 @@
+---
+name: u1in-shushi
+description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi as DOM or SVG.
+metadata:
+  version: 1.0.1
+---
+
+# `u1in-shushi` Skill
+
+在宿主项目中用 `@u1in/shushi-core` 计算竖式、生成可编辑宏源码并渲染。第三方项目从这个公开 npm 包导入 API，浏览器样式从其公开 CSS 子路径导入。
+
+## 选用入口
+
+- 用户给出算式时调用 `shushi(expression, options?)`。普通加减乘从左到右计算，乘号也接受 `*`、`x`、`X`。长除法单独输入，如 `10230 ÷ 25` 或 `10230 / 25`。短除法的 `|48` 表示质因数分解，`|12 18` 表示自动试除求公因数，`(13)2` 表示转为二进制。
+- 请求已经结构化或明确要求指定短除法除数等细节时，调用 `shushiCore(request)`。结构化长除法使用 `divisor` 和 `dividend`，底层 `computeDivision` 的位置参数也按除数、被除数顺序传入。
+- 只取计算过程时使用 `compute*`；从计算过程生成源码时使用 `create*MacroSource`；手写宏使用 `compileMacro`；已有 `GridScene` 时可直接用对应渲染器。
+
+加减乘和长除法接受非负十进制小数，短除法使用整数。大数和需要保留输入小数位时使用字符串。播放竖式时，每次调整 `settings.visibleStepCount` 并由门户重新生成场景；总步数可从 `computation.calculationSteps.length` 读取。
+
+## 安装、渲染与编辑
+
+按宿主项目的包管理器安装 `@u1in/shushi-core`，然后在 Node.js 中调用 `shushi('2 + 3')` 验证。运行环境、验证命令和浏览器样式见[安装参考](references/installation.md)。
+
+门户返回 `computation`、`source`、`scene`、`rendered` 和 `inspection`。默认 `svg-string` 适用于 Node.js、SSR 和文件导出；浏览器可选 `div` 或 `svg`，需要挂载时传 `el`，并按需导入 `@u1in/shushi-core/renderer.css`。独立 SVG 可用 `embedFont: true` 嵌入内置字体。计算过程、宏源码和 `GridScene` 在渲染之前就已生成。
+
+手写宏优先用简易语法，例如 `3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;`。复制计算器生成的宏用 `minifyMacroForCopy(source)`；需要显式结构或场景配置时用 `completeMacro(source)`。可视化编辑用 `createMacroAstInspection`，编辑后把返回的 `source` 写回编辑器，再用返回的 `scene` 渲染。按当前安装版本处理固定符号编辑，细节见 [API 参考](references/api.md)。
+
+## 按需查阅
+
+- [宏语法快速开始](references/macro-syntax.md) 用于手写、编辑和排查宏源码，涵盖简易语法、宏命令、短除法和常见错误。
+- [安装参考](references/installation.md)：运行时、registry、安装验证和浏览器样式。
+- [API 参考](references/api.md)：表达式、结构化请求、宏编辑及渲染选项。
+- [公开导出](references/public-exports.md)：各层 API 和公开类型速查。
+- [实现工作流](references/workflows.md)：表达式渲染、播放、宏编辑和场景复用。
+- [故障排查](references/troubleshooting.md)：输入、渲染、宏语法和 AST 编辑。

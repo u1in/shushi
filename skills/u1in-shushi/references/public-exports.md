@@ -1,6 +1,6 @@
 # 公开导出与选择速查
 
-本文件只做 API 选择索引。完整类型以 `@u1in/shushi-core` 的当前导出和 `packages/core/src/vertical-arithmetic.ts` 为准；不要把本文件当成第二份类型定义。
+本文件供选择 API。完整签名和类型见宿主项目安装的 `@u1in/shushi-core` 类型声明。
 
 ## 1. 普通入口
 
@@ -87,6 +87,7 @@ createMacroAstInspection
 resolveGridMetrics
 getGridPositionRect
 getGridElementRect
+getGridTextAnchor
 extractVisibleTextRows
 ```
 

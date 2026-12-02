@@ -109,7 +109,7 @@ const updated = inspection.updateElementText(elementId, text)
 
 `updateElementText` 和 `removeElementStrike` 都是不可变操作。更新后必须替换编辑器中的 `source`，并使用新结果的 `scene`；不能继续引用旧检查结果。`removeElementStrike` 对 `STRIKE` 直接移除，对 `STRIKEDOT` 回退为 `DOT`。
 
-如果元素没有可编辑文字，说明它可能是线条、边框或无文字图元，不要强行写入文本。
+用 `inspection.references[elementId]?.literalPath` 判断是否有可编辑文字。线条、厂字弯和小数点没有可编辑文字。如果固定符号 `SQ`、`TRI`、`RND` 没有文字路径，检查宿主的 `@u1in/shushi-core` 版本。npm `4.2.2` 中，这三种符号应在宏源码里替换。
 
 ## 7. 组合竖式问题
 
