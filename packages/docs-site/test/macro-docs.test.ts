@@ -147,10 +147,10 @@ const readNumberRows = (source: string): string[] => {
     )
 }
 
-const findCompareCode = (slug: string, sectionTitle: string): string => {
-  const section = macroDocPageBySlug.get(slug)?.sections.find(({ title }) => title === sectionTitle)
+const findCompareCode = (slug: string, sectionId: string): string => {
+  const section = macroDocPageBySlug.get(slug)?.sections.find(({ id }) => id === sectionId)
   const block = section?.blocks.find((item): item is Extract<DocBlock, { type: 'compare' }> => item.type === 'compare')
-  if (!block) throw new Error(`未找到对照：${slug} / ${sectionTitle}`)
+  if (!block) throw new Error(`未找到对照：${slug} / ${sectionId}`)
   return block.leftCode
 }
 
@@ -397,7 +397,7 @@ describe('网格宏文档', () => {
     }
   })
   test('文档中的完整算式符合数学结果', () => {
-    const addition = readNumberRows(findCompareCode('examples', '加法：356 + 278 = 634'))
+    const addition = readNumberRows(findCompareCode('examples', 'addition'))
     expect(addition).toEqual(['356', '+278', '634'])
     expect(356 + 278).toBe(634)
 
@@ -405,7 +405,7 @@ describe('网格宏文档', () => {
     expect(subtraction).toEqual(['356', '−278', '78'])
     expect(356 - 278).toBe(78)
 
-    const multiplication = readNumberRows(findCompareCode('examples', '乘法：97 × 89 = 8633'))
+    const multiplication = readNumberRows(findCompareCode('examples', 'multiplication'))
     expect(multiplication.at(-1)).toBe('8633')
     expect(97 * 89).toBe(8633)
 
@@ -413,7 +413,7 @@ describe('网格宏文档', () => {
     expect(bracket).toEqual(['246', '2492'])
     expect(Number(bracket[1].slice(1)) / Number(bracket[1].slice(0, 1))).toBe(Number(bracket[0]))
 
-    const longDivision = readNumberRows(findCompareCode('examples', '长除法：10230 ÷ 25 = 409.2'))
+    const longDivision = readNumberRows(findCompareCode('examples', 'long-division'))
     expect(longDivision[0]).toBe('409.2')
     expect(longDivision[1]).toBe('2510230.0')
     expect(Number(longDivision[1].slice(2)) / 25).toBeCloseTo(Number(longDivision[0]), 10)
