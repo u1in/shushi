@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CompositeArithmeticCalculator from '../components/CompositeArithmeticCalculator.vue'
 import BrandLogo from '../components/BrandLogo.vue'
@@ -6,7 +7,7 @@ import MacroAstInspector from '../components/MacroAstInspector.vue'
 import ThemeControl from '../components/ThemeControl.vue'
 
 const showBackToTop = ref(false)
-type InstallMethod = 'npm' | 'skill' | 'agent'
+type InstallMethod = 'npm' | 'skill'
 
 type InstallGuide = {
   label: string
@@ -20,8 +21,6 @@ const activeInstallMethod = ref<InstallMethod>('npm')
 const copiedGuide = ref<'install' | 'usage' | null>(null)
 let copiedGuideTimer: number | undefined
 const currentYear = new Date().getFullYear()
-const agentInstallGuideUrl = 'https://u1in.github.io/shushi/doc/agent-installation.md'
-const agentCapabilitiesGuideUrl = 'https://u1in.github.io/shushi/doc/agent-capabilities.md'
 
 const installGuides: Record<InstallMethod, InstallGuide> = {
   npm: {
@@ -40,17 +39,10 @@ const { rendered: svg } = shushi('356 + 278', {
   },
   skill: {
     label: 'Skill',
-    install: 'npx skills add https://github.com/u1in/shushi/tree/main/skills/u1in-shushi -a codex -y',
+    install: skillInstallPrompt,
     usage: '$u1in-shushi 请开始交互式竖式实现。',
-    installHint: '将竖式实现流程安装到当前 Agent 环境。',
+    installHint: '把这句话复制到你的 Agent 对话。',
     usageHint: '在 Agent 对话中调用 Skill，按提示确认运算与输出方式。',
-  },
-  agent: {
-    label: 'Agent',
-    install: `请阅读安装指南：\n${agentInstallGuideUrl}\n完成 @u1in/shushi-core 的安装与验证。`,
-    usage: `请阅读能力说明：\n${agentCapabilitiesGuideUrl}\n按其中流程完成本次竖式实现。`,
-    installHint: '把安装指南交给你的编码 Agent 执行。',
-    usageHint: '通过能力说明让 Agent 按项目约定完成实现。',
   },
 }
 
@@ -153,7 +145,7 @@ onBeforeUnmount(() => {
         <p class="install-guide__eyebrow">START HERE</p>
         <div class="install-guide__tabs" role="tablist" aria-label="接入方式">
           <button
-            v-for="method in ['npm', 'skill', 'agent'] as InstallMethod[]"
+            v-for="(guide, method) in installGuides"
             :key="method"
             class="install-guide__tab"
             :class="{ 'install-guide__tab--active': activeInstallMethod === method }"
@@ -162,7 +154,7 @@ onBeforeUnmount(() => {
             :aria-selected="activeInstallMethod === method"
             @click="activeInstallMethod = method"
           >
-            {{ installGuides[method].label }}
+            {{ guide.label }}
           </button>
         </div>
         <div class="install-guide__cards">
@@ -173,7 +165,7 @@ onBeforeUnmount(() => {
             </div>
             <p>{{ activeInstallGuide.installHint }}</p>
             <div class="install-guide__code-row">
-              <div class="code-panel__source install-guide__code" aria-label="安装命令">
+              <div class="code-panel__source install-guide__code" aria-label="安装内容">
                 {{ activeInstallGuide.install }}
               </div>
               <button

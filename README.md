@@ -45,18 +45,10 @@ npm install @u1in/shushi-core
 
 ### Skill 安装
 
-在目标项目中执行，安装到当前 Agent 环境：
-
-```bash
-npx skills add https://github.com/u1in/shushi/tree/main/skills/u1in-shushi -a codex -y
-```
-
-### AI 安装指令
-
-将下面的指令复制到你的代码 Agent 对话框：
+把下面这句话复制到你的 Agent 对话。
 
 ```text
-请阅读并严格遵循 https://u1in.github.io/shushi/doc/agent-installation.md，按其中说明完成 @u1in/shushi-core 的安装与验证。
+把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi
 ```
 
 ## 使用
@@ -114,14 +106,6 @@ const { rendered } = shushi('356 + 278', {
 
 ```text
 $u1in-shushi 请开始交互式竖式实现。
-```
-
-### AI 实现
-
-将下面的指令复制到代码 Agent，并回答它开始实现前的确认问题：
-
-```text
-请阅读并严格遵循 https://u1in.github.io/shushi/doc/agent-capabilities.md，按其中流程完成本次实现。
 ```
 
 ## 选择合适的 API

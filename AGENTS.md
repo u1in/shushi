@@ -9,6 +9,7 @@
 - 任务明确要求修改时，保持改动范围与用户目标一致，并在交付前完成与风险相称的验证。
 - 规范必须与宿主环境无关：不要假设 WSL、Windows、特定 shell、Node.js 版本管理器或用户目录。运行命令时优先使用仓库已有的 npm 脚本和项目当前使用的包管理器。
 - 不要把密钥、令牌、机器路径、个人账号信息或其他本机配置写入源码、文档、测试和提交记录。
+- 面向 Agent 的安装与使用说明统一维护在 [u1in-shushi Skill](./packages/skill/src/SKILL.md)。每次项目内容更新时，检查变更是否影响 Skill 的指引。涉及安装、API、宏语法、渲染、示例或使用流程时，同步入口和对应参考资料，在本地重新构建并校验 `skills/u1in-shushi/`。提交这类改动时，将源码与产物一同提交，使发布的 Skill 与当前项目版本一致。
 
 ## 项目概览
 
@@ -19,6 +20,7 @@
 - `packages/docs/`：框架无关的唯一文档内容源。
 - `packages/docs-site/`：VuePress 发布适配层、主题配置、导航以及宏文档展示组件，不是规则文档的权威来源。
 - `packages/web/`：Vite 首页演示应用和计算器页面。
+- `packages/skill/`：维护 `u1in-shushi` Skill，并通过 Loom 构建 `skill-release` 分支的发布产物。
 
 ## 项目术语约定
 
@@ -38,10 +40,9 @@
 - [工作区说明](./packages/docs/technical/workspace/前端应用与工作区说明.md)：包边界、数据流和验证流程。
 - [宏说明总览](./packages/docs/macro/README.md)：宏语言的入门、命令、语法糖和排错入口。
 - [图例文档总览](./packages/docs/gallery/README.md)：运算图元命名、语义 token 和 VuePress 图例入口。
-- [Agent 安装说明](./packages/docs/agent/installation.md) 与 [Agent 能力说明](./packages/docs/agent/capabilities.md)：第三方项目使用 `@u1in/shushi-core` 和 `u1in-shushi` Skill 的公开指南。
-- [u1in-shushi Skill](./skills/u1in-shushi/SKILL.md)：第三方项目接入 `@u1in/shushi-core` 的公开使用说明；它不是本仓库实现任务的开发操作指引。本仓库开发应以本文件、对应的技术规则文档、源码和测试为准。
+- [u1in-shushi Skill](./packages/skill/src/SKILL.md) 用于第三方项目接入 `@u1in/shushi-core`。本仓库开发以本文件、对应的技术规则文档、源码和测试为准。
 
-`packages/docs-site/vuepress.config.ts` 会排除 README、Agent 指南以及部分技术规则文档；不要因为某个 Markdown 没有生成 VuePress 页面，就把它当作过时或无效文档。VuePress 只是发布适配层，`packages/docs/` 才是框架无关的内容源。
+`packages/docs-site/vuepress.config.ts` 会排除 README 和部分技术规则文档；不要因为某个 Markdown 没有生成 VuePress 页面，就把它当作过时或无效文档。VuePress 只是发布适配层，`packages/docs/` 才是框架无关的内容源。
 
 ## 包职责与架构边界
 
@@ -89,8 +90,7 @@
 每次新增功能、扩展既有能力或改变可观察行为时，先根据下列清单逐项判断并记录；即使本次没有改动某一项，也要确认它不受影响。不能只在提交说明、测试名或页面提示中留下规则。
 
 - **技术规则**：在 `packages/docs/technical/` 对应的 calculator、layout、grid、macro、API 或 workspace 文档中说明输入边界、算法/排版规则、过程与结果字段、默认值、异常条件和渲染契约；新增规则要补充索引与示例。**新增或修改宏命令时，必须同步更新 VuePress 技术文档：维护 `packages/docs/src/macro/` 的文档内容，并按需要更新 `packages/docs-site/` 的导航、展示组件和测试，不能只改实现或留下未发布的内部说明。新增独立宏页面时，必须同时确认页面路由存在，且能从相关 VuePress 侧栏、目录或索引页面进入；仅有 Markdown 或页面数据、但没有可发现入口，不视为文档完成。**
-- **面向 Agent 的文档**：只要 Agent 通过门户、结构化请求、宏源码或主题配置能观察或使用该功能，就更新 `packages/docs/agent/capabilities.md`；安装、入口、包名或使用流程变化时，同时更新 `packages/docs/agent/installation.md`。
-- **对外 Skill**：只要 npm 使用者或第三方 Agent 能使用、编辑或排错该功能，就更新 `skills/u1in-shushi/SKILL.md`，并按内容分别同步 `references/api.md`（签名、输入和结果）、`references/workflows.md`（推荐流程）和 `references/troubleshooting.md`（边界与排错）。Skill 是对外使用说明，不是本仓库的开发指引。
+- **对外 Skill**：功能、安装方式或使用流程变化时，检查 `packages/skill/src/SKILL.md`，并同步受影响的参考资料。`references/installation.md` 负责安装验证，`references/api.md` 负责签名与数据契约，`references/workflows.md` 与 `references/troubleshooting.md` 分别负责实现流程与排错。
 - **公开说明与发布材料**：修改门户、表达式语法、公开类型、宏词表或 npm 使用方式时，同步 `README.md`、`packages/core/README.md`、`packages/docs/technical/api/`、`packages/docs/macro/`、`packages/docs/src/macro/` 以及必要的 VuePress 适配；面向 npm 使用者的行为变化必须补 Changeset。
 - **页面、图例与示例**：功能在主页、文档站或命名图谱中可见时，同步计算器示例、`packages/docs/gallery/`、`packages/docs/src/gallery/`、Vue 图例和字段注释，避免展示规则与实际宏源码或 `GridScene` 不一致。
 - **验证记录**：实现、文档和 Skill 同步完成后，按改动范围运行类型检查、测试、应用构建和文档构建；交付时明确说明更新过哪些文档入口及验证结果。
@@ -105,14 +105,13 @@
 - 同步实现测试、页面示例和结果展示；
 - 如果是面向 `@u1in/shushi-core` 用户的变更，补充 Changeset。
 
-### 门户 API、Agent 文档与 Skill
+### 门户 API 与 Skill
 
 修改 `shushi`、`shushiCore`、`ShushiRequest`、`ShushiExpressionOptions`、门户返回值或表达式输入语法时，必须同步：
 
 - `packages/core/src/vertical-arithmetic.ts` 及其测试；
 - `packages/docs/technical/api/` 下的门户 API 页面；
-- `packages/docs/agent/installation.md` 与 `packages/docs/agent/capabilities.md`；
-- `skills/u1in-shushi/SKILL.md` 及 `skills/u1in-shushi/references/`；
+- `packages/skill/src/SKILL.md` 及同目录中的 `references/`；
 - 根目录 `README.md` 与 `packages/core/README.md`；
 - 面向 npm 使用者的 Changeset。
 
@@ -160,7 +159,7 @@
 - 修改路由、页面结构、配置项、VuePress 导航、文档过滤规则或发布方式时，检查 `packages/docs/technical/workspace/前端应用与工作区说明.md`、相关 README、`packages/docs-site/` 配置和文档测试。
 - `packages/docs/` 是框架无关的唯一文档源；`packages/docs-site/` 只做 VuePress 适配，不能把技术规则只写在 Vue 文件或 VuePress 配置中。
 - 根目录 `README.md` 与 `packages/core/README.md` 是两份需要手动保持一致的项目/npm 包说明；构建脚本不会自动复制 README。修改根目录 README 的通用安装、Skill、API 或使用说明时，必须同步修改 `packages/core/README.md`，并在同一提交中提交。
-- 修改 `skills/u1in-shushi/` 的名称、调用方式或安装路径时，同步更新两个 README、文档站首页中的安装/调用示例以及 Skill 自身的 frontmatter；npm 包名 `@u1in/shushi-core` 与 Skill 名 `u1in-shushi` 不要混淆。
+- 修改 `u1in-shushi` 的名称、调用方式或安装路径时，同步检查两个 README、两个首页中的安装与调用示例，以及 Skill 的 frontmatter 和 Loom 配置。两个首页的安装指令来自发布产物的 README。
 
 ### 公开 API 文档页面格式
 
@@ -190,6 +189,7 @@ npm run docs:dev     # 启动 VuePress 文档站
 npm run typecheck    # 检查统一入口和首页应用类型
 npm run test         # 运行 Web 与宏文档测试
 npm run build        # 构建 core 和首页应用
+npm run build:skill  # 用 Loom 构建 Skill 发布目录
 npm run docs:build   # 构建文档站
 ```
 

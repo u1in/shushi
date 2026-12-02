@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { shushi } from '@u1in/shushi-core'
+import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
 
 const resultHost = ref<HTMLElement>()
 const stageHost = ref<HTMLElement>()
 const flowHost = ref<HTMLElement>()
-const agentInstallGuideUrl = 'https://u1in.github.io/shushi/doc/agent-installation.md'
-const agentCapabilitiesGuideUrl = 'https://u1in.github.io/shushi/doc/agent-capabilities.md'
-type InstallMethod = 'npm' | 'skill' | 'agent'
+type InstallMethod = 'npm' | 'skill'
 type CopySection = 'install' | 'usage'
 type InstallCopyState = CopySection | 'failed' | null
 type CopyTimer = { id?: number }
@@ -43,21 +42,10 @@ shushi('356 + 278', {
   },
   skill: {
     label: 'Skill',
-    install: 'npx skills add https://github.com/u1in/shushi/tree/main/skills/u1in-shushi -a codex -y',
+    install: skillInstallPrompt,
     usage: '$u1in-shushi 请开始交互式竖式实现。',
-    installHint: '把竖式实现流程安装到当前 Agent 环境。',
+    installHint: '把这句话复制到你的 Agent 对话。',
     usageHint: '在 Agent 对话中调用 Skill，按提示确认运算与输出方式。',
-  },
-  agent: {
-    label: 'Agent',
-    install: `请阅读安装指南：
-${agentInstallGuideUrl}
-完成 @u1in/shushi-core 的安装与验证。`,
-    usage: `请阅读能力说明：
-${agentCapabilitiesGuideUrl}
-按其中流程完成本次竖式实现。`,
-    installHint: '把安装指南交给你的编码 Agent 执行。',
-    usageHint: '让 Agent 按项目约定确认输入、渲染方式和验证范围。',
   },
 }
 
@@ -298,10 +286,8 @@ onBeforeUnmount(() => {
             <span>安装</span>
             <small>{{ activeInstallGuide.installHint }}</small>
           </div>
-          <div class="docs-home-install-command-row docs-home-agent-install-row">
-            <pre
-              class="docs-home-install-command docs-home-agent-install-prompt"
-            ><code>{{ activeInstallGuide.install }}</code></pre>
+          <div class="docs-home-install-command-row">
+            <pre class="docs-home-install-command"><code>{{ activeInstallGuide.install }}</code></pre>
             <button
               class="docs-home-copy-button docs-home-icon-button"
               type="button"
@@ -333,10 +319,8 @@ onBeforeUnmount(() => {
             <span>最小使用</span>
             <small>{{ activeInstallGuide.usageHint }}</small>
           </div>
-          <div class="docs-home-install-command-row docs-home-agent-install-row">
-            <pre
-              class="docs-home-install-command docs-home-agent-install-prompt"
-            ><code>{{ activeInstallGuide.usage }}</code></pre>
+          <div class="docs-home-install-command-row">
+            <pre class="docs-home-install-command"><code>{{ activeInstallGuide.usage }}</code></pre>
             <button
               class="docs-home-copy-button docs-home-icon-button"
               type="button"
@@ -651,7 +635,7 @@ onBeforeUnmount(() => {
 
 .docs-home-install-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   width: min(100%, 72rem);
   margin-top: 0.55rem;
@@ -745,14 +729,19 @@ onBeforeUnmount(() => {
 }
 
 .docs-home-install-command {
+  min-width: 0;
+  flex: 1 1 auto;
   margin: 0;
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
   color: var(--vp-c-text);
   background: var(--vp-c-bg-alt);
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.82rem;
   line-height: 1.7;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* VuePress 会给正文内所有 code 添加内联背景；安装命令内部只保留外层面板背景。 */
@@ -764,46 +753,26 @@ onBeforeUnmount(() => {
 }
 
 .docs-home-install-command-row {
+  position: relative;
   display: flex;
   align-items: stretch;
   gap: 0.65rem;
-  width: fit-content;
-  max-width: 100%;
-}
-
-.docs-home-install-command {
-  min-width: 0;
-  flex: 0 1 auto;
-  width: max-content;
-  max-width: 100%;
-  padding: 0.7rem 1rem;
-  font-size: 0.82rem;
-  white-space: pre;
-}
-
-.docs-home-agent-install-row {
-  position: relative;
   width: 100%;
+  max-width: 100%;
 }
 
-.docs-home-agent-install-row .docs-home-install-command {
+.docs-home-install-command-row .docs-home-install-command {
   width: 100%;
   max-width: none;
   box-sizing: border-box;
-  padding-right: 4.25rem;
+  padding: 0.7rem 4.25rem 0.7rem 1rem;
 }
 
-.docs-home-agent-install-row .docs-home-icon-button {
+.docs-home-install-command-row .docs-home-icon-button {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
   z-index: 1;
-}
-
-.docs-home-agent-install-prompt {
-  flex: 1 1 auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .docs-home-copy-button {

@@ -24,8 +24,6 @@ export default defineUserConfig({
     '**/*.md',
     '!.vuepress',
     '!**/README.md',
-    // Agent 指南由部署工作流单独复制为 Markdown，不参与 VuePress 页面生成。
-    '!agent/**',
     '!technical/calculator/**',
     '!technical/layout/**',
     '!technical/grid/**',
