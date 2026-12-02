@@ -2,7 +2,7 @@
 name: u1in-shushi
 description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi as DOM or SVG.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # `u1in-shushi` Skill

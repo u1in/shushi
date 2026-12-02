@@ -61,44 +61,39 @@ jobs:
       contents: write
 
     steps:
-      - name: Checkout release commit
+      - name: Checkout source
         uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
 
-      - name: Update skill-release branch
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch Skill release baseline
         shell: bash
         run: |
-          skill_path=skills/u1in-shushi
-          release_dir=$(mktemp -d)
-          trap 'rm -rf "$release_dir"' EXIT
-          # 从触发发布的提交提取本地生成的 Skill 产物和许可证。
-          git archive HEAD LICENSE "$skill_path" | tar -x -C "$release_dir"
-
+          # 只更新本地分支引用，保留 main 的源码工作区。
           status=0
           git ls-remote --exit-code --heads origin refs/heads/skill-release >/dev/null || status=$?
           case "$status" in
-            0)
-              git fetch --no-tags origin refs/heads/skill-release
-              git switch --detach FETCH_HEAD
-              ;;
-            2) git switch --orphan skill-release ;;
+            0) git fetch --no-tags origin refs/heads/skill-release:refs/heads/skill-release ;;
+            2) echo 'Loom will create the Skill release branch.' ;;
             *) exit "$status" ;;
           esac
 
-          # 发布分支只存放这一个 Skill，更新整棵文件树以同步目录迁移和文件删除。
-          git rm -r --ignore-unmatch -- .
-          cp -R "$release_dir/$skill_path/." .
-          cp "$release_dir/LICENSE" LICENSE
-          git add --all
-          if git diff --cached --quiet; then
-            echo 'Skill release is already up to date.'
-            exit 0
-          fi
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m 'build(skill): 同步竖式技能发布产物'
-          git push origin HEAD:refs/heads/skill-release
+      - name: Build and publish Skill
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          npm run release:skill
+          git push origin skill-release
 
   deploy:
     runs-on: ubuntu-latest

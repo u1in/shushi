@@ -4,3 +4,4 @@ dist
 packages/docs/.vuepress
 coverage
 *.woff2
+/skills/

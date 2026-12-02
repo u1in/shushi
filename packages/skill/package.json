@@ -9,9 +9,10 @@
   },
   "scripts": {
     "build": "loom build",
-    "check": "loom build --check && loom build --check-determinism"
+    "check": "loom build --check && loom build --check-determinism",
+    "release": "loom build --publish"
   },
   "devDependencies": {
-    "@u1in/loom-core": "0.7.1"
+    "@u1in/loom-core": "0.14.1"
   }
 }

@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "test": "vitest run --config vite.test.config.ts",
-    "predocs:dev": "npm run build --workspace @u1in/shushi-skill",
     "docs:dev": "vuepress dev ../docs --config vuepress.config.ts",
     "docs:build": "npm --prefix ../.. run quality:check && vuepress build ../docs --config vuepress.config.ts"
   },

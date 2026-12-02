@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/.vuepress/**', '**/coverage/**', '**/*.d.ts'],
+    ignores: ['**/dist/**', '**/node_modules/**', '**/.vuepress/**', '**/coverage/**', '**/*.d.ts', 'skills/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

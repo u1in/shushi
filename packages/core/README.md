@@ -36,7 +36,7 @@ npm install @u1in/shushi-core
 把下面这句话复制到你的 Agent 对话。
 
 ```text
-把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release
+把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi
 ```
 
 ## 使用

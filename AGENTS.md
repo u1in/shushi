@@ -9,7 +9,7 @@
 - 任务明确要求修改时，保持改动范围与用户目标一致，并在交付前完成与风险相称的验证。
 - 规范必须与宿主环境无关：不要假设 WSL、Windows、特定 shell、Node.js 版本管理器或用户目录。运行命令时优先使用仓库已有的 npm 脚本和项目当前使用的包管理器。
 - 不要把密钥、令牌、机器路径、个人账号信息或其他本机配置写入源码、文档、测试和提交记录。
-- 面向 Agent 的安装与使用说明统一维护在 [u1in-shushi Skill](./packages/skill/src/SKILL.md)。每次项目内容更新时，检查变更是否影响 Skill 的指引。涉及安装、API、宏语法、渲染、示例或使用流程时，同步入口和对应参考资料，在本地重新构建并校验 `skills/u1in-shushi/`。提交这类改动时，将源码与产物一同提交，使发布的 Skill 与当前项目版本一致。
+- 面向 Agent 的安装与使用说明统一维护在 [u1in-shushi Skill](./packages/skill/src/SKILL.md)。每次项目内容更新时，检查变更是否影响 Skill 的指引。涉及安装、API、宏语法、渲染、示例或使用流程时，同步入口和对应参考资料，并在本地构建和校验。根目录 `skills/` 存放本地构建产物。推送 `main` 后，GitHub Actions 从该次源码提交运行 Loom 并更新 `skill-release`。
 
 ## 项目概览
 
@@ -159,7 +159,7 @@
 - 修改路由、页面结构、配置项、VuePress 导航、文档过滤规则或发布方式时，检查 `packages/docs/technical/workspace/前端应用与工作区说明.md`、相关 README、`packages/docs-site/` 配置和文档测试。
 - `packages/docs/` 是框架无关的唯一文档源；`packages/docs-site/` 只做 VuePress 适配，不能把技术规则只写在 Vue 文件或 VuePress 配置中。
 - 根目录 `README.md` 与 `packages/core/README.md` 是两份需要手动保持一致的项目/npm 包说明；构建脚本不会自动复制 README。修改根目录 README 的通用安装、Skill、API 或使用说明时，必须同步修改 `packages/core/README.md`，并在同一提交中提交。
-- 修改 `u1in-shushi` 的名称、调用方式或安装路径时，同步检查两个 README、两个首页中的安装与调用示例，以及 Skill 的 frontmatter 和 Loom 配置。两个首页的安装指令来自发布产物的 README。
+- 修改 `u1in-shushi` 的名称、调用方式或安装路径时，同步检查两个 README、两个首页中的安装与调用示例，以及 Skill 的 frontmatter 和 Loom 配置。两个首页的安装指令使用 Loom 配置里的发布地址。
 
 ### 公开 API 文档页面格式
 
@@ -184,13 +184,14 @@
 从仓库根目录使用现有包管理器执行：
 
 ```bash
-npm run dev          # 启动首页演示
-npm run docs:dev     # 启动 VuePress 文档站
-npm run typecheck    # 检查统一入口和首页应用类型
-npm run test         # 运行 Web 与宏文档测试
-npm run build        # 构建 core 和首页应用
-npm run build:skill  # 用 Loom 构建 Skill 发布目录
-npm run docs:build   # 构建文档站
+npm run dev           # 启动首页演示
+npm run docs:dev      # 启动 VuePress 文档站
+npm run typecheck     # 检查统一入口和首页应用类型
+npm run test          # 运行 Web 与宏文档测试
+npm run build         # 构建 core 和首页应用
+npm run build:skill   # 用 Loom 构建 Skill 发布目录
+npm run release:skill # 用 Loom 生成本地 Skill 发布提交
+npm run docs:build    # 构建文档站
 ```
 
 ### 验证要求
