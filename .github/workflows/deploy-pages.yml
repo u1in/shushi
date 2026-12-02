@@ -53,9 +53,59 @@ jobs:
         with:
           path: site
 
+  publish-skill:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Update skill-release branch
+        shell: bash
+        run: |
+          skill_path=skills/u1in-shushi
+          release_dir=$(mktemp -d)
+          trap 'rm -rf "$release_dir"' EXIT
+          # 从触发发布的提交提取本地生成的 Skill 产物和许可证。
+          git archive HEAD LICENSE "$skill_path" | tar -x -C "$release_dir"
+
+          status=0
+          git ls-remote --exit-code --heads origin refs/heads/skill-release >/dev/null || status=$?
+          case "$status" in
+            0)
+              git fetch --no-tags origin refs/heads/skill-release
+              git switch --detach FETCH_HEAD
+              ;;
+            2) git switch --orphan skill-release ;;
+            *) exit "$status" ;;
+          esac
+
+          git rm -r --ignore-unmatch -- "$skill_path"
+          mkdir -p skills
+          cp -R "$release_dir/$skill_path" "$skill_path"
+          cp "$release_dir/LICENSE" LICENSE
+          git add -- LICENSE "$skill_path"
+          if git diff --cached --quiet; then
+            echo 'Skill release is already up to date.'
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'build(skill): 同步竖式技能发布产物'
+          git push origin HEAD:refs/heads/skill-release
+
   deploy:
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, publish-skill]
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' &&
+        (needs.publish-skill.result == 'success' || needs.publish-skill.result == 'skipped') }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
