@@ -2,10 +2,12 @@
 name: u1in-shushi
 description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi as DOM or SVG.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # `u1in-shushi` Skill
+
+需要核对 Skill 版本时，从 Skill 安装目录运行 `node scripts/check-updates.mjs`。输出 `outdated` 表示发布版本较新。
 
 在宿主项目中用 `@u1in/shushi-core` 计算竖式、生成可编辑宏源码并渲染。第三方项目从这个公开 npm 包导入 API，浏览器样式从其公开 CSS 子路径导入。
 

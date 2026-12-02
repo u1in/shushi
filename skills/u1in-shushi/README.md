@@ -3,7 +3,7 @@
 ## 安装
 
 ```text
-把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release
+把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi
 ```
 
 完整安装流程见 [INSTALL.md](INSTALL.md)。

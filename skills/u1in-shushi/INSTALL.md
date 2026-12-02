@@ -1,8 +1,8 @@
 # 安装 u1in-shushi
 
-把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release
+把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi
 
-`u1in-shushi` 的版本是 1.0.2。安装的目标只有一个：让当前 harness 把这个目录当成一个技能加载，并且能在技能列表里找到它。
+`u1in-shushi` 的版本是 1.0.3。安装的目标只有一个：让当前 harness 把这个目录当成一个技能加载，并且能在技能列表里找到它。
 
 ## 目录里有什么
 
@@ -12,7 +12,7 @@
 
 ## 通用流程
 
-1. 拿到完整目录：从 https://github.com/u1in/shushi/tree/skill-release 获取，或直接使用手上的本地副本。
+1. 拿到完整目录：从 https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi 获取，或直接使用手上的本地副本。
 2. 交给 harness：优先走它自己的安装入口，不行再手动放置。
 3. 确认加载：让 harness 列出已加载的技能，确认 `u1in-shushi` 在其中。
 
@@ -29,7 +29,7 @@ Claude Code、Codex、Cursor、WorkBuddy 这类工具都有自己的技能目录
 ## 确认清单
 
 - [ ] harness 能列出 `u1in-shushi`
-- [ ] harness 加载到的 `SKILL.md` 与本目录一致，版本为 1.0.2
+- [ ] harness 加载到的 `SKILL.md` 与本目录一致，版本为 1.0.3
 - [ ] 触发一次该技能，输出符合预期
 
 任何一项不通过就换一种交付方式重试，并记录失败原因。不要把猜到的路径和命令当成结论写进项目文档。
