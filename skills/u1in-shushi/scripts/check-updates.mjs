@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const CONFIG = {
   name: "u1in-shushi",
   upstream: "https://raw.githubusercontent.com/u1in/shushi/refs/heads/skill-release/skills/u1in-shushi/SKILL.md",
-  ttlHours: 24,
+  ttlHours: 1,
   timeoutMs: 3000,
   skillMd: "../SKILL.md",
 };
