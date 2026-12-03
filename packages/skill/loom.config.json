@@ -3,17 +3,13 @@
   "exclude": ["install-prompt.ts"],
   "output": "../..",
   "publish": {
-    "branch": "skill-release",
     "commitMessage": "build(skill): 同步竖式技能发布产物"
   },
   "installDoc": {
     "source": "https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi"
   },
   "checkUpdates": {
-    "source": "https://raw.githubusercontent.com/u1in/shushi/refs/heads/skill-release/skills/u1in-shushi/SKILL.md",
-    "notice": "需要核对 Skill 版本时，从 Skill 安装目录运行 `node scripts/check-updates.mjs`。输出 `outdated` 表示发布版本较新。"
+    "source": "https://raw.githubusercontent.com/u1in/shushi/refs/heads/skill-release/skills/u1in-shushi/SKILL.md"
   },
-  "environment": false,
-  "interaction": false,
   "plugins": [{ "module": "./plugins/skill-assets.mjs" }]
 }
