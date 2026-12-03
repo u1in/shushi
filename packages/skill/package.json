@@ -13,6 +13,6 @@
     "release": "loom build --publish"
   },
   "devDependencies": {
-    "@u1in/loom-core": "0.14.1"
+    "@u1in/loom-core": "0.15.0"
   }
 }
