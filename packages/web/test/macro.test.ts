@@ -768,6 +768,56 @@ CELL(
     expect(updated.scene.elements.some(({ content }) => content.kind === 'text' && content.text === '□')).toBe(true)
   })
 
+  test('AST 检查器将居中数字替换为固定符号，并可再改回文字', () => {
+    for (const [symbol, text, shorthand] of [
+      ['SQ', '☐', 'SQ'],
+      ['TRIANGLE', '△', 'TRI'],
+      ['RND', '◯', 'RND'],
+    ] as const) {
+      const original = createMacroAstInspection('3,6,5;')
+      const number = Object.values(original.references).find((reference) => reference.text === '6')!
+      const updated = original.updateElementSymbol(number.elementId, symbol)
+      expect(minifyMacroForCopyAst(updated.ast)).toBe(`3,${shorthand},5;`)
+      expect(original.minifiedSource).toBe('3,6,5;')
+      const fixed = Object.values(updated.references).find((reference) => reference.text === text)!
+      expect(fixed.literalPath).toBeDefined()
+      expect(updated.updateElementText(fixed.elementId, '6').minifiedSource).toBe('3,6,5;')
+    }
+  })
+
+  test('符号替换保留同格进位、元素配置和非首位图元', () => {
+    const original = createMacroAstInspection('3,[MM(6,KV(style,addition.addend)),RB(1)],5;')
+    const number = Object.values(original.references).find((reference) => reference.text === '6')!
+    const updated = original.updateElementSymbol(number.elementId, 'SQUARE')
+    expect(minifyMacroForCopyAst(updated.ast)).toBe('3,[SQ,RB(1)],5;')
+    const fixed = Object.values(updated.references).find((reference) => reference.text === '☐')!
+    expect(fixed.node).toMatchObject({ kind: 'call', name: 'SQUARE' })
+    expect(fixed.literalPath).toEqual(fixed.nodePath)
+    expect(updated.minifiedSource).toContain('KV(style,addition.addend)')
+    expect(updated.updateElementText(fixed.elementId, '6').minifiedSource).toContain('KV(style,addition.addend)')
+
+    const afterCarry = createMacroAstInspection('3,[RB(1),SQ],5;')
+    const square = Object.values(afterCarry.references).find((reference) => reference.text === '☐')!
+    expect(afterCarry.updateElementText(square.elementId, '6').minifiedSource).toBe('3,[RB(1),MM(6)],5;')
+  })
+
+  test('固定符号可互换，非居中图元和不支持的符号被拒绝', () => {
+    const original = createMacroAstInspection('3,[6,RB(1)],SQ;LN;')
+    const square = Object.values(original.references).find((reference) => reference.text === '☐')!
+    expect(original.updateElementSymbol(square.elementId, 'TRI').minifiedSource).toBe('3,[6,RB(1)],TRI;LN;')
+    const carry = Object.values(original.references).find((reference) => reference.text === '1')!
+    expect(() => original.updateElementSymbol(carry.elementId, 'SQ')).toThrow(/居中文字/)
+    expect(() => original.updateElementSymbol('missing', 'SQ')).toThrow(/不存在/)
+    expect(() => original.updateElementSymbol(square.elementId, 'DOT' as never)).toThrow(/不支持/)
+  })
+
+  test('固定符号可简化单元素 CELL 和方括号同格写法', () => {
+    expect(minifyMacroForCopy('GRID(ROW(CELL(SQ),CELL(TRI),CELL(RND)))')).toBe('SQ,TRI,RND;')
+    expect(minifyMacro('GRID(ROW(CELL(SQ,RB(1))))')).toBe('[SQ,RB(1)];')
+    const source = 'GRID(ROW(CELL(SQ,RB(1)),CELL(TRI),CELL(RND,KV(columnSpan,2))))'
+    expect(compileMacro(minifyMacro(source))).toEqual(compileMacro(source))
+  })
+
   test('DOT、厂字弯和横线仍然不可单独修改文字', () => {
     const inspection = createMacroAstInspection('DOT,BRKT;LN;')
     const nonEditableElements = inspection.scene.elements.filter(({ content }) =>

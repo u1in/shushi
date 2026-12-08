@@ -103,10 +103,11 @@ import { createMacroAstInspection } from '@u1in/shushi-core'
 
 const inspection = createMacroAstInspection(source, { showGuideGrid: true })
 const updated = inspection.updateElementText(elementId, '9')
+const square = inspection.updateElementSymbol(elementId, 'SQ')
 const withoutStrike = inspection.removeElementStrike('grid-strike-id')
 ```
 
-把新结果的 `source` 写回编辑器，把新结果的 `scene` 交给渲染器。`updateElementText` 和 `removeElementStrike` 都返回新对象，不修改旧结果；`removeElementStrike` 会直接移除 `STRIKE`，并把 `STRIKEDOT` 回退为 `DOT`。
+把新结果的 `source` 写回编辑器，把新结果的 `scene` 交给渲染器。三个更新方法都返回新对象，不修改旧结果；`updateElementSymbol` 仅替换居中文字或固定符号，`removeElementStrike` 会直接移除 `STRIKE`，并把 `STRIKEDOT` 回退为 `DOT`。
 
 辅助网格由场景选项控制。编写宏时可先用 `3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;` 验证分号分行、逗号分格和方括号同格，再调字体或网格样式。
 

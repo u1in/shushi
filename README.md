@@ -72,6 +72,7 @@ console.log(source) // 可保存、复制或交给宏编辑器继续修改
 console.log(rendered) // HTMLElement；已自动挂载到 host
 const updated = inspection.updateElementText('grid-element-id', '9')
 console.log(updated.source) // AST 更新后的宏源码
+const square = inspection.updateElementSymbol('grid-element-id', 'SQ') // 居中文字改成方框符号
 const withoutStrike = inspection.removeElementStrike('grid-strike-id') // STRIKE 删除；STRIKEDOT 回退为 DOT
 ```
 

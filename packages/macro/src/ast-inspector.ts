@@ -2,6 +2,7 @@ import type { GridScene } from '@u1in/shushi-grid'
 import { compileMacroAstForInspection } from './compiler'
 import type { MacroCompileOptions } from './compiler'
 import { formatMacroAst, minifyMacro, minifyMacroAst } from './formatter'
+import { getCanonicalMacroName } from './macro-aliases'
 import { parseMacro } from './parser'
 import type { MacroCall, MacroLiteral, MacroNode } from './types'
 
@@ -13,6 +14,9 @@ export type MacroSourceStyle = 'formatted' | 'minified'
 
 /** 同一 CELL 中可被点击图元继承的删除线类型。 */
 export type MacroStrikeKind = 'STRIKE' | 'STRIKEDOT'
+
+/** 可作为居中文字替代物的固定图形，接受完整名称与简写。 */
+export type MacroEditableSymbol = 'SQUARE' | 'TRIANGLE' | 'ROUND' | 'SQ' | 'TRI' | 'RND'
 
 /** 一个可点击网格元素与其来源宏节点的关联；文字和固定符号都可以单独编辑。 */
 export interface MacroElementAstReference {
@@ -38,6 +42,7 @@ export interface MacroAstInspection {
   minifiedSource: string
   references: Readonly<Record<string, MacroElementAstReference>>
   updateElementText: (elementId: string, text: string) => MacroAstInspection
+  updateElementSymbol: (elementId: string, symbol: MacroEditableSymbol) => MacroAstInspection
   removeElementStrike: (elementId: string) => MacroAstInspection
 }
 
@@ -50,7 +55,7 @@ const indexNodePaths = (node: MacroNode, path: number[], paths: Map<MacroNode, M
 const EDITABLE_FIXED_SYMBOL_NAMES = new Set(['SQUARE', 'TRIANGLE', 'ROUND'])
 
 const isEditableFixedSymbol = (node: MacroNode): boolean =>
-  node.kind === 'symbol' && EDITABLE_FIXED_SYMBOL_NAMES.has(node.name)
+  (node.kind === 'symbol' || node.kind === 'call') && EDITABLE_FIXED_SYMBOL_NAMES.has(node.name)
 
 /** 从位置宏中找到第一段可编辑文字；固定符号使用自身节点作为可编辑路径。 */
 const findFirstLiteralPath = (node: MacroNode, path: MacroNodePath): MacroNodePath | undefined => {
@@ -136,6 +141,14 @@ const canUseLiteralAtPath = (root: MacroCall, path: MacroNodePath): boolean => {
 const replaceEditableTextAtPath = (root: MacroCall, path: MacroNodePath, text: string): MacroCall => {
   const node = getNodeAtPath(root, path)
   if (node && isEditableFixedSymbol(node)) {
+    // 带样式或字号配置的固定符号应把配置保留在改回的 MM 上。
+    if (node.kind === 'call' && node.arguments.length) {
+      return replaceNodeAtPath(root, path, {
+        kind: 'call',
+        name: 'MM',
+        arguments: [{ kind: 'literal', value: text }, ...node.arguments],
+      })
+    }
     return replaceNodeAtPath(
       root,
       path,
@@ -236,6 +249,25 @@ const inspectMacroAst = (
         sourceShape,
         options,
       )
+    },
+    updateElementSymbol: (elementId, symbol) => {
+      const name = getCanonicalMacroName(symbol)
+      if (!EDITABLE_FIXED_SYMBOL_NAMES.has(name)) throw new Error('不支持的固定符号。')
+      const reference = references[elementId]
+      if (!reference) throw new Error('选中的宏元素不存在。')
+      const node = reference.node
+      if (!(node.kind === 'call' && node.name === 'MM') && !isEditableFixedSymbol(node)) {
+        throw new Error('只有居中文字或固定符号可以替换为固定符号。')
+      }
+      // 固定符号可承载 KV 样式和字号；保留当前图元配置，不影响同格其他图元。
+      const symbolOptions =
+        node.kind === 'call'
+          ? node.arguments.filter((argument) => argument.kind === 'call' && argument.name === 'KV')
+          : []
+      const replacement: MacroNode = symbolOptions.length
+        ? { kind: 'call', name, arguments: symbolOptions }
+        : { kind: 'symbol', name }
+      return inspectMacroAst(replaceNodeAtPath(ast, reference.nodePath, replacement), sourceStyle, sourceShape, options)
     },
     removeElementStrike: (elementId) => {
       const reference = references[elementId]

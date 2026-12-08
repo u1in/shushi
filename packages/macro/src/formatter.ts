@@ -50,7 +50,20 @@ const canUseCellShorthand = (node: MacroCall): boolean => {
   if (firstArgument?.kind === 'literal' || firstArgument?.kind === 'call') return true
   return (
     firstArgument?.kind === 'symbol' &&
-    ['DOT', 'STRIKE', 'STRIKEDOT', 'MTD', 'BRACKET', 'TBD', 'RBD', 'BBD', 'LBD'].includes(firstArgument.name)
+    [
+      'DOT',
+      'STRIKE',
+      'STRIKEDOT',
+      'MTD',
+      'BRACKET',
+      'TBD',
+      'RBD',
+      'BBD',
+      'LBD',
+      'SQUARE',
+      'TRIANGLE',
+      'ROUND',
+    ].includes(firstArgument.name)
   )
 }
 
@@ -85,8 +98,11 @@ const CELL_ELIDABLE_CALLS = new Set([
   'BRACKET',
   'STRIKE',
   'STRIKEDOT',
+  'SQUARE',
+  'TRIANGLE',
+  'ROUND',
 ])
-const CELL_ELIDABLE_SYMBOLS = new Set(['DOT', 'STRIKE', 'STRIKEDOT', 'MTD', 'BRACKET'])
+const CELL_ELIDABLE_SYMBOLS = new Set(['DOT', 'STRIKE', 'STRIKEDOT', 'MTD', 'BRACKET', 'SQUARE', 'TRIANGLE', 'ROUND'])
 
 const canElideSingletonCell = (node: MacroNode): boolean =>
   (node.kind === 'call' && CELL_ELIDABLE_CALLS.has(node.name)) ||

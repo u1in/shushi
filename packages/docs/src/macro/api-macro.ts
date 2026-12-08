@@ -829,6 +829,9 @@ const five = inspection.scene.elements.find(
 // 由渲染元素 ID 反查 MM(5) 的 AST 节点，并只替换它的文字字面量。
 const updated = inspection.updateElementText(five!.id, '9')
 
+// 将同一个居中图元改为方框；返回的新 AST 可继续生成最简宏。
+const square = inspection.updateElementSymbol(five!.id, 'SQ')
+
 // 选中 STRIKE 时直接移除删除线；选中 STRIKEDOT 时回退为 DOT。
 const withoutStrike = inspection.removeElementStrike('grid-strike-id')
 
@@ -843,7 +846,7 @@ console.log(updated.source)
       blocks: [
         {
           type: 'paragraph',
-          text: '它把 `GridScene` 与一份元素 ID → AST 节点路径映射并列返回。调用方可以用渲染器节点上的 `data-grid-element-id` 找到对应的 `references[elementId]`，再通过 `updateElementText` 修改文字字面量；`SQUARE`、`TRIANGLE`、`ROUND` 等固定符号会直接写回文字字面量，而 `DOT`、`BRACKET`、`LINE` 等无可编辑文字的图元会拒绝修改。若固定符号位于方括号 CELL 的后续项，为保持方括号语法合法，回写结果会保留 `MM(新文字)` 包装。也可以通过 `removeElementStrike` 移除 `STRIKE`、把 `STRIKEDOT` 回退为 `DOT`；更新结果会重新编译场景，并提供沿用输入风格的 `source` 与统一最简化的 `minifiedSource`。',
+          text: '它把 `GridScene` 与元素 ID → AST 节点路径映射并列返回。`updateElementText` 修改文字；`updateElementSymbol` 将居中文字或固定符号替换为 `SQ`、`TRI`、`RND`，保留图元配置和同格内容。固定符号改回文字时，方括号 CELL 的后续项保留 `MM(新文字)` 包装。`removeElementStrike` 移除 `STRIKE` 或将 `STRIKEDOT` 回退为 `DOT`。更新结果重新编译场景，提供沿用输入风格的 `source` 与最简化的 `minifiedSource`。',
         },
       ],
     },
@@ -869,6 +872,7 @@ interface MacroAstInspection {
   minifiedSource: string
   references: Record<string, MacroElementAstReference>
   updateElementText: (elementId: string, text: string) => MacroAstInspection
+  updateElementSymbol: (elementId: string, symbol: 'SQ' | 'TRI' | 'RND' | 'SQUARE' | 'TRIANGLE' | 'ROUND') => MacroAstInspection
   removeElementStrike: (elementId: string) => MacroAstInspection
 }
 
@@ -899,6 +903,11 @@ interface MacroElementAstReference {
             ],
             ['`updateElementText`', '函数', '不可变地替换所选图元的第一个文字字面量，并返回新的检查结果。'],
             [
+              '`updateElementSymbol`',
+              '函数',
+              '不可变地将居中文字或固定符号替换为指定固定符号；保留图元 KV 配置及同格其他图元。',
+            ],
+            [
               '`removeElementStrike`',
               '函数',
               '不可变地移除所选 `STRIKE`；所选 `STRIKEDOT` 会保留小数点并回退为 `DOT`。',
@@ -917,7 +926,7 @@ interface MacroElementAstReference {
           type: 'callout',
           tone: 'warn',
           title: '并非所有图元都包含文字',
-          text: '数字、运算符、进位注记和固定符号通常可以编辑；`DOT`、`LINE`、`BRACKET`、边框和 DIV 等图元仍可反查来源节点，但没有可编辑文字，调用 `updateElementText` 会抛出 Error。固定符号通常直接改写成文字字面量；位于方括号 CELL 后续项时保留 `MM(文字)` 包装。删除线图元可调用 `removeElementStrike`，普通 `STRIKE` 会被移除，`STRIKEDOT` 则回退为 `DOT`。映射不写入 GridScene，因此渲染器仍保持与宏语言无关。',
+          text: '`updateElementSymbol` 只接受 `MM` 居中文字和 `SQ`、`TRI`、`RND` 固定符号；对进位角标、DOT、横线或不存在的图元调用会抛错，避免改变图元位置。`updateElementText` 保留文字语义，传入 `☐` 不会隐式转为 `SQ`。固定符号改回文字时保留图元的 KV 配置；方括号 CELL 后续项保留 `MM(文字)` 包装。',
         },
       ],
     },

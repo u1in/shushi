@@ -14,6 +14,7 @@ export { createMacroAstInspection } from './ast-inspector'
 export type {
   MacroAstInspection,
   MacroElementAstReference,
+  MacroEditableSymbol,
   MacroNodePath,
   MacroSourceStyle,
   MacroStrikeKind,
