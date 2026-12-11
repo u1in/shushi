@@ -203,7 +203,9 @@ npm run docs:build    # 构建文档站
 
 ### Changesets 与 npm 发布
 
+- 版本更新默认只提升小版本号（`major.minor.patch` 中的 `minor`，例如 `5.0.0 → 5.1.0`），包括有破坏性变更时；只有用户明确提出更新大版本时才提升 `major`。此规则也适用于独立维护版本号的 `u1in-shushi` Skill。破坏性变更仍须明确记录影响和迁移说明。
 - 每个面向 `@u1in/shushi-core` 用户的功能、修复、行为或公开文档变更都应新增 Changeset：`npm run changeset`。
+- 根据上述版本规则选择 Changeset 类型；默认使用 `minor`，仅在用户明确要求更新大版本时使用 `major`。
 - 发布流程使用 `npm run release:version`、`npm run release:check` 和 `npx changeset publish`；不要手工修改版本号或 CHANGELOG 来替代 Changesets。
 - GitHub Release 的标题统一使用 `v<版本号>` 格式，例如 `v0.5.0`；不要在标题中重复 npm 包名或其他前缀。
 - `packages/core/README.md`、`CHANGELOG.md`、`LICENSE` 和 `dist/` 是 npm 包发布内容的一部分；README 变更必须和根 README 按同步规则处理。
