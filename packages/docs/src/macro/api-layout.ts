@@ -361,7 +361,8 @@ export const createMultiplicationMacroSourcePage = createLayoutApiPage({
     ],
     ['返回值', '`string`', '包含 ×、RB、部分积和 LINE 的乘法宏源码。'],
   ],
-  caution: '布局器只读取计算结果，不重新执行乘法；`showCarrySteps` 和 `visibleStepCount` 应与播放控件保持一致。',
+  caution:
+    '布局器只读取计算结果，不重新执行乘法；`showZeroMultiplicationSteps` 默认关闭，隐藏零乘数的部分积行，设为 `true` 可显示，不影响计算数据或播放步数。`showCarrySteps` 和 `visibleStepCount` 应与播放控件保持一致。',
 })
 
 export const createMultiplicationGridScenePage = createLayoutApiPage({
@@ -574,7 +575,7 @@ type VerticalArithmeticResult<T, TRendered> = {
     [
       '`options.settings`',
       '`ShushiExpressionSettings`',
-      '覆盖默认尺寸、教学标记、辅助网格、播放游标和 `useMinimalDecimalResult` 等布局配置；该开关默认关闭。',
+      '覆盖默认尺寸、教学标记、辅助网格和播放游标；`useMinimalDecimalResult` 与 `showZeroMultiplicationSteps` 默认关闭。后者控制乘数为零的部分积行，不改变计算数据或播放步数。',
     ],
     [
       '`options.colorTheme`',

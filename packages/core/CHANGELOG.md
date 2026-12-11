@@ -2,6 +2,12 @@
 
 所有重要变更都会记录在此文件中。
 
+## 5.2.0
+
+### Minor Changes
+
+- 乘法默认隐藏零乘数的部分积行，并新增 `showZeroMultiplicationSteps` 控制其显示；计算数据和播放步数保持不变。
+
 ## 5.1.0
 
 ### Minor Changes

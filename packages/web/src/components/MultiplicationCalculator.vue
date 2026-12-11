@@ -20,6 +20,7 @@ const rendererFont = ref<RendererFontFamily>(DEFAULT_RENDERER_FONT)
 const showGuideGrid = ref(false)
 const uniformMultiplicationBars = ref(false)
 const showCarrySteps = ref(true)
+const showZeroMultiplicationSteps = ref(false)
 const useTrailingZeroShortcut = ref(true)
 const useMinimalDecimalResult = ref(false)
 const error = ref('')
@@ -39,6 +40,7 @@ const renderScene = (): void => {
       showGuideGrid: showGuideGrid.value,
       uniformMultiplicationBars: uniformMultiplicationBars.value,
       showCarrySteps: showCarrySteps.value,
+      showZeroMultiplicationSteps: showZeroMultiplicationSteps.value,
       useMinimalDecimalResult: useMinimalDecimalResult.value,
       visibleStepCount: visibleStepCount.value,
     },
@@ -79,6 +81,7 @@ const implementationCode = computed(() =>
       ['showGuideGrid', showGuideGrid.value],
       ['uniformMultiplicationBars', uniformMultiplicationBars.value],
       ['showCarrySteps', showCarrySteps.value],
+      ['showZeroMultiplicationSteps', showZeroMultiplicationSteps.value],
       ['useMinimalDecimalResult', useMinimalDecimalResult.value],
       ['visibleStepCount', visibleStepCount.value],
     ],
@@ -163,6 +166,13 @@ calculate()
                   aria-hidden="true"
                 ></span
                 ><span>乘法横线等宽</span></label
+              >
+              <label class="switch-field"
+                ><input v-model="showZeroMultiplicationSteps" type="checkbox" @change="calculate" /><span
+                  class="switch-ui"
+                  aria-hidden="true"
+                ></span
+                ><span>显示乘法乘零步骤</span></label
               >
               <label class="switch-field"
                 ><input v-model="showCarrySteps" type="checkbox" @change="calculate" /><span

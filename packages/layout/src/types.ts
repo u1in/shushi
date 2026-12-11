@@ -25,6 +25,8 @@ export interface RenderSettings extends GridRenderSettings {
 export interface MultiplicationRenderSettings extends GridRenderSettings {
   uniformMultiplicationBars: boolean
   showCarrySteps: boolean
+  /** 是否显示乘数为 0 的部分积行；默认关闭，不影响计算与播放步数。 */
+  showZeroMultiplicationSteps?: boolean
 }
 
 /** Addition-only layout configuration. */
@@ -47,4 +49,6 @@ export interface CompositeArithmeticRenderSettings extends GridRenderSettings {
   showCarrySteps: boolean
   showBorrowSteps: boolean
   uniformMultiplicationBars: boolean
+  /** 是否显示乘数为 0 的部分积行。 */
+  showZeroMultiplicationSteps?: boolean
 }

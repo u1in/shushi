@@ -78,6 +78,8 @@ const withoutStrike = inspection.removeElementStrike('grid-strike-id') // STRIKE
 
 `shushi` 会先解析表达式，再调用结构化高级入口 `shushiCore` 完成“计算 → 宏源码 → GridScene → 渲染”，并返回 `computation`、`source`、`scene`、`rendered` 和 `inspection`。每个计算器结果都包含按执行顺序产生的 `calculationSteps`：补零、等值移动、小数点、进/借位、部分积和试商都是计算器步骤；每项仅包含当下可验证的前缀数据。播放的 `visibleStepCount` 只投影该数组前缀，布局不会另行生成计算事件。加法、减法、乘法和长除法可使用非负小数（如 `1.2 + 3.04`、`8.7 - 0.89`、`1.2 × 3.4`、`34.5 ÷ 5`）；短除法仍只接受整数。连续加、减、乘支持 `+`、`-`、`×`、`*` 和 `x` 并按文本从左到右执行；组合计算会扁平返回所有单项步骤供检查。质因数分解使用 `|48`，公因数使用 `|12 24`（算法自动试除），进制转换使用 `(124)2`。`renderMode` 支持 `div`、`svg`、`svg-string`，省略时默认为 `svg-string`；`div` / `svg` 只适用于客户端 DOM，`svg-string` 可用于客户端和服务端。传入 `el` 时，客户端渲染结果会自动挂载到该元素下。
 
+乘法默认隐藏乘数为零的部分积行，例如 `shushi('1.5 * 1.05')`；设置 `settings: { showZeroMultiplicationSteps: true }` 可显示。该选项也适用于组合运算，不改变计算结果和播放步数。
+
 加、减、乘的布局设置支持 `useMinimalDecimalResult`，默认关闭；开启后，完整小数结果末尾的一个 `0` 会以 `STRIKE` 删除线标记。例如 `shushi('0.18 + 0.12', { settings: { useMinimalDecimalResult: true } })` 仍返回 `sumText === '0.30'`，只改变结果行的教学标记，不增加播放步数。
 
 需要逐层检查、保存中间宏或实现高级定制时，也可以显式调用底层链路：

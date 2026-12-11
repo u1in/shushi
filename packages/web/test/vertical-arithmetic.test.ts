@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   compileMacro,
+  extractVisibleTextRows,
   getAdditionStepCount,
   getDivisionPlaybackStepCount,
   getMultiplicationStepCount,
@@ -47,6 +48,35 @@ describe('统一竖式门户 API', () => {
     })
     expect(division.computation.quotientText).toBe('409.2')
     expectPortalResult(division)
+  })
+
+  it('可隐藏乘数为零的部分积，同时保留结果、步骤和宏渲染', () => {
+    const hidden = shushi('1.5 × 1.05', { settings: { showCarrySteps: false } })
+    const shown = shushi('1.5 × 1.05', { settings: { showZeroMultiplicationSteps: true, showCarrySteps: false } })
+    expect(hidden.computation).toEqual(shown.computation)
+    expect(extractVisibleTextRows(hidden.scene)).toEqual(['1.5', '×1.05', '75', '15', '1.575'])
+    expect(extractVisibleTextRows(shown.scene)).toEqual(['1.5', '×1.05', '75', '0', '15', '1.575'])
+    expectPortalResult(hidden)
+    expectPortalResult(shown)
+
+    const zero = shushi('15 × 0', { settings: { showZeroMultiplicationSteps: false } })
+    expect(extractVisibleTextRows(zero.scene)).toContain('0')
+  })
+
+  it('零乘数开关覆盖连续零、播放前缀和组合运算', () => {
+    const options = { calculation: { useTrailingZeroShortcut: false } }
+    const hidden = shushi('23 × 1002', options)
+    const shown = shushi('23 × 1002', { ...options, settings: { showZeroMultiplicationSteps: true } })
+    expect(shown.scene.rows.length - hidden.scene.rows.length).toBe(2)
+    if (!('partialProducts' in hidden.computation)) throw new Error('应解析为乘法。')
+    for (let count = 0; count <= hidden.computation.calculationSteps.length; count += 1) {
+      const frame = shushi('23 × 1002', { ...options, settings: { visibleStepCount: count } })
+      expectPortalResult(frame)
+    }
+    const compositeHidden = shushi('1 + 14 × 105')
+    const compositeShown = shushi('1 + 14 × 105', { settings: { showZeroMultiplicationSteps: true } })
+    expect(compositeShown.scene.rows.length - compositeHidden.scene.rows.length).toBe(1)
+    expect(compositeHidden.computation).toEqual(compositeShown.computation)
   })
 
   it('长除法在整数未除尽时默认展开商小数，并允许覆盖位数上限', () => {

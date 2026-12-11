@@ -138,7 +138,11 @@ export const createMultiplicationMacroSource = (
   const visiblePartialColumnCount = computation.partialProducts.reduce((widest, partialProduct) => {
     const visibleDigitStepCount = Math.min(remainingStepsForWidth, partialProduct.digitSteps.length)
     remainingStepsForWidth -= visibleDigitStepCount
-    if (visibleDigitStepCount === 0) return widest
+    if (
+      visibleDigitStepCount === 0 ||
+      (hasMultiplePartialProducts && !settings.showZeroMultiplicationSteps && partialProduct.multiplierDigit === '0')
+    )
+      return widest
     const completedDigitSteps = partialProduct.digitSteps.slice(-visibleDigitStepCount)
     const digitWidth = Math.max(
       ...completedDigitSteps.map(
@@ -222,9 +226,12 @@ export const createMultiplicationMacroSource = (
 
   let remainingVisibleSteps = visibleMultiplicationStepCount
   const partialRows: NumberRowContent[] = []
-  computation.partialProducts.forEach((partialProduct, partialProductIndex) => {
+  computation.partialProducts.forEach((partialProduct) => {
     const visibleDigitStepCount = Math.min(remainingVisibleSteps, partialProduct.digitSteps.length)
     remainingVisibleSteps -= visibleDigitStepCount
+    // 隐藏零乘数的部分积行，但仍消耗计算步骤以保持播放前缀不变。
+    if (hasMultiplePartialProducts && !settings.showZeroMultiplicationSteps && partialProduct.multiplierDigit === '0')
+      return
     const row = createNumberRow()
     // slice(-0) 会被 JavaScript 解释为 slice(0)，必须显式保留空步骤。
     const completedDigitSteps =
@@ -253,13 +260,13 @@ export const createMultiplicationMacroSource = (
         const targetColumnFromRight = significantMultiplicandDigits.length - multiplicandDigitIndex
         const targetIndex = arithmeticRightmostNumberIndex - partialProduct.shift - targetColumnFromRight
         // 第一条部分积紧跟乘法横线；进位改放在横线上方的乘数数字右下角。
-        const anchorRow = partialProductIndex === 0 ? multiplier : row
+        const anchorRow = partialRows.length === 0 ? multiplier : row
         putAnnotation(
           anchorRow,
           targetIndex,
           String(carryOut),
           'multiplication.carry',
-          partialProductIndex === 0 ? 'rightBottom' : 'rightTop',
+          partialRows.length === 0 ? 'rightBottom' : 'rightTop',
         )
       })
     }

@@ -93,6 +93,7 @@ const DEFAULT_MULTIPLICATION_SETTINGS: MultiplicationRenderSettings = {
   ...DEFAULT_GRID_SETTINGS,
   uniformMultiplicationBars: false,
   showCarrySteps: true,
+  showZeroMultiplicationSteps: false,
 }
 
 const DEFAULT_DIVISION_SETTINGS: RenderSettings = {
@@ -330,7 +331,7 @@ export const shushiCore = ((
 export type ShushiExpressionSettings = Partial<
   GridRenderSettings &
     Pick<RenderSettings, 'bracketBend' | 'uniformSubtractionBars' | 'showZeroQuotientSteps'> &
-    Pick<MultiplicationRenderSettings, 'uniformMultiplicationBars' | 'showCarrySteps'> &
+    Pick<MultiplicationRenderSettings, 'uniformMultiplicationBars' | 'showCarrySteps' | 'showZeroMultiplicationSteps'> &
     Pick<SubtractionRenderSettings, 'showBorrowSteps'> &
     Pick<ShortDivisionRenderSettings, 'showRemainders'>
 >

@@ -15,7 +15,7 @@ metadata:
 - 请求已经结构化或明确要求指定短除法除数等细节时，调用 `shushiCore(request)`。结构化长除法使用 `divisor` 和 `dividend`，底层 `computeDivision` 的位置参数也按除数、被除数顺序传入。
 - 只取计算过程时使用 `compute*`；从计算过程生成源码时使用 `create*MacroSource`；手写宏使用 `compileMacro`；已有 `GridScene` 时可直接用对应渲染器。
 
-加减乘和长除法接受非负十进制小数，短除法使用整数。大数和需要保留输入小数位时使用字符串。播放竖式时，每次调整 `settings.visibleStepCount` 并由门户重新生成场景；总步数可从 `computation.calculationSteps.length` 读取。
+加减乘和长除法接受非负十进制小数，短除法使用整数。大数和需要保留输入小数位时使用字符串。播放竖式时，每次调整 `settings.visibleStepCount` 并由门户重新生成场景；总步数可从 `computation.calculationSteps.length` 读取。乘法默认隐藏零乘数的部分积行，需要显示时设置 `showZeroMultiplicationSteps: true`；这不影响计算和播放步数。
 
 ## 安装、渲染与编辑
 

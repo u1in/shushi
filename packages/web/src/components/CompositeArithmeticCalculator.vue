@@ -24,6 +24,7 @@ const maxDecimalDigits = ref(8)
 const useTrailingZeroShortcut = ref(true)
 const showGuideGrid = ref(false)
 const showCarrySteps = ref(true)
+const showZeroMultiplicationSteps = ref(false)
 const showBorrowSteps = ref(false)
 const useMinimalDecimalResult = ref(false)
 const showRemainders = ref(true)
@@ -97,6 +98,7 @@ const renderScene = (shouldRenderWithoutComputation = false): void => {
       fontSizeRatio: fontSizeRatio.value,
       showGuideGrid: showGuideGrid.value,
       showCarrySteps: showCarrySteps.value,
+      showZeroMultiplicationSteps: showZeroMultiplicationSteps.value,
       showBorrowSteps: showBorrowSteps.value,
       useMinimalDecimalResult: useMinimalDecimalResult.value,
       showRemainders: showRemainders.value,
@@ -147,6 +149,7 @@ const implementationCode = computed(() =>
       ['fontSizeRatio', fontSizeRatio.value],
       ['showGuideGrid', showGuideGrid.value],
       ['showCarrySteps', showCarrySteps.value],
+      ['showZeroMultiplicationSteps', showZeroMultiplicationSteps.value],
       ['showBorrowSteps', showBorrowSteps.value],
       ['useMinimalDecimalResult', useMinimalDecimalResult.value],
       ['showRemainders', showRemainders.value],
@@ -265,6 +268,13 @@ calculate()
                   aria-hidden="true"
                 ></span
                 ><span>显示辅助网格</span></label
+              >
+              <label class="switch-field"
+                ><input v-model="showZeroMultiplicationSteps" type="checkbox" @change="renderScene()" /><span
+                  class="switch-ui"
+                  aria-hidden="true"
+                ></span
+                ><span>显示乘法乘零步骤</span></label
               >
               <label class="switch-field"
                 ><input v-model="showCarrySteps" type="checkbox" @change="renderScene()" /><span

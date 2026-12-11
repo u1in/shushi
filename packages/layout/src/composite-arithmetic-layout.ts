@@ -147,6 +147,7 @@ const createCompositeArithmeticMacroStages = (
               ...common,
               showCarrySteps: resolvedSettings.showCarrySteps,
               uniformMultiplicationBars: resolvedSettings.uniformMultiplicationBars,
+              showZeroMultiplicationSteps: resolvedSettings.showZeroMultiplicationSteps,
             })
 
     return {

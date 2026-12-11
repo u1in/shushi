@@ -26,6 +26,21 @@ describe('乘法进位布局', () => {
     ).toHaveLength(0)
   })
 
+  it('隐藏最低位零部分积后，首个可见部分积的进位仍位于横线上方', () => {
+    const multiplication = computeMultiplication('97', '20', { useTrailingZeroShortcut: false })
+    const source = createMultiplicationMacroSource(multiplication, {
+      cellWidth: 30,
+      rowHeight: 46,
+      fontSizeRatio: 1,
+      showGuideGrid: false,
+      uniformMultiplicationBars: false,
+      showCarrySteps: true,
+    })
+
+    expect(source).toContain('RB("1")')
+    expect(source).not.toContain('RT("1")')
+  })
+
   it('常规进位使用 RT，横线后的首行和最终积进位使用上行 RB', () => {
     const multiplication = computeMultiplication('97', '89')
     const settings = {
