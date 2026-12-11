@@ -18,10 +18,12 @@ describe('乘法进位布局', () => {
     }
     const scene = createMultiplicationGridScene(multiplication, settings)
 
-    expect(scene.elements.some(({ styleToken }) => styleToken === 'multiplication.partial-product')).toBe(false)
-    expect(scene.elements.some(({ styleToken }) => styleToken === 'multiplication.product')).toBe(false)
-    expect(scene.elements.some(({ styleToken }) => styleToken === 'multiplication.input-bar')).toBe(true)
-    expect(scene.elements.some(({ styleToken }) => styleToken === 'multiplication.sum-bar')).toBe(false)
+    expect(scene.elements.filter(({ content }) => content.kind === 'line')).toHaveLength(1)
+    expect(
+      scene.elements.filter(
+        ({ content, position }) => content.kind === 'text' && position.kind === 'cell' && position.row > 1,
+      ),
+    ).toHaveLength(0)
   })
 
   it('常规进位使用 RT，横线后的首行和最终积进位使用上行 RB', () => {
@@ -38,9 +40,7 @@ describe('乘法进位布局', () => {
     const scene = createMultiplicationGridScene(multiplication, settings)
     const carries = scene.elements.filter(
       (element): element is GridElement & { content: GridTextContent } =>
-        element.content.kind === 'text' &&
-        (element.content.styleToken === 'multiplication.carry' ||
-          element.content.styleToken === 'multiplication.addition-carry'),
+        element.content.kind === 'text' && element.content.fontSizeRatio === 0.42,
     )
 
     expect(source).toContain('RT(')

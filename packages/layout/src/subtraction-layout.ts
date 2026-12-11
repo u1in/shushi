@@ -11,20 +11,16 @@ import {
   macroGrid,
   macroLine,
   macroLiteral,
-  macroOption,
   macroRow,
   macroTextCell,
   shouldStrikeMinimalDecimalResult,
 } from './macro-source'
 
 /** 小数点附着在整数末位；绝对值小于 1 的中间帧则用独立点格呈现 `.51`。 */
-const decimalCell = (digit: string, token: string, annotations: string[] = []): string =>
-  `CELL(MM(${macroLiteral(digit)}, ${macroOption('style', token)}), DOT, ${macroOption(
-    'style',
-    'subtraction.decimal-separator',
-  )}${annotations.length ? `, ${annotations.join(', ')}` : ''})`
+const decimalCell = (digit: string, _token: string, annotations: string[] = []): string =>
+  `CELL(MM(${macroLiteral(digit)}), DOT${annotations.length ? `, ${annotations.join(', ')}` : ''})`
 
-const decimalMarkerCell = (): string => `CELL(DOT, ${macroOption('style', 'subtraction.decimal-separator')})`
+const decimalMarkerCell = (): string => 'CELL(DOT)'
 
 const placeNumber = (
   cells: string[],

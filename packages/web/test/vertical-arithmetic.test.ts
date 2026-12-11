@@ -17,6 +17,7 @@ const expectPortalResult = (result: {
   inspection: unknown
 }): void => {
   expect(result.source).not.toBe('')
+  expect(result.source).not.toMatch(/KV\(\s*(?:style|separatorStyle|barStyle)\s*,/)
   expect(compileMacro(result.source)).toEqual(result.scene)
   expect(result.rendered).toBeDefined()
   expect(result.inspection).toBeDefined()
@@ -114,7 +115,7 @@ describe('统一竖式门户 API', () => {
       sumDigits: '424',
       sumText: '4.24',
     })
-    expect(addition.source).toContain('addition.decimal-separator')
+    expect(addition.source).toContain('DOT')
     expectPortalResult(addition)
 
     const subtraction = shushi('8.7 - 0.89')
@@ -126,7 +127,7 @@ describe('统一竖式门户 API', () => {
       differenceDigits: '781',
       resultText: '7.81',
     })
-    expect(subtraction.source).toContain('subtraction.decimal-separator')
+    expect(subtraction.source).toContain('DOT')
     expectPortalResult(subtraction)
 
     const multiplication = shushi('1.2 × 3.4')
@@ -139,18 +140,13 @@ describe('统一竖式门户 API', () => {
       productText: '4.08',
       trailingZeroShortcut: null,
     })
-    expect(multiplication.source).toContain('multiplication.decimal-separator')
+    expect(multiplication.source).toContain('DOT')
     expectPortalResult(multiplication)
 
     const carriedZero = shushi('35.2 × 1.3')
     if (!('productText' in carriedZero.computation)) throw new Error('应解析为乘法。')
     expect(carriedZero.computation.partialProducts[0].value).toBe('1056')
-    expect(
-      carriedZero.scene.elements.some(
-        ({ content }) =>
-          content.kind === 'text' && content.text === '0' && content.styleToken === 'multiplication.partial-product',
-      ),
-    ).toBe(true)
+    expect(carriedZero.scene.elements.some(({ content }) => content.kind === 'text' && content.text === '0')).toBe(true)
     expectPortalResult(carriedZero)
 
     const leadingFractionalZeros = shushi('0.02 × 0.03')
@@ -227,12 +223,17 @@ describe('统一竖式门户 API', () => {
       settings: { visibleStepCount: 1 },
     })
     // 第二帧仍保留原始零与小数点，并用删除线说明它们已被右移越过。
-    expect(firstNormalizationFrame.source).toContain('STRIKE(')
+    expect(firstNormalizationFrame.source).toContain('STRIKE')
     expect(firstNormalizationFrame.source).toContain('STRIKEDOT')
     expect(firstNormalizationFrame.scene.elements.filter(({ content }) => content.kind === 'strike')).toHaveLength(4)
     expect(
       firstNormalizationFrame.scene.elements.some(
-        ({ content }) => content.kind === 'text' && content.text === '0' && content.styleToken === 'division.dividend',
+        ({ content, position }) =>
+          content.kind === 'text' &&
+          content.text === '0' &&
+          position.kind === 'cell' &&
+          position.row === 1 &&
+          position.column > 5,
       ),
     ).toBe(true)
 
@@ -243,10 +244,24 @@ describe('统一竖式门户 API', () => {
       settings: { visibleStepCount: 0 },
     })
     const originalDividendColumns = rightAlignedOriginalFrame.scene.elements
-      .filter((element) => element.content.kind === 'text' && element.content.styleToken === 'division.dividend')
+      .filter(
+        (element) =>
+          element.content.kind === 'text' &&
+          element.content.verticalAlign === 'center' &&
+          element.position.kind === 'cell' &&
+          element.position.row === 1 &&
+          element.position.column > 5,
+      )
       .flatMap((element) => (element.position.kind === 'cell' ? [element.position.column] : []))
     const originalDivisorColumns = rightAlignedOriginalFrame.scene.elements
-      .filter((element) => element.content.kind === 'text' && element.content.styleToken === 'division.divisor')
+      .filter(
+        (element) =>
+          element.content.kind === 'text' &&
+          element.content.verticalAlign === 'center' &&
+          element.position.kind === 'cell' &&
+          element.position.row === 1 &&
+          element.position.column < 5,
+      )
       .flatMap((element) => (element.position.kind === 'cell' ? [element.position.column] : []))
     // 0.25 独立构成当前帧：除数、厂字弯、被除数连续排列，不能预占后续补零列。
     expect(originalDividendColumns).toEqual([6, 7, 8])
@@ -262,7 +277,14 @@ describe('统一竖式门户 API', () => {
       settings: { visibleStepCount: 0 },
     })
     const nonTerminatingDividendColumns = nonTerminatingOriginalFrame.scene.elements
-      .filter((element) => element.content.kind === 'text' && element.content.styleToken === 'division.dividend')
+      .filter(
+        (element) =>
+          element.content.kind === 'text' &&
+          element.content.verticalAlign === 'center' &&
+          element.position.kind === 'cell' &&
+          element.position.row === 1 &&
+          element.position.column > 4,
+      )
       .flatMap((element) => (element.position.kind === 'cell' ? [element.position.column] : []))
     const nonTerminatingBracketHead = nonTerminatingOriginalFrame.scene.elements.find(({ id }) =>
       id.startsWith('macro-bracket-head-'),
@@ -297,7 +319,7 @@ describe('统一竖式门户 API', () => {
     })
     expect(
       beforeCalculation.scene.elements.some(
-        ({ content }) => content.kind === 'text' && content.styleToken === 'division.quotient',
+        ({ content, position }) => content.kind === 'text' && position.kind === 'cell' && position.row === 0,
       ),
     ).toBe(false)
     const firstCalculation = shushiCore({
@@ -308,7 +330,7 @@ describe('统一竖式门户 API', () => {
     })
     expect(
       firstCalculation.scene.elements.some(
-        ({ content }) => content.kind === 'text' && content.styleToken === 'division.quotient',
+        ({ content, position }) => content.kind === 'text' && position.kind === 'cell' && position.row === 0,
       ),
     ).toBe(true)
   })
@@ -322,7 +344,7 @@ describe('统一竖式门户 API', () => {
       settings: { visibleStepCount: 1 },
     })
     const additionDecimalTokens = additionBeforeDecimal.scene.elements.filter(
-      ({ content }) => content.kind === 'text' && content.styleToken === 'addition.decimal-separator',
+      ({ content }) => content.kind === 'text' && content.text === '.',
     )
     expect(additionDecimalTokens).toHaveLength(2)
 
@@ -333,7 +355,7 @@ describe('统一竖式门户 API', () => {
       operands: ['0.8', '0.29'],
       settings: { visibleStepCount: 1 },
     })
-    expect(subtractionBeforeDecimal.source).toContain('subtraction.decimal-separator')
+    expect(subtractionBeforeDecimal.source).toContain('DOT')
 
     const multiplication = shushiCore({ operation: 'multiplication', operands: ['1.2', '3.4'] })
     expect(getMultiplicationStepCount(multiplication.computation)).toBeGreaterThan(
@@ -411,6 +433,29 @@ describe('统一竖式门户 API', () => {
         .filter(({ content }) => content.kind === 'strike')
         .every(({ content }) => content.kind === 'strike' && content.color === '#5b21b6'),
     ).toBe(true)
+  })
+
+  it('各运算的无样式宏仍自动应用同一个自定义主题', () => {
+    const colorTheme = {
+      text: '#111111',
+      carry: '#222222',
+      borrow: '#333333',
+      operator: '#444444',
+      decimal: '#555555',
+      strike: '#777777',
+      rule: { color: '#123456', thickness: 4 },
+      bracketRule: { color: '#654321', thickness: 4 },
+    }
+    const expressions = ['1.2 + 3.04', '502 - 137', '1.2 × 3.4', '12 / 2', '|12', '5 + 2 - 1']
+    expressions.forEach((expression) => {
+      const result = shushi(expression, { colorTheme })
+      expect(result.source).not.toMatch(/KV\(\s*(?:style|separatorStyle|barStyle)\s*,/)
+      const lines = result.scene.elements.filter(({ content }) => content.kind === 'line')
+      expect(lines.length).toBeGreaterThan(0)
+      expect(lines.some(({ content }) => content.color === '#123456')).toBe(true)
+      expect(result.rendered).toContain('stroke:#123456')
+      expect(result.rendered).not.toContain('stroke-linecap:round')
+    })
   })
 
   it('客户端 DOM 渲染模式在服务端环境中明确拒绝执行', () => {

@@ -25,6 +25,7 @@ import { compileMacro, formatMacro, minifyMacroForCopy, parseMacro } from '@u1in
 /** 自动竖式必须先成为人工可输入的源码，再走同一解析与编译链路。 */
 const expectHumanReproducible = (source: string, scene: unknown): void => {
   expect(source).toMatch(/^GRID\(/)
+  expect(source).not.toMatch(/KV\(\s*(?:style|separatorStyle|barStyle)\s*,/)
   expect(() => parseMacro(source)).not.toThrow()
   expect(compileMacro(source)).toEqual(scene)
   expect(compileMacro(formatMacro(source))).toEqual(scene)
@@ -84,24 +85,27 @@ describe('计算器宏源码布局', () => {
     expect(multiplication.partialProducts.map(({ value }) => value)).toEqual(['246'])
     expectHumanReproducible(source, scene)
 
-    const findColumn = (styleToken: string, text: string, occurrence = 0): number => {
+    const findColumn = (row: number, text: string, occurrence = 0): number => {
       const matchingElements = scene.elements.filter(
         (element): element is typeof element & { content: GridTextContent } =>
-          element.content.kind === 'text' && element.content.styleToken === styleToken && element.content.text === text,
+          element.content.kind === 'text' &&
+          element.position.kind === 'cell' &&
+          element.position.row === row &&
+          element.content.text === text,
       )
       const element = matchingElements[occurrence]
-      if (!element || element.position.kind !== 'cell') throw new Error(`未找到 ${styleToken} 的数字 ${text}。`)
+      if (!element || element.position.kind !== 'cell') throw new Error(`未找到第 ${row} 行的数字 ${text}。`)
       return element.position.column
     }
 
-    const baseOnesColumn = findColumn('multiplication.multiplicand', '3')
-    expect(findColumn('multiplication.multiplier', '2')).toBe(baseOnesColumn)
-    expect(findColumn('multiplication.multiplicand', '0')).toBe(baseOnesColumn + 1)
-    expect(findColumn('multiplication.multiplier', '0')).toBe(baseOnesColumn + 1)
-    expect(findColumn('multiplication.multiplier', '0', 1)).toBe(baseOnesColumn + 2)
-    expect(findColumn('multiplication.product', '6')).toBe(baseOnesColumn)
-    expect(findColumn('multiplication.product', '0')).toBe(baseOnesColumn + 1)
-    expect(findColumn('multiplication.product', '0', 2)).toBe(baseOnesColumn + 3)
+    const baseOnesColumn = findColumn(0, '3')
+    expect(findColumn(1, '2')).toBe(baseOnesColumn)
+    expect(findColumn(0, '0')).toBe(baseOnesColumn + 1)
+    expect(findColumn(1, '0')).toBe(baseOnesColumn + 1)
+    expect(findColumn(1, '0', 1)).toBe(baseOnesColumn + 2)
+    expect(findColumn(2, '6')).toBe(baseOnesColumn)
+    expect(findColumn(2, '0')).toBe(baseOnesColumn + 1)
+    expect(findColumn(2, '0', 2)).toBe(baseOnesColumn + 3)
   })
 
   it('乘法竖式严格保留用户输入的上下行顺序', () => {
@@ -176,15 +180,13 @@ describe('计算器宏源码布局', () => {
     const leadingProductZeroScene = createMultiplicationGridScene(leadingProductZero, settings)
     const sumBars = leadingProductZeroScene.elements
       .filter(({ content }) => content.kind === 'line')
-      .map(({ position, styleToken }) => ({ position, styleToken }))
+      .map(({ position }) => ({ position }))
     expect(sumBars).toEqual([
       {
         position: { kind: 'edge', column: 0, row: 1, columnSpan: 6, edge: 'bottom' },
-        styleToken: 'multiplication.input-bar',
       },
       {
         position: { kind: 'edge', column: 1, row: 3, columnSpan: 5, edge: 'bottom' },
-        styleToken: 'multiplication.sum-bar',
       },
     ])
   })

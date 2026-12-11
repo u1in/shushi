@@ -9,7 +9,6 @@ import {
   macroGrid,
   macroLine,
   macroLiteral,
-  macroOption,
   macroRightBottom,
   macroRightTop,
   macroRow,
@@ -83,10 +82,7 @@ const renderNumberCells = (row: NumberRowContent, count: number, token: string):
         ? macroAnnotationCell(annotations.join(', '))
         : macroEmptyCell()
       : row.decimalColumns.has(index)
-        ? `CELL(MM(${macroLiteral(digit)}, ${macroOption('style', token)}), DOT, ${macroOption(
-            'style',
-            'multiplication.decimal-separator',
-          )}${annotations.length ? `, ${annotations.join(', ')}` : ''})`
+        ? `CELL(MM(${macroLiteral(digit)}), DOT${annotations.length ? `, ${annotations.join(', ')}` : ''})`
         : macroTextCell(digit, token, annotations)
   })
 

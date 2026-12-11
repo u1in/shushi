@@ -10,7 +10,6 @@ import {
   macroGrid,
   macroLine,
   macroLiteral,
-  macroOption,
   macroRightBottom,
   macroRow,
   macroTextCell,
@@ -25,10 +24,7 @@ const decimalCell = (
   annotations: string[] = [],
 ): string =>
   hasDecimalPoint
-    ? `CELL(MM(${macroLiteral(digit)}, ${macroOption('style', styleToken)}), DOT, ${macroOption(
-        'style',
-        'addition.decimal-separator',
-      )}${annotations.length ? `, ${annotations.join(', ')}` : ''})`
+    ? `CELL(MM(${macroLiteral(digit)}), DOT${annotations.length ? `, ${annotations.join(', ')}` : ''})`
     : macroTextCell(digit, styleToken, annotations)
 
 const placeNumber = (

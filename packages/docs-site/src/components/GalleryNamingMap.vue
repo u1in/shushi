@@ -7,7 +7,7 @@ import {
   type GridElement,
   type GridScene,
 } from '@u1in/shushi-core'
-import type { GalleryItem } from '@u1in/shushi-docs/gallery'
+import { galleryExampleElementIds, type GalleryItem } from '@u1in/shushi-docs/gallery'
 
 type Bounds = { left: number; top: number; width: number; height: number }
 
@@ -26,8 +26,8 @@ const expandBounds = (bounds: Bounds, padding = 5): Bounds => ({
   width: bounds.width + padding * 2,
   height: bounds.height + padding * 2,
 })
-const isTextToken = (element: GridElement, token: string): boolean =>
-  element.content.kind === 'text' && element.content.styleToken === token
+const matchesExample = (element: GridElement, item: GalleryItem): boolean =>
+  (galleryExampleElementIds[item.token] ?? []).includes(element.id)
 const getElementBounds = (elements: GridElement[]): Bounds | null => {
   if (elements.length === 0) return null
   const rects = elements.map((element) => getGridElementRect(element, metrics.value))
@@ -74,8 +74,8 @@ const addElementHighlights = (item: GalleryItem, elements: GridElement[]): void 
 const addRenderedTextHighlights = (item: GalleryItem): void => {
   if (!renderHost.value || !contentLayer.value) return
   const gridRect = renderHost.value.getBoundingClientRect()
-  contentLayer.value
-    .querySelectorAll<HTMLElement>(`.grid-text[data-style-token="${item.token}"]`)
+  ;[...contentLayer.value.querySelectorAll<HTMLElement>('.grid-text[data-grid-element-id]')]
+    .filter((node) => (galleryExampleElementIds[item.token] ?? []).includes(node.dataset.gridElementId ?? ''))
     .forEach((node, index) => {
       const rect = node.getBoundingClientRect()
       addHighlight(
@@ -111,14 +111,11 @@ const renderHighlights = (): void => {
     }
     if (item.source === 'edge') {
       props.scene.elements
-        .filter((element) => element.styleToken === item.token)
+        .filter((element) => matchesExample(element, item))
         .forEach((element, index) => addHighlight(expandBounds(getLineBounds(element)), item, index === 0))
       return
     }
-    const elements =
-      item.source === 'text'
-        ? props.scene.elements.filter((element) => isTextToken(element, item.token))
-        : props.scene.elements.filter((element) => element.styleToken === item.token)
+    const elements = props.scene.elements.filter((element) => matchesExample(element, item))
     addElementHighlights(item, elements)
   })
   syncHighlightVisibility()

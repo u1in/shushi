@@ -675,6 +675,17 @@ CELL(
     )
   })
 
+  test('复制短除法时移除旧分隔线样式标识，普通最简化保留自定义标识', () => {
+    const source =
+      '2,DIV(KV(separatorStyle,short-division.separator),KV(barStyle,short-division.bar)),VALUE(12);2,DIV(KV(separatorStyle,short-division.separator),KV(barStyle,short-division.bar)),VALUE(6);VALUE(3);'
+    const copied = minifyMacroForCopy(source)
+    expect(copied).toBe('2,DIV,VALUE(12);2,DIV,VALUE(6);VALUE(3);')
+    expect(minifyMacro(source)).toBe(source)
+    const visible = (value: string) =>
+      compileMacro(value).elements.map(({ position, content }) => ({ position, content }))
+    expect(visible(copied)).toEqual(visible(source))
+  })
+
   test('最简化会保留非默认 GRID 配置和 ROW 左对齐', () => {
     const source = 'GRID(KV(columns, 3), KV(showGrid, true), ROW(MM(5), MM(6), KV(align, left)), LINE(KV(span, full)))'
     const compact = minifyMacro(source)

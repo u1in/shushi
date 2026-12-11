@@ -578,7 +578,11 @@ const removeCopyOnlyOptions = (node: MacroNode): MacroNode => {
     arguments: node.arguments
       .filter((argument) => {
         const option = readMacroKv(argument)
-        return option?.key !== 'ariaLabel' && option?.key !== 'style'
+        return (
+          option?.key !== 'ariaLabel' &&
+          option?.key !== 'style' &&
+          !(node.name === 'DIV' && (option?.key === 'separatorStyle' || option?.key === 'barStyle'))
+        )
       })
       .map(removeCopyOnlyOptions),
   }

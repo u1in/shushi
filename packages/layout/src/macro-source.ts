@@ -12,8 +12,8 @@ export const macroLiteral = (value: string): string => JSON.stringify(value)
 export const macroOption = (key: string, value: string | number | boolean): string =>
   `KV(${key}, ${typeof value === 'string' ? macroLiteral(value) : String(value)})`
 
-export const macroTextCell = (text: string, styleToken: string, annotations: string[] = []): string =>
-  `CELL(MM(${macroLiteral(text)}, ${macroOption('style', styleToken)})${annotations.length ? `, ${annotations.join(', ')}` : ''})`
+export const macroTextCell = (text: string, _styleToken: string, annotations: string[] = []): string =>
+  `CELL(MM(${macroLiteral(text)})${annotations.length ? `, ${annotations.join(', ')}` : ''})`
 
 export const macroEmptyCell = (): string => 'EMPTY()'
 
@@ -27,22 +27,20 @@ export const shouldStrikeMinimalDecimalResult = (
   isComplete: boolean,
 ): boolean => enabled === true && isComplete && decimalPlaces > 0 && value.endsWith('0')
 
-export const macroRightBottom = (text: string, styleToken: string): string =>
-  `RB(${macroLiteral(text)}, ${macroOption('style', styleToken)})`
+export const macroRightBottom = (text: string, _styleToken: string): string => `RB(${macroLiteral(text)})`
 
 /** 乘法进位默认放在目标数字右上角。 */
-export const macroRightTop = (text: string, styleToken: string): string =>
-  `RT(${macroLiteral(text)}, ${macroOption('style', styleToken)})`
+export const macroRightTop = (text: string, _styleToken: string): string => `RT(${macroLiteral(text)})`
 
-export const macroBorrowDot = (styleToken: string): string => `MTD(${macroOption('style', styleToken)})`
+export const macroBorrowDot = (_styleToken: string): string => 'MTD()'
 
 export const macroRow = (cells: string[], align: 'left' | 'right' = 'right'): string =>
   `ROW(${cells.join(', ')}${align === 'right' ? '' : `, ${macroOption('align', align)}`})`
 
 export const macroLine = (
-  styleToken: string,
+  _styleToken: string,
   span: 'previous' | 'adjacent' | 'longest' | 'full' = 'adjacent',
-): string => `LINE(${macroOption('span', span)}, ${macroOption('style', styleToken)})`
+): string => `LINE(${macroOption('span', span)})`
 
 /** 只把可复现布局所需的场景参数写入宏源码，外观主题由重新编译时的调用方决定。 */
 export const macroGrid = (columns: number, settings: GridRenderSettings, children: string[]): string => {

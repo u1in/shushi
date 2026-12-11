@@ -2,7 +2,7 @@ import type { GalleryPage } from './types'
 
 /**
  * 图例解释的唯一内容源。
- * Web 端可以继续提供交互式高亮，但不得在页面中重新维护名称、token 和图例说明。
+ * Web 端可以继续提供交互式高亮，但不得在页面中重新维护名称、图例标识和图例说明。
  */
 export const galleryPages: GalleryPage[] = [
   {
@@ -434,5 +434,60 @@ export const galleryPages: GalleryPage[] = [
 ]
 
 export const galleryPageByOperation = new Map(galleryPages.map((page) => [page.operation, page]))
+
+/** 固定示例的图元 ID；图例标识用于展示，与自动宏的样式 token 无关。 */
+export const galleryExampleElementIds: Record<string, string[]> = {
+  'addition.addend': ['macro-text-0', 'macro-text-2', 'macro-text-3', 'macro-text-5', 'macro-text-7', 'macro-text-8'],
+  'addition.operator': ['macro-text-4'],
+  'addition.sum': ['macro-text-9', 'macro-text-11', 'macro-text-12'],
+  'addition.decimal-separator': ['macro-text-1', 'macro-text-6', 'macro-text-10'],
+  'addition.sum-bar': ['macro-line-0'],
+  'subtraction.minuend': ['macro-text-0', 'macro-text-2', 'macro-text-4'],
+  'subtraction.borrow': ['macro-text-1', 'macro-text-3'],
+  'subtraction.operator': ['macro-text-5'],
+  'subtraction.subtrahend': ['macro-text-6', 'macro-text-7', 'macro-text-8'],
+  'subtraction.difference': ['macro-text-9', 'macro-text-10', 'macro-text-11'],
+  'subtraction.difference-bar': ['macro-line-0'],
+  'multiplication.multiplicand': ['macro-text-0', 'macro-text-2'],
+  'multiplication.multiplier': ['macro-text-4', 'macro-text-6'],
+  'multiplication.operator': ['macro-text-3'],
+  'multiplication.decimal-separator': ['macro-text-1', 'macro-text-5', 'macro-text-13'],
+  'multiplication.partial-product': ['macro-text-7', 'macro-text-8', 'macro-text-9', 'macro-text-11'],
+  'multiplication.addition-carry': ['macro-text-10'],
+  'multiplication.product': ['macro-text-12', 'macro-text-14', 'macro-text-15'],
+  'multiplication.input-bar': ['macro-line-0'],
+  'multiplication.sum-bar': ['macro-line-1'],
+  'division.quotient': ['macro-text-0', 'macro-text-1', 'macro-text-2', 'macro-text-4'],
+  'division.decimal-separator': ['macro-text-3'],
+  'division.divisor': ['macro-text-5', 'macro-text-6'],
+  'division.bracket': ['macro-bracket-7'],
+  'division.bracket-top-line': ['macro-bracket-head-8'],
+  'division.dividend': ['macro-text-9', 'macro-text-10', 'macro-text-11', 'macro-text-12', 'macro-text-13'],
+  'division.appended-zero': ['macro-text-15'],
+  'division.partial-subtrahend': [
+    'macro-text-16',
+    'macro-text-17',
+    'macro-text-18',
+    'macro-text-22',
+    'macro-text-23',
+    'macro-text-24',
+    'macro-text-27',
+    'macro-text-28',
+  ],
+  'division.partial-minuend': ['macro-text-19', 'macro-text-20', 'macro-text-21', 'macro-text-25', 'macro-text-26'],
+  'division.remainder': ['macro-text-29'],
+  'division.subtraction-bar': ['macro-line-0', 'macro-line-1', 'macro-line-2'],
+  'short-division.divisor': ['macro-text-0', 'macro-text-5', 'macro-text-9', 'macro-text-13'],
+  'short-division.separator': [
+    'macro-div-separator-0',
+    'macro-div-separator-1',
+    'macro-div-separator-2',
+    'macro-div-separator-3',
+  ],
+  'short-division.bar': ['macro-div-bar-0', 'macro-div-bar-1', 'macro-div-bar-2', 'macro-div-bar-3'],
+  'short-division.dividend': ['macro-text-1', 'macro-text-2', 'macro-text-6', 'macro-text-10', 'macro-text-14'],
+  'short-division.remainder': ['macro-text-4', 'macro-text-8', 'macro-text-12', 'macro-text-16'],
+  'short-division.final': ['macro-text-17'],
+}
 
 export type { GalleryItem, GalleryPage } from './types'

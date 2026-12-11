@@ -4,9 +4,8 @@ import type { ShortDivisionComputation } from '@u1in/shushi-calculators'
 import type { ShortDivisionRenderSettings } from './types'
 import { compileCalculatorMacro, macroLiteral, macroOption } from './macro-source'
 
-const value = (text: string, token: string): string => `VALUE(${macroLiteral(text)}, ${macroOption('style', token)})`
-const divisor = (text: string): string =>
-  `CELL(MM(${macroLiteral(text)}, ${macroOption('style', 'short-division.divisor')}))`
+const value = (text: string, _token: string): string => `VALUE(${macroLiteral(text)})`
+const divisor = (text: string): string => `CELL(MM(${macroLiteral(text)}))`
 
 /**
  * `DIV` 和 `VALUE` 是短除法唯一的结构真相；自动结果只填写这些公开命令。
@@ -33,7 +32,7 @@ export const createShortDivisionMacroSource = (
     const groups = step.dividends.map((item) => value(item, 'short-division.dividend'))
     if (showRemainders)
       groups.push(value('余', 'short-division.remainder-label'), value(step.remainders[0], 'short-division.remainder'))
-    return `ROW(${divisor(step.divisor)}, DIV(${macroOption('separatorStyle', 'short-division.separator')}, ${macroOption('barStyle', 'short-division.bar')}), ${groups.join(', ')})`
+    return `ROW(${divisor(step.divisor)}, DIV, ${groups.join(', ')})`
   })
   const resultValues =
     settings.visibleStepCount === undefined || visibleStepCount >= computation.calculationSteps.length

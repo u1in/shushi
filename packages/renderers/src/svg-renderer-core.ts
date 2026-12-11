@@ -111,7 +111,8 @@ export const getTextStyle = (element: GridElement, scene: GridScene): SvgTextSty
 
 export const getLineStyle = (element: GridElement): SvgLineStyle => {
   const token = element.styleToken
-  return SVG_LINE_STYLES[token ?? ''] ?? { color: SVG_DEFAULT_RULE, lineCap: 'round' }
+  // 无样式 token 的直线也使用平直端点，与 DOM 矩形线及自动运算宏保持一致。
+  return SVG_LINE_STYLES[token ?? ''] ?? { color: SVG_DEFAULT_RULE, lineCap: 'butt' }
 }
 
 const createElementNode = (element: GridElement, scene: GridScene, metrics: GridMetrics): SvgRenderNode => {

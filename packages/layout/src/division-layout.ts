@@ -8,7 +8,6 @@ import {
   macroGrid,
   macroLine,
   macroLiteral,
-  macroOption,
   macroRow,
   macroTextCell,
 } from './macro-source'
@@ -56,24 +55,23 @@ export const getDivisionPlaybackStepCount = (
   _showZeroQuotientSteps: boolean,
 ): number => computation.calculationSteps.length
 
-const createDotCell = (digit: string, digitToken: string, dotToken: string): string =>
-  `CELL(MM(${macroLiteral(digit)}, ${macroOption('style', digitToken)}), DOT, ${macroOption('style', dotToken)})`
+const createDotCell = (digit: string, _digitToken: string, _dotToken: string): string =>
+  `CELL(MM(${macroLiteral(digit)}), DOT)`
 
 /** 等值变换中被移过的数字与小数点保留在原单元格，以删除线说明它们不再属于当前数值。 */
 const createShiftedDisplayCell = (
   digit: string,
-  digitToken: string,
-  dotToken: string,
+  _digitToken: string,
+  _dotToken: string,
   strikeDigit: boolean,
   strikeSourceDot: boolean,
   showCurrentDot: boolean,
 ): string =>
   `CELL(${[
-    `MM(${macroLiteral(digit)}, ${macroOption('style', digitToken)})`,
-    ...(strikeDigit ? [`STRIKE(${macroOption('style', 'division.normalization-strike')})`] : []),
+    `MM(${macroLiteral(digit)})`,
+    ...(strikeDigit ? ['STRIKE'] : []),
     ...(strikeSourceDot ? ['STRIKEDOT'] : []),
     ...(showCurrentDot ? ['DOT'] : []),
-    macroOption('style', dotToken),
   ].join(', ')})`
 
 const putNumber = (cells: string[], value: string, endColumn: number, token: string): void => {
@@ -198,7 +196,7 @@ export const createDivisionMacroSource = (computation: DivisionComputation, sett
       )
       quotientCells[column] =
         digitBeforeSeparator === undefined
-          ? `CELL(DOT, ${macroOption('style', 'division.decimal-separator')})`
+          ? 'CELL(DOT)'
           : createDotCell(digitBeforeSeparator.digit, 'division.quotient', 'division.decimal-separator')
     }
   })
@@ -213,7 +211,7 @@ export const createDivisionMacroSource = (computation: DivisionComputation, sett
     'division.divisor',
     'division.divisor-decimal-separator',
   )
-  dividendCells[bracketColumn] = `CELL(BRACKET, ${macroOption('style', 'division.bracket')})`
+  dividendCells[bracketColumn] = 'CELL(BRACKET)'
   putShiftedInput(
     dividendCells,
     computation.sourceDividendText,

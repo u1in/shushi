@@ -310,3 +310,5 @@ extractVisibleTextRows(scene)
 浏览器显示 → renderMode:'div' 或 'svg'
 服务端显示 → renderMode:'svg-string'
 ```
+
+从 `@u1in/shushi-core` 5.0.0 起，自动生成的运算宏不含样式 `KV`，编译时通过 `colorTheme` 按宏类型应用主题；自动生成的场景不再附带运算专属样式 token。旧短除法宏的 `separatorStyle` / `barStyle` 也会在 `minifyMacroForCopy` 中移除；手写宏如需保留自定义 token，应使用 `minifyMacro`。

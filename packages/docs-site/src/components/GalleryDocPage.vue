@@ -80,7 +80,8 @@ const scenario = computed<GridScene>(() => {
         <section class="docs-gallery-section">
           <h2>图例说明</h2>
           <p>
-            下面的名称、语义 token 和来源类型来自 <code>@u1in/shushi-docs</code>。左侧交互图谱与此表使用同一份数据。
+            下面的名称、图例标识和来源类型来自 <code>@u1in/shushi-docs</code>。标识仅用于示例图例，不是生成宏的样式
+            token。
           </p>
           <div class="docs-gallery-table-wrap">
             <table>
@@ -89,7 +90,7 @@ const scenario = computed<GridScene>(() => {
                   <th>编号</th>
                   <th>名称</th>
                   <th>说明</th>
-                  <th>语义 token</th>
+                  <th>图例标识</th>
                   <th>来源</th>
                 </tr>
               </thead>
