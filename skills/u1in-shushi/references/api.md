@@ -298,6 +298,8 @@ extractVisibleTextRows(scene)
 
 渲染器只消费 `GridScene`；计算和宏编译不依赖 DOM。需要 SSR、Node.js 或独立导出时优先使用 `renderSvgString`，其输出已内联基础 SVG 视觉属性，可直接作为 `.svg` 文件或 Base64 `img` 使用。传入 `renderSvgString(scene, { embedFont: true })` 可把场景使用的内置字体以 Base64 `@font-face` 嵌入；默认关闭，开启后默认使用竖式字符子集，未知字符自动回退完整字体，也可传 `fontSubset: 'full'` 强制使用完整字体。自定义字体仍需由宿主提供。
 
+从 `@u1in/shushi-core` 5.1.0 起，未指定线宽时，DOM 与 SVG 的横线和竖线默认均为 2px；显式 `GridElement.content.thickness` 在两种渲染器中生效。关闭自动配色时，短除法 `DIV` 也沿用这一默认值。
+
 ## 9. 入口选择结论
 
 ```text
