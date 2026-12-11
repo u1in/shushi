@@ -1,7 +1,7 @@
 /** DOM + CSS grid renderer: draws a GridScene without knowing any operation rules. */
 import { getGridElementRect, getGridTextAnchor, resolveGridMetrics } from '@u1in/shushi-grid'
 import type { GridElement, GridMetrics, GridScene } from '@u1in/shushi-grid'
-import { SVG_DEFAULT_FONT_FAMILY, getLineStyle, getTextStyle } from './svg-renderer-core'
+import { DEFAULT_EDGE_THICKNESS, SVG_DEFAULT_FONT_FAMILY, getLineStyle, getTextStyle } from './svg-renderer-core'
 
 const setStyleToken = (node: HTMLElement, styleToken: string | undefined): void => {
   if (styleToken) node.dataset.styleToken = styleToken
@@ -30,13 +30,13 @@ const renderDomElement = (parent: HTMLElement, element: GridElement, scene: Grid
     node.style.top = `${rect.top}px`
     const tokenStyle = getLineStyle(element)
     const isHorizontalEdge = element.position.edge === 'top' || element.position.edge === 'bottom'
-    const strokeWidth = element.content.thickness ?? tokenStyle.strokeWidth ?? 3
+    const strokeWidth = element.content.thickness ?? tokenStyle.strokeWidth ?? DEFAULT_EDGE_THICKNESS
     node.style.width = `${isHorizontalEdge ? rect.width || 3 : strokeWidth}px`
-    node.style.height = `${isHorizontalEdge ? 2 : rect.height || 3}px`
+    node.style.height = `${isHorizontalEdge ? strokeWidth : rect.height || 3}px`
     node.style.setProperty('--grid-line-thickness', `${strokeWidth}px`)
     node.style.backgroundColor = element.content.color ?? tokenStyle.color
     node.style.borderRadius = '0'
-    node.style.transform = isHorizontalEdge ? 'translateY(-1px)' : `translateX(${strokeWidth / -2}px)`
+    node.style.transform = isHorizontalEdge ? `translateY(${strokeWidth / -2}px)` : `translateX(${strokeWidth / -2}px)`
     setElementId(node, element)
     parent.appendChild(node)
     return

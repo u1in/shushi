@@ -11,6 +11,9 @@ export interface SvgRenderNode {
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
+/** 未指定线宽时，DOM 与 SVG 的横线和竖线共享同一默认值。 */
+export const DEFAULT_EDGE_THICKNESS = 2
+
 const createNode = (
   name: string,
   attributes: Record<string, string | number | undefined>,
@@ -135,7 +138,7 @@ const createElementNode = (element: GridElement, scene: GridScene, metrics: Grid
         ['fill', 'none'],
         ['stroke', element.content.color ?? tokenStyle.color],
         ['stroke-linecap', isHorizontalEdge ? 'butt' : tokenStyle.lineCap],
-        ['stroke-width', `${element.content.thickness ?? tokenStyle.strokeWidth ?? (isHorizontalEdge ? 2 : 3)}px`],
+        ['stroke-width', `${element.content.thickness ?? tokenStyle.strokeWidth ?? DEFAULT_EDGE_THICKNESS}px`],
       ]),
     })
   }

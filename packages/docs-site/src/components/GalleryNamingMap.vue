@@ -381,7 +381,6 @@ watch(selected, syncHighlightVisibility, { deep: true })
   background: #4a5f78;
 }
 .gallery-map-render-host .grid-edge[data-style-token='short-division.separator'] {
-  width: 2px !important;
   background: #3986e4;
   transform: translateX(-1px);
 }

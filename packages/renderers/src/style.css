@@ -113,14 +113,9 @@
 }
 
 .grid-dom-stage .grid-edge[data-style-token='short-division.separator'] {
-  width: 2px !important;
   border-radius: 0;
   background: #3986e4;
   transform: translateX(-1px);
-}
-
-.grid-dom-stage .grid-edge[data-style-token='short-division.bar'] {
-  height: 2px !important;
 }
 
 .grid-dom-stage .grid-corner[data-style-token='division.bracket'] {
