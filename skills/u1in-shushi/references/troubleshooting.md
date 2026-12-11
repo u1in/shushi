@@ -96,7 +96,7 @@ import '@u1in/shushi-core/renderer.css'
 
 这些函数都会先解析源码。源码不完整时应把解析错误反馈给用户，不要用正则删除逗号、分号、`KV` 或括号。
 
-旧版本或人工整理的计算器源码可能包含网页专属 `ariaLabel` 和 `style`；复制到宏编辑器前仍应使用 `minifyMacroForCopy`，不要手工裁剪。当前自动生成源码不再固化 `ariaLabel` 和 `autoColor`。
+旧版本或人工整理的计算器源码可能包含网页专属 `ariaLabel`、`style` 及短除法线条样式；复制到宏编辑器前应使用 `minifyMacroForCopy`，不要手工裁剪。从 `@u1in/shushi-core` 5.0.0 起，自动生成源码不再包含样式 `KV`，旧短除法宏的线条样式也会被复制 API 移除。
 
 小数长除法的等值变换会逐帧同步右移除数和被除数，并用 `DOT` 显示每帧的当前小数点；旧小数点以 `STRIKEDOT`、被略去的前导零以 `STRIKE` 保留，若被除数位数不足，补零也会单独显示。不要用 `text-decoration`、字符串替换或渲染器坐标逻辑代替这些宏图元。
 
@@ -105,9 +105,10 @@ import '@u1in/shushi-core/renderer.css'
 ```typescript
 const inspection = createMacroAstInspection(source)
 const updated = inspection.updateElementText(elementId, text)
+const square = inspection.updateElementSymbol(elementId, 'SQ')
 ```
 
-`updateElementText` 和 `removeElementStrike` 都是不可变操作。更新后必须替换编辑器中的 `source`，并使用新结果的 `scene`；不能继续引用旧检查结果。`removeElementStrike` 对 `STRIKE` 直接移除，对 `STRIKEDOT` 回退为 `DOT`。
+`updateElementText`、`updateElementSymbol` 和 `removeElementStrike` 都是不可变操作。更新后必须替换编辑器中的 `source`，并使用新结果的 `scene`；不能继续引用旧检查结果。`updateElementSymbol` 不能把角标等非居中图元改成居中符号。`removeElementStrike` 对 `STRIKE` 直接移除，对 `STRIKEDOT` 回退为 `DOT`。
 
 用 `inspection.references[elementId]?.literalPath` 判断是否有可编辑文字。线条、厂字弯和小数点没有可编辑文字。如果固定符号 `SQ`、`TRI`、`RND` 没有文字路径，检查宿主的 `@u1in/shushi-core` 版本。npm `4.2.2` 中，这三种符号应在宏源码里替换。
 

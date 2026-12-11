@@ -2,7 +2,7 @@
 
 把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi
 
-`u1in-shushi` 的版本是 1.0.4。安装的目标只有一个：让当前 harness 把这个目录当成一个技能加载，并且能在技能列表里找到它。
+`u1in-shushi` 的版本是 1.0.5。安装的目标只有一个：让当前 harness 把这个目录当成一个技能加载，并且能在技能列表里找到它。
 
 ## 目录里有什么
 
@@ -29,7 +29,7 @@ Claude Code、Codex、Cursor、WorkBuddy 这类工具都有自己的技能目录
 ## 确认清单
 
 - [ ] harness 能列出 `u1in-shushi`
-- [ ] harness 加载到的 `SKILL.md` 与本目录一致，版本为 1.0.4
+- [ ] harness 加载到的 `SKILL.md` 与本目录一致，版本为 1.0.5
 - [ ] 触发一次该技能，输出符合预期
 
 任何一项不通过就换一种交付方式重试，并记录失败原因。不要把猜到的路径和命令当成结论写进项目文档。

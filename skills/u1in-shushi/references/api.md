@@ -276,11 +276,12 @@ AST 编辑是不可变的：
 ```typescript
 const inspection = createMacroAstInspection(source)
 const updated = inspection.updateElementText(elementId, '9')
+const square = inspection.updateElementSymbol(elementId, 'SQ')
 const withoutStrike = inspection.removeElementStrike('grid-strike-id')
 // 使用 updated.scene 和 updated.source，不要继续使用旧结果。
 ```
 
-`source` 用于回写编辑器，`minifiedSource` 用于取得最简形式，`references[elementId]` 提供节点路径和可操作的文字、删除线信息。npm `4.2.2` 可修改已有文字和删除线。仓库的后续版本已支持把 `SQ`、`TRI`、`RND` 等固定符号替换成普通文字。固定符号位于方括号 CELL 的后续项时，回写仍保留 `MM(新文字)`。编辑前可检查引用的 `literalPath` 来判断当前版本是否允许修改。
+`source` 用于回写编辑器，`minifiedSource` 用于取得最简形式，`references[elementId]` 提供节点路径和可操作的文字、删除线信息。`updateElementSymbol` 接受 `SQ`、`TRI`、`RND` 及完整名称，仅支持居中文字和固定符号，保留该图元的 KV 配置及同格其他图元；角标不能替换成居中符号。固定符号可用 `updateElementText` 改回文字，方括号 CELL 的后续项会保留 `MM(新文字)`。此接口从 npm `4.3.0` 开始提供。
 
 ## 8. 渲染器和网格工具
 
@@ -309,3 +310,5 @@ extractVisibleTextRows(scene)
 浏览器显示 → renderMode:'div' 或 'svg'
 服务端显示 → renderMode:'svg-string'
 ```
+
+从 `@u1in/shushi-core` 5.0.0 起，自动生成的运算宏不含样式 `KV`，编译时通过 `colorTheme` 按宏类型应用主题；自动生成的场景不再附带运算专属样式 token。旧短除法宏的 `separatorStyle` / `barStyle` 也会在 `minifyMacroForCopy` 中移除；手写宏如需保留自定义 token，应使用 `minifyMacro`。
