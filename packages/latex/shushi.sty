@@ -1,0 +1,827 @@
+% Shushi 原生 LaTeX 宏包，按 MIT 许可证发布。
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{shushi}{2026-12-16}{0.1.0}{Vertical arithmetic for LaTeX}
+\RequirePackage{tikz}
+\RequirePackage{xintcore}
+\ExplSyntaxOn
+
+\msg_new:nnn { shushi } { expression }
+  { Unsupported~or~incomplete~arithmetic~expression:~'#1'. }
+\msg_new:nnn { shushi } { division-zero } { The~divisor~must~be~positive. }
+\msg_new:nnn { shushi } { decimal-digits }
+  { max-decimal-digits~must~be~a~non-negative~integer. }
+\msg_new:nnn { shushi } { macro }
+  { Invalid~or~unsupported~Shushi~macro~fragment:~'#1'. }
+
+\seq_new:N \l__shushi_parts_seq
+\seq_new:N \l__shushi_cells_seq
+\seq_new:N \l__shushi_layers_seq
+\seq_new:N \l__shushi_rows_seq
+\prop_new:N \l__shushi_sizes_prop
+\prop_new:N \l__shushi_edges_prop
+\prop_new:N \l__shushi_notes_prop
+\tl_new:N \l__shushi_source_tl
+\tl_new:N \l__shushi_row_tl
+\tl_new:N \l__shushi_cell_tl
+\tl_new:N \l__shushi_atom_tl
+\tl_new:N \l__shushi_note_tl
+\tl_new:N \l__shushi_operation_tl
+\bool_new:N \l__shushi_valid_bool
+\bool_new:N \l__shushi_quoted_bool
+\bool_new:N \l__shushi_short_bool
+\int_new:N \l__shushi_depth_int
+\tl_new:N \l__shushi_field_tl
+\int_new:N \l__shushi_width_int
+\int_new:N \l__shushi_row_int
+\int_new:N \l__shushi_rows_count_int
+\int_new:N \l__shushi_column_int
+\int_new:N \l__shushi_count_int
+\int_new:N \l__shushi_start_int
+\int_new:N \l__shushi_end_int
+\int_new:N \l__shushi_before_int
+\int_new:N \l__shushi_index_int
+\fp_new:N \l__shushi_column_shift_fp
+
+\cs_generate_variant:Nn \regex_extract_once:nnNTF { nV }
+\cs_generate_variant:Nn \regex_match:nnTF { nV }
+\cs_generate_variant:Nn \tl_replace_all:Nnn { Nee }
+\cs_generate_variant:Nn \prop_put:Nnn { Nxx }
+\cs_generate_variant:Nn \prop_get:NnN { Nx }
+\cs_generate_variant:Nn \prop_get:NnNTF { Nx }
+\cs_generate_variant:Nn \str_item:nn { Vn }
+
+\cs_new_protected:Npn \__shushi_macro_error:n #1
+  {
+    \bool_set_false:N \l__shushi_valid_bool
+    \msg_error:nnn { shushi } { macro } {#1}
+  }
+
+% 同一分隔器用于行、格与格内图元。只有未引述且位于当前层顶层的字符才会拆分。
+\cs_new_protected:Npn \__shushi_split:nnN #1#2#3
+  {
+    \seq_clear:N #3
+    \tl_clear:N \l__shushi_field_tl
+    \int_zero:N \l__shushi_depth_int
+    \bool_set_false:N \l__shushi_quoted_bool
+    \str_map_inline:nn {#2}
+      {
+        \bool_if:NF \l__shushi_quoted_bool
+          {
+            \str_case:nn {##1}
+              {
+                {(}{\int_incr:N \l__shushi_depth_int}
+                {[}{\int_incr:N \l__shushi_depth_int}
+                {)}{\int_decr:N \l__shushi_depth_int}
+                {]}{\int_decr:N \l__shushi_depth_int}
+              }
+          }
+        \str_if_eq:nnT {##1} {"} { \bool_set_inverse:N \l__shushi_quoted_bool }
+        \bool_lazy_and:nnTF
+          { \str_if_eq_p:nn {##1} {#1} }
+          { \bool_lazy_and_p:nn { \int_compare_p:nNn \l__shushi_depth_int = {0} }
+                                { ! \l__shushi_quoted_bool } }
+          {
+            \tl_trim_spaces:N \l__shushi_field_tl
+            \seq_put_right:NV #3 \l__shushi_field_tl
+            \tl_clear:N \l__shushi_field_tl
+          }
+          { \tl_put_right:Nn \l__shushi_field_tl {##1} }
+      }
+    \tl_trim_spaces:N \l__shushi_field_tl
+    \seq_put_right:NV #3 \l__shushi_field_tl
+    \bool_lazy_or:nnT { \l__shushi_quoted_bool } { \int_compare_p:n {\l__shushi_depth_int != 0} }
+      { \__shushi_macro_error:n {#2} }
+  }
+\cs_generate_variant:Nn \__shushi_split:nnN { nV }
+
+\prg_new_conditional:Npnn \__shushi_rule:n #1 { T,F,TF }
+  {
+    \str_case:nnTF {#1} { {LN}{} {LINE}{} {LINE()}{} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+
+\cs_new:Npn \__shushi_text:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {+}{\ensuremath{+}} {-}{\ensuremath{-}} {×}{\ensuremath{\times}}
+        {÷}{\ensuremath{\div}} {·}{\ensuremath{\cdot}}
+      }
+      {\str_if_eq:eeTF {\str_head:n {#1}} {"}
+        {\str_range:nnn {#1} {2} {-2}} {#1}}
+  }
+
+% 坐标以格为单位。格内角标压在数字四周，正常数字的行列尺寸保持一致。
+\cs_new_protected:Npn \__shushi_node:nnnn #1#2#3#4
+  {
+    \node [inner~sep=0pt,outer~sep=0pt,text=black!87,#3]
+      at ({\l__shushi_column_int+\fp_use:N \l__shushi_column_shift_fp+#1},{\l__shushi_row_int+#2})
+      {\__shushi_text:n {#4}};
+  }
+\cs_new_protected:Npn \__shushi_note:nnn #1#2#3
+  { \__shushi_node:nnnn {#1}{#2}{font=\scriptsize,text=teal!75!black}{#3} }
+\cs_new_protected:Npn \__shushi_line:nnnn #1#2#3#4
+  { \draw [line~width=.55pt,draw=black!72] ({#1},{#2}) -- ({#3},{#4}); }
+
+\cs_new_protected:Npn \__shushi_position:nn #1#2
+  {
+    \str_case:nn {#1}
+      {
+        {MM}{\__shushi_node:nnnn {0}{0}{}{#2}}
+        {LT}{\__shushi_note:nnn {-.32}{-.34}{#2}}
+        {MT}{\__shushi_note:nnn {0}{-.34}{#2}}
+        {RT}{\__shushi_note:nnn {.32}{-.34}{#2}}
+        {ML}{\__shushi_note:nnn {-.32}{0}{#2}}
+        {MR}{\__shushi_note:nnn {.32}{0}{#2}}
+        {LB}{\__shushi_note:nnn {-.32}{.28}{#2}}
+        {MB}{\__shushi_note:nnn {0}{.28}{#2}}
+        {RB}{\__shushi_note:nnn {.32}{.28}{#2}}
+        {RBL}{\__shushi_node:nnnn {.5}{0}{text=magenta!70!black}{#2}}
+      }
+  }
+\cs_new_protected:Npn \__shushi_dot:
+  { \__shushi_node:nnnn {.5}{.13}{text=magenta!70!black}{.} }
+\cs_new_protected:Npn \__shushi_strike:nn #1#2
+  {
+    \__shushi_line:nnnn {\l__shushi_column_int+#1-.21}{\l__shushi_row_int+.19+#2}
+                        {\l__shushi_column_int+#1+.21}{\l__shushi_row_int-.19+#2}
+  }
+\cs_new_protected:Npn \__shushi_bracket:
+  {
+    \draw [line~width=.55pt,draw=black!72]
+      (\l__shushi_column_int,{\l__shushi_row_int+.5})
+      .. controls ({\l__shushi_column_int+.5},{\l__shushi_row_int+.5})
+         and ({\l__shushi_column_int+.5},{\l__shushi_row_int+.27})
+      .. ({\l__shushi_column_int+.5},{\l__shushi_row_int})
+      -- ({\l__shushi_column_int+.5},{\l__shushi_row_int-.5})
+      -- ({\l__shushi_width_int+.5},{\l__shushi_row_int-.5});
+  }
+
+\cs_new_protected:Npn \__shushi_atom:n #1
+  {
+    \tl_set:Nn \l__shushi_atom_tl {#1}
+    \regex_replace_once:nnN { \(\s*\)\Z } {} \l__shushi_atom_tl
+    \str_case:VnF \l__shushi_atom_tl
+      {
+        {EMP}{} {EMPTY}{}
+        {DOT}{\__shushi_dot:}
+        {MTD}{\__shushi_node:nnnn {0}{-.33}{text=teal!75!black}{·}}
+        {STRIKE}{\__shushi_strike:nn {0}{0}}
+        {STRIKEDOT}{\__shushi_dot:\__shushi_strike:nn {.5}{.13}}
+        {BRKT}{\__shushi_bracket:} {BRACKET}{\__shushi_bracket:}
+        {SQ}{\__shushi_square:} {SQUARE}{\__shushi_square:}
+        {TRI}{\__shushi_triangle:} {TRIANGLE}{\__shushi_triangle:}
+        {RND}{\__shushi_circle:} {ROUND}{\__shushi_circle:}
+        {TBD}{\__shushi_edge:nnnn {-.5}{-.5}{.5}{-.5}}
+        {BBD}{\__shushi_edge:nnnn {-.5}{.5}{.5}{.5}}
+        {LBD}{\__shushi_edge:nnnn {-.5}{-.5}{-.5}{.5}}
+        {RBD}{\__shushi_edge:nnnn {.5}{-.5}{.5}{.5}}
+      }
+      {
+        \regex_extract_once:nVNTF
+          { \A (RBL|LT|MT|RT|ML|MM|MR|LB|MB|RB) \( ("[^"]*"|[^(),\[\]"]+) \) \Z }
+          \l__shushi_atom_tl \l__shushi_parts_seq
+          {
+            \__shushi_position:ee {\seq_item:Nn \l__shushi_parts_seq {2}}
+                                  {\seq_item:Nn \l__shushi_parts_seq {3}}
+          }
+          {
+            \regex_match:nVTF { \A ("[^"]*"|[^\s(),;\[\]"]+) \Z } \l__shushi_atom_tl
+              {
+                \str_case:VnF \l__shushi_atom_tl { {LN}{\__shushi_macro_error:n {#1}}
+                  {LINE}{\__shushi_macro_error:n {#1}} {DIV}{\__shushi_macro_error:n {#1}} }
+                  {\exp_args:NV \__shushi_center:n \l__shushi_atom_tl}
+              }
+              { \__shushi_macro_error:n {#1} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__shushi_position:nn { ee }
+\cs_new_protected:Npn \__shushi_center:n #1 { \__shushi_position:nn {MM}{#1} }
+\cs_new_protected:Npn \__shushi_edge:nnnn #1#2#3#4
+  { \__shushi_line:nnnn {\l__shushi_column_int+#1}{\l__shushi_row_int+#2}
+                         {\l__shushi_column_int+#3}{\l__shushi_row_int+#4} }
+\cs_new_protected:Npn \__shushi_square:
+  {
+    \draw [draw=black!80] ({\l__shushi_column_int-.25},{\l__shushi_row_int-.19})
+      rectangle ({\l__shushi_column_int+.25},{\l__shushi_row_int+.19});
+  }
+\cs_new_protected:Npn \__shushi_triangle:
+  {
+    \draw [draw=black!80] (\l__shushi_column_int,{\l__shushi_row_int-.24})
+      -- ({\l__shushi_column_int+.29},{\l__shushi_row_int+.17})
+      -- ({\l__shushi_column_int-.29},{\l__shushi_row_int+.17}) -- cycle;
+  }
+\cs_new_protected:Npn \__shushi_circle:
+  { \draw [draw=black!80] (\l__shushi_column_int,\l__shushi_row_int) circle [radius=.32em]; }
+
+\cs_new_protected:Npn \__shushi_cell:n #1
+  {
+    \str_case:nn {#1} {{BRKT}{\fp_zero:N \l__shushi_column_shift_fp}
+      {BRACKET}{\fp_zero:N \l__shushi_column_shift_fp}
+      {BRACKET()}{\fp_zero:N \l__shushi_column_shift_fp}}
+    \regex_extract_once:nnNTF { \A \[ (.*) \] \Z } {#1} \l__shushi_parts_seq
+      {
+        \tl_set:Ne \l__shushi_cell_tl {\seq_item:Nn \l__shushi_parts_seq {2}}
+        \__shushi_split:nVN {,} \l__shushi_cell_tl \l__shushi_layers_seq
+        \seq_map_function:NN \l__shushi_layers_seq \__shushi_atom:n
+      }
+      { \__shushi_atom:n {#1} }
+    \int_incr:N \l__shushi_column_int
+  }
+
+\cs_new_protected:Npn \__shushi_measure_row:n #1
+  {
+    \int_incr:N \l__shushi_index_int
+    \__shushi_rule:nF {#1}
+      {
+        \int_incr:N \l__shushi_rows_count_int
+        \__shushi_split:nnN {,} {#1} \l__shushi_cells_seq
+        \int_set:Nn \l__shushi_count_int {\seq_count:N \l__shushi_cells_seq}
+        \prop_put:Nxx \l__shushi_sizes_prop {\int_use:N \l__shushi_index_int}
+          {\int_use:N \l__shushi_count_int}
+        \int_set:Nn \l__shushi_width_int {\int_max:nn \l__shushi_width_int \l__shushi_count_int}
+        \int_zero:N \l__shushi_column_int
+        \int_zero:N \l__shushi_start_int
+        \int_zero:N \l__shushi_end_int
+        \seq_map_inline:Nn \l__shushi_cells_seq
+          {
+            \int_incr:N \l__shushi_column_int
+            \regex_match:nnT {\A (DIV\Z|VALUE\()} {##1}
+              {\bool_set_true:N \l__shushi_short_bool}
+            \str_case:nnF {##1} {{EMP}{} {EMP()}{} {EMPTY}{} {EMPTY()}{}}
+              {
+                \int_compare:nNnT \l__shushi_start_int = {0}
+                  {\int_set_eq:NN \l__shushi_start_int \l__shushi_column_int}
+                \int_set_eq:NN \l__shushi_end_int \l__shushi_column_int
+              }
+          }
+        \int_compare:nNnTF \l__shushi_start_int = {0}
+          {\tl_set:Nn \l_tmpa_tl {\c_max_int,0}}
+          {\tl_set:Ne \l_tmpa_tl
+            {\int_eval:n {\l__shushi_count_int-\l__shushi_start_int+1},
+             \int_eval:n {\l__shushi_count_int-\l__shushi_end_int}}}
+        \prop_put:Nxx \l__shushi_edges_prop {\int_use:N \l__shushi_index_int} {\l_tmpa_tl}
+      }
+  }
+
+\cs_new_protected:Npn \__shushi_draw_rule:
+  {
+    \int_compare:nNnTF \l__shushi_row_int > {0}
+      {
+        \prop_get:NxNTF \l__shushi_edges_prop {\int_eval:n {\l__shushi_index_int-1}} \l_tmpa_tl
+          {
+            \prop_get:NxNTF \l__shushi_edges_prop {\int_eval:n {\l__shushi_index_int+1}} \l_tmpb_tl
+              {} {\tl_set:Nn \l_tmpb_tl {0,\c_max_int}}
+            \int_set:Nn \l__shushi_start_int {\int_max:nn
+              {\clist_item:Vn \l_tmpa_tl {1}}{\clist_item:Vn \l_tmpb_tl {1}}}
+            \int_set:Nn \l__shushi_end_int {\int_min:nn
+              {\clist_item:Vn \l_tmpa_tl {2}}{\clist_item:Vn \l_tmpb_tl {2}}}
+            \int_compare:nNnF \l__shushi_start_int > \l__shushi_width_int
+              {\__shushi_line:nnnn {\l__shushi_width_int-\l__shushi_start_int+.5}
+                {\l__shushi_row_int+.5}{\l__shushi_width_int-\l__shushi_end_int+.5}
+                {\l__shushi_row_int+.5}}
+          }
+          {\__shushi_macro_error:n {LN}}
+      }
+      {\__shushi_macro_error:n {LN}}
+  }
+\cs_generate_variant:Nn \clist_item:nn { Vn }
+
+\cs_new_protected:Npn \__shushi_draw_row:n #1
+  {
+    \int_incr:N \l__shushi_index_int
+    \__shushi_rule:nTF {#1}
+      { \__shushi_draw_rule: }
+      {
+        \int_incr:N \l__shushi_row_int
+        \prop_get:NxN \l__shushi_sizes_prop {\int_use:N \l__shushi_index_int} \l_tmpa_tl
+        \int_set:Nn \l__shushi_before_int {\l_tmpa_tl}
+        \int_set:Nn \l__shushi_column_int {\l__shushi_width_int + 1 - \l__shushi_before_int}
+        \__shushi_split:nnN {,} {#1} \l__shushi_cells_seq
+        \fp_zero:N \l__shushi_column_shift_fp
+        \seq_map_inline:Nn \l__shushi_cells_seq
+          {\str_case:nn {##1} {{BRKT}{\fp_set:Nn \l__shushi_column_shift_fp {.5}}
+            {BRACKET}{\fp_set:Nn \l__shushi_column_shift_fp {.5}}
+            {BRACKET()}{\fp_set:Nn \l__shushi_column_shift_fp {.5}}}}
+        \seq_map_function:NN \l__shushi_cells_seq \__shushi_cell:n
+      }
+  }
+
+\seq_new:N \l__shushi_values_seq
+\prop_new:N \l__shushi_group_sizes_prop
+\tl_new:N \l__shushi_divisor_label_tl
+\int_new:N \l__shushi_group_count_int
+\int_new:N \l__shushi_group_index_int
+\int_new:N \l__shushi_group_right_int
+\int_new:N \l__shushi_separator_int
+\int_new:N \l__shushi_lower_separator_int
+
+% 短除法以半格为单位。自下而上移动竖线，保证同宽数值也能形成阶梯。
+\cs_new_protected:Npn \__shushi_short_row:n #1
+  {
+    \__shushi_split:nnN {,} {#1} \l__shushi_cells_seq
+    \tl_clear:N \l__shushi_divisor_label_tl
+    \exp_args:NNe \seq_if_in:NnT \l__shushi_cells_seq {\tl_to_str:n {DIV}}
+      {
+        \seq_pop_left:NN \l__shushi_cells_seq \l__shushi_divisor_label_tl
+        \seq_pop_left:NN \l__shushi_cells_seq \l_tmpa_tl
+        \str_if_eq:VnF \l_tmpa_tl {DIV} {\__shushi_macro_error:n {#1}}
+        \regex_match:nVF {\A [0-9]+ \Z} \l__shushi_divisor_label_tl
+          {\__shushi_macro_error:n {#1}}
+      }
+    \seq_clear:N \l__shushi_values_seq
+    \seq_map_inline:Nn \l__shushi_cells_seq
+      {
+        \regex_extract_once:nnNTF {\A VALUE \( ([0-9A-Z]+) \) \Z} {##1} \l__shushi_parts_seq
+          {\seq_put_right:Ne \l__shushi_values_seq {\seq_item:Nn \l__shushi_parts_seq {2}}}
+          {\__shushi_macro_error:n {##1}}
+      }
+    \seq_if_empty:NT \l__shushi_values_seq {\__shushi_macro_error:n {#1}}
+  }
+\cs_generate_variant:Nn \regex_match:nnF { nV }
+
+\cs_new_protected:Npn \__shushi_measure_short:n #1
+  {
+    \__shushi_short_row:n {#1}
+    \int_incr:N \l__shushi_index_int
+    \int_compare:nNnTF \l__shushi_index_int = {\seq_count:N \l__shushi_rows_seq}
+      {\tl_if_empty:NF \l__shushi_divisor_label_tl {\__shushi_macro_error:n {#1}}}
+      {\tl_if_empty:NT \l__shushi_divisor_label_tl {\__shushi_macro_error:n {#1}}}
+    \int_compare:nNnT \l__shushi_group_count_int = {0}
+      {\int_set:Nn \l__shushi_group_count_int {\seq_count:N \l__shushi_values_seq}}
+    \int_compare:nNnF \l__shushi_group_count_int = {\seq_count:N \l__shushi_values_seq}
+      {\__shushi_macro_error:n {#1}}
+    \int_zero:N \l__shushi_group_index_int
+    \seq_map_inline:Nn \l__shushi_values_seq
+      {
+        \int_incr:N \l__shushi_group_index_int
+        \prop_get:NxNTF \l__shushi_group_sizes_prop {\int_use:N \l__shushi_group_index_int} \l_tmpa_tl
+          {} {\tl_set:Nn \l_tmpa_tl {0}}
+        \prop_put:Nxx \l__shushi_group_sizes_prop {\int_use:N \l__shushi_group_index_int}
+          {\int_max:nn {\l_tmpa_tl}{\str_count:n {##1}}}
+      }
+  }
+\cs_new_protected:Npn \__shushi_draw_value:n #1
+  {
+    \int_incr:N \l__shushi_group_index_int
+    \prop_get:NxN \l__shushi_group_sizes_prop {\int_use:N \l__shushi_group_index_int} \l_tmpa_tl
+    \int_add:Nn \l__shushi_group_right_int {2*\l_tmpa_tl}
+    \int_set:Nn \l__shushi_column_int {\l__shushi_group_right_int-2*\str_count:n {#1}+1}
+    \str_map_inline:nn {#1}
+      {\__shushi_center:n {##1} \int_add:Nn \l__shushi_column_int {2}}
+    \int_incr:N \l__shushi_group_right_int
+  }
+\cs_new_protected:Npn \__shushi_draw_short_row:n #1
+  {
+    \__shushi_short_row:n {#1}
+    \int_zero:N \l__shushi_group_index_int
+    \int_zero:N \l__shushi_group_right_int
+    \seq_map_function:NN \l__shushi_values_seq \__shushi_draw_value:n
+    \tl_if_empty:NF \l__shushi_divisor_label_tl
+      {
+        \prop_get:NnN \l__shushi_group_sizes_prop {1} \l_tmpa_tl
+        \int_set:Nn \l__shushi_separator_int {\int_min:nn {\l__shushi_lower_separator_int-1}
+          {2*(\l_tmpa_tl-\str_count:e {\seq_item:Nn \l__shushi_values_seq {1}})}}
+        \int_set:Nn \l__shushi_column_int {\l__shushi_separator_int-1}
+        \exp_args:NV \__shushi_center:n \l__shushi_divisor_label_tl
+        \__shushi_line:nnnn {\l__shushi_separator_int}{\l__shushi_row_int-.5}
+                            {\l__shushi_separator_int}{\l__shushi_row_int+.5}
+        \__shushi_line:nnnn {\l__shushi_separator_int}{\l__shushi_row_int+.5}
+                            {\l__shushi_group_right_int-1}{\l__shushi_row_int+.5}
+        \int_set_eq:NN \l__shushi_lower_separator_int \l__shushi_separator_int
+      }
+    \int_decr:N \l__shushi_row_int
+  }
+\cs_generate_variant:Nn \str_count:n { e }
+\cs_new_protected:Npn \__shushi_draw_short:
+  {
+    \int_zero:N \l__shushi_group_count_int
+    \prop_clear:N \l__shushi_group_sizes_prop
+    \seq_map_function:NN \l__shushi_rows_seq \__shushi_measure_short:n
+    \bool_if:NT \l__shushi_valid_bool
+      {
+        \int_set:Nn \l__shushi_row_int {\seq_count:N \l__shushi_rows_seq}
+        \int_set_eq:NN \l__shushi_lower_separator_int \c_max_int
+        \seq_reverse:N \l__shushi_rows_seq
+        \begin{scope}[xscale=.5]
+          \seq_map_function:NN \l__shushi_rows_seq \__shushi_draw_short_row:n
+        \end{scope}
+      }
+  }
+
+\cs_new_protected:Npn \__shushi_render:n #1
+  {
+    \bool_set_true:N \l__shushi_valid_bool
+    \bool_set_false:N \l__shushi_short_bool
+    \int_zero:N \l__shushi_width_int
+    \int_zero:N \l__shushi_row_int
+    \int_zero:N \l__shushi_rows_count_int
+    \int_zero:N \l__shushi_index_int
+    \prop_clear:N \l__shushi_sizes_prop
+    \prop_clear:N \l__shushi_edges_prop
+    \__shushi_split:nnN {;} {#1} \l__shushi_rows_seq
+    \seq_get_right:NN \l__shushi_rows_seq \l_tmpa_tl
+    \tl_if_empty:NT \l_tmpa_tl {\seq_pop_right:NN \l__shushi_rows_seq \l_tmpa_tl}
+    \seq_if_empty:NT \l__shushi_rows_seq {\__shushi_macro_error:n {#1}}
+    \seq_map_function:NN \l__shushi_rows_seq \__shushi_measure_row:n
+    \bool_if:NT \l__shushi_valid_bool
+      {
+        \leavevmode
+        \begin{tikzpicture}[x=1.15em,y=-1.75em,baseline=(current~bounding~box.center)]
+          \int_zero:N \l__shushi_index_int
+          \bool_if:NTF \l__shushi_short_bool
+            {\__shushi_draw_short:}
+            {
+              \path (.5,.5) rectangle ({\l__shushi_width_int+.5},{\l__shushi_rows_count_int+.5});
+              \seq_map_function:NN \l__shushi_rows_seq \__shushi_draw_row:n
+            }
+        \end{tikzpicture}
+      }
+  }
+\cs_generate_variant:Nn \__shushi_render:n { V }
+
+\tl_new:N \l__shushi_left_tl
+\tl_new:N \l__shushi_right_tl
+\tl_new:N \l__shushi_result_tl
+\tl_new:N \l__shushi_unscaled_tl
+\tl_new:N \l__shushi_product_tl
+\tl_new:N \l__shushi_partial_tl
+\int_new:N \l__shushi_left_scale_int
+\int_new:N \l__shushi_right_scale_int
+\int_new:N \l__shushi_scale_int
+\int_new:N \l__shushi_digit_int
+\int_new:N \l__shushi_carry_int
+\int_new:N \l__shushi_length_int
+\bool_new:N \l__shushi_negative_bool
+
+% 小数字符串拆成整数位和小数位，整个运算数交给 TeX 内的 xint 整数运算。
+\cs_new_protected:Npn \__shushi_unscale:NN #1#2
+  {
+    \seq_set_split:NnV \l__shushi_parts_seq {.} #1
+    \seq_pop_left:NN \l__shushi_parts_seq \l__shushi_unscaled_tl
+    \tl_set:Ne \l_tmpa_tl {\seq_item:Nn \l__shushi_parts_seq {1}}
+    \int_set:Nn #2 {\tl_count:N \l_tmpa_tl}
+    \regex_replace_once:nnN { \A 0+ ([0-9]) } {\1} \l__shushi_unscaled_tl
+    \tl_set:Ne #1 {\l__shushi_unscaled_tl \l_tmpa_tl}
+  }
+\cs_new_protected:Npn \__shushi_equal_scale:
+  {
+    \int_set:Nn \l__shushi_scale_int {\int_max:nn \l__shushi_left_scale_int \l__shushi_right_scale_int}
+    \tl_put_right:Ne \l__shushi_left_tl
+      {\prg_replicate:nn {\l__shushi_scale_int-\l__shushi_left_scale_int}{0}}
+    \tl_put_right:Ne \l__shushi_right_tl
+      {\prg_replicate:nn {\l__shushi_scale_int-\l__shushi_right_scale_int}{0}}
+  }
+\cs_new_protected:Npn \__shushi_result_padding:
+  {
+    \tl_put_left:Ne \l__shushi_result_tl
+      {\prg_replicate:nn {\int_max:nn {0}{\l__shushi_scale_int+1-\tl_count:N \l__shushi_result_tl}}{0}}
+  }
+
+% 算式入口也写出同格标记与空格，交给手写宏共用的排版器。
+\cs_new_protected:Npn \__shushi_number_row:nnnn #1#2#3#4
+  {
+    \int_set:Nn \l__shushi_count_int {\int_max:nn {#4}{\str_count:n {#1}}}
+    \int_set:Nn \l__shushi_start_int {\l__shushi_count_int-\str_count:n {#1}}
+    \tl_clear:N \l__shushi_row_tl
+    \int_step_inline:nn \l__shushi_count_int
+      {
+        \int_compare:nNnTF {##1} > \l__shushi_start_int
+          {\tl_set:Ne \l__shushi_cell_tl {\str_item:nn {#1}{##1-\l__shushi_start_int}}}
+          {\tl_set:Nn \l__shushi_cell_tl {EMP}}
+        \tl_clear:N \l__shushi_note_tl
+        \int_compare:nNnT {#2} > {0}
+          {
+            \int_compare:nNnT {##1} = {\l__shushi_count_int-#2}
+              {\tl_put_right:Nn \l__shushi_note_tl {,DOT}}
+          }
+        \prop_get:NxNTF \l__shushi_notes_prop {\int_eval:n {\l__shushi_count_int-##1+1}} \l_tmpa_tl
+          {\tl_put_right:Ne \l__shushi_note_tl {,\l_tmpa_tl}} {}
+        \tl_if_empty:NF \l__shushi_note_tl
+          {\tl_set:Ne \l__shushi_cell_tl {[\l__shushi_cell_tl \l__shushi_note_tl]}}
+        \tl_put_right:Ne \l__shushi_row_tl {\l__shushi_cell_tl,}
+      }
+    \tl_put_right:Ne \l__shushi_row_tl {\prg_replicate:nn {#3}{EMP,}}
+    \tl_put_right:Ne \l__shushi_source_tl {\tl_range:Nnn \l__shushi_row_tl {1}{-2};}
+    \prop_clear:N \l__shushi_notes_prop
+  }
+\cs_generate_variant:Nn \__shushi_number_row:nnnn { Vnnn }
+\cs_new_protected:Npn \__shushi_number_row:nnn #1#2#3
+  {\__shushi_number_row:nnnn {#1}{#2}{#3}{0}}
+\cs_generate_variant:Nn \__shushi_number_row:nnn { Vnn }
+
+\cs_new_protected:Npn \__shushi_add_or_subtract:
+  {
+    \__shushi_equal_scale:
+    \bool_set_false:N \l__shushi_negative_bool
+    \str_if_eq:VnTF \l__shushi_operation_tl {+}
+      {\tl_set:Ne \l__shushi_result_tl {\xintiiAdd
+        {\xintNum{\l__shushi_left_tl}}{\xintNum{\l__shushi_right_tl}}}}
+      {
+        \tl_set:Ne \l__shushi_result_tl {\xintiiSub
+          {\xintNum{\l__shushi_left_tl}}{\xintNum{\l__shushi_right_tl}}}
+        \str_if_eq:eeT {\tl_head:N \l__shushi_result_tl} {-}
+          {
+            \bool_set_true:N \l__shushi_negative_bool
+            \tl_set_eq:NN \l_tmpa_tl \l__shushi_left_tl
+            \tl_set_eq:NN \l__shushi_left_tl \l__shushi_right_tl
+            \tl_set_eq:NN \l__shushi_right_tl \l_tmpa_tl
+            \tl_set:Ne \l__shushi_result_tl {\tl_tail:N \l__shushi_result_tl}
+          }
+      }
+    \__shushi_result_padding:
+    \int_zero:N \l__shushi_carry_int
+    \int_set:Nn \l__shushi_length_int
+      {\int_max:nn {\tl_count:N \l__shushi_left_tl}{\tl_count:N \l__shushi_right_tl}}
+    \str_if_eq:VnTF \l__shushi_operation_tl {+}
+      {
+        \__shushi_number_row:Vnn \l__shushi_left_tl \l__shushi_scale_int {0}
+        \int_step_inline:nn {\l__shushi_length_int-1}
+          {
+            \int_set:Nn \l__shushi_digit_int { \l__shushi_carry_int
+              + 0\str_item:Vn \l__shushi_left_tl {-##1}
+              + 0\str_item:Vn \l__shushi_right_tl {-##1} }
+            \int_set:Nn \l__shushi_carry_int {\int_div_truncate:nn \l__shushi_digit_int {10}}
+            \int_compare:nNnT \l__shushi_carry_int > {0}
+              {\prop_put:Nxx \l__shushi_notes_prop {\int_eval:n {##1+1}} {RB(\int_use:N \l__shushi_carry_int)}}
+          }
+        \tl_put_right:Nn \l__shushi_source_tl {+,}
+        \__shushi_number_row:Vnnn \l__shushi_right_tl \l__shushi_scale_int {0} \l__shushi_length_int
+      }
+      {
+        \int_step_inline:nn {\l__shushi_length_int-1}
+          {
+            \int_set:Nn \l__shushi_digit_int { 0\str_item:Vn \l__shushi_left_tl {-##1}
+              - 0\str_item:Vn \l__shushi_right_tl {-##1} - \l__shushi_carry_int }
+            \int_zero:N \l__shushi_carry_int
+            \int_compare:nNnT \l__shushi_digit_int < {0}
+              {\int_set:Nn \l__shushi_carry_int {1}
+               \prop_put:Nxx \l__shushi_notes_prop {\int_eval:n {##1+1}} {MTD}}
+          }
+        \__shushi_number_row:Vnn \l__shushi_left_tl \l__shushi_scale_int {0}
+        \tl_put_right:Nn \l__shushi_source_tl {-,}
+        \tl_put_right:Ne \l__shushi_source_tl
+          {\prg_replicate:nn {\l__shushi_length_int-\tl_count:N \l__shushi_right_tl}{EMP,}}
+        \__shushi_number_row:Vnn \l__shushi_right_tl \l__shushi_scale_int {0}
+      }
+    \tl_put_right:Nn \l__shushi_source_tl {LN;}
+    \bool_if:NT \l__shushi_negative_bool
+      {\tl_put_right:Ne \l__shushi_source_tl
+        {-,\prg_replicate:nn {\l__shushi_length_int-\tl_count:N \l__shushi_result_tl}{EMP,}}}
+    \__shushi_number_row:Vnn \l__shushi_result_tl \l__shushi_scale_int {0}
+  }
+
+\tl_new:N \l__shushi_multiplicand_tl
+\tl_new:N \l__shushi_multiplier_tl
+\int_new:N \l__shushi_multiplicand_zeros_int
+\int_new:N \l__shushi_multiplier_zeros_int
+\int_new:N \l__shushi_product_zeros_int
+\int_new:N \l__shushi_product_padding_int
+
+\cs_new_protected:Npn \__shushi_multiply:
+  {
+    \int_set:Nn \l__shushi_scale_int {\l__shushi_left_scale_int+\l__shushi_right_scale_int}
+    \tl_set:Ne \l__shushi_multiplicand_tl {\xintNum{\l__shushi_left_tl}}
+    \tl_set:Ne \l__shushi_multiplier_tl {\xintNum{\l__shushi_right_tl}}
+    \tl_set:Ne \l__shushi_result_tl
+      {\xintiiMul{\l__shushi_multiplicand_tl}{\l__shushi_multiplier_tl}}
+    \__shushi_result_padding:
+    \int_zero:N \l__shushi_multiplicand_zeros_int
+    \int_zero:N \l__shushi_multiplier_zeros_int
+    \int_zero:N \l__shushi_product_padding_int
+    % 整数乘法只拆操作数末尾的零。两行有效个位对齐，部分积对齐到基础积。
+    \int_compare:nNnT \l__shushi_scale_int = {0}
+      {
+        \regex_replace_once:nnN { ([0-9]) 0+ \Z } {\1} \l__shushi_multiplicand_tl
+        \regex_replace_once:nnN { ([0-9]) 0+ \Z } {\1} \l__shushi_multiplier_tl
+        \int_set:Nn \l__shushi_multiplicand_zeros_int
+          {\tl_count:N \l__shushi_left_tl-\tl_count:N \l__shushi_multiplicand_tl}
+        \int_set:Nn \l__shushi_multiplier_zeros_int
+          {\tl_count:N \l__shushi_right_tl-\tl_count:N \l__shushi_multiplier_tl}
+      }
+    \int_set:Nn \l__shushi_product_zeros_int
+      {\l__shushi_multiplicand_zeros_int+\l__shushi_multiplier_zeros_int}
+    \int_set:Nn \l__shushi_length_int {\int_max:nn
+      {\tl_count:N \l__shushi_left_tl+\l__shushi_multiplier_zeros_int}
+      {\tl_count:N \l__shushi_right_tl+\l__shushi_multiplicand_zeros_int}}
+    \int_compare:nNnT \l__shushi_product_zeros_int > {0}
+      {
+        % 零积写在基础个位上，始终只显示一个零。
+        \str_if_eq:VnT \l__shushi_result_tl {0}
+          {\int_set_eq:NN \l__shushi_product_padding_int \l__shushi_product_zeros_int}
+        \int_set:Nn \l__shushi_length_int {\int_max:nn \l__shushi_length_int
+          {\tl_count:N \l__shushi_result_tl+\l__shushi_product_padding_int}}
+      }
+    \__shushi_number_row:Vnn \l__shushi_left_tl \l__shushi_left_scale_int \l__shushi_multiplier_zeros_int
+    \tl_put_right:Ne \l__shushi_source_tl
+      {×,\prg_replicate:nn
+        {\l__shushi_length_int-\tl_count:N \l__shushi_right_tl-\l__shushi_multiplicand_zeros_int}{EMP,}}
+    \__shushi_number_row:Vnn \l__shushi_right_tl \l__shushi_right_scale_int \l__shushi_multiplicand_zeros_int
+    \tl_put_right:Nn \l__shushi_source_tl {LN;}
+    \bool_lazy_and:nnT {\int_compare_p:nNn {\tl_count:N \l__shushi_multiplier_tl} > {1}}
+      {!\str_if_eq_p:Vn \l__shushi_multiplicand_tl {0}}
+      {
+        \int_step_inline:nn {\tl_count:N \l__shushi_multiplier_tl}
+          {
+            \tl_set:Ne \l_tmpa_tl {\str_item:Vn \l__shushi_multiplier_tl {-##1}}
+            \str_if_eq:VnF \l_tmpa_tl {0}
+              {
+                \tl_set:Ne \l__shushi_product_tl {\xintiiMul{\l__shushi_multiplicand_tl}{\l_tmpa_tl}}
+                \__shushi_number_row:Vnn \l__shushi_product_tl {0}
+                  {##1-1+\l__shushi_product_zeros_int}
+              }
+          }
+        \tl_put_right:Nn \l__shushi_source_tl {LN;}
+      }
+    \__shushi_number_row:Vnn \l__shushi_result_tl \l__shushi_scale_int \l__shushi_product_padding_int
+  }
+
+% 长除法按被除数列收集试商的被减数、乘积和余数，最后确定每行要留出的尾列。
+\tl_new:N \l__shushi_dividend_tl
+\tl_new:N \l__shushi_remainder_tl
+\tl_new:N \l__shushi_quotient_tl
+\tl_new:N \l__shushi_quotient_digit_tl
+\seq_new:N \l__shushi_division_steps_seq
+\int_new:N \l__shushi_division_column_int
+\int_new:N \l__shushi_digit_columns_int
+\int_new:N \l__shushi_integer_columns_int
+\int_new:N \l__shushi_dividend_scale_int
+\int_new:N \l__shushi_unconsumed_columns_int
+\int_new:N \l__shushi_max_decimal_digits_int
+\int_new:N \l__shushi_division_limit_int
+\bool_new:N \l__shushi_first_step_bool
+\bool_new:N \l__shushi_remainder_mode_bool
+\keys_define:nn { shushi / expression }
+  {
+    division .choice:,
+    division / decimal .code:n = {\bool_set_false:N \l__shushi_remainder_mode_bool},
+    division / remainder .code:n = {\bool_set_true:N \l__shushi_remainder_mode_bool},
+    division .initial:n = decimal,
+    max-decimal-digits .code:n =
+      {
+        \regex_match:nnTF {\A [0-9]+ \Z} {#1}
+          {\int_set:Nn \l__shushi_max_decimal_digits_int {#1}}
+          {\msg_error:nn {shushi}{decimal-digits}}
+      },
+    max-decimal-digits .initial:n = 5,
+  }
+\cs_generate_variant:Nn \str_range:nnn { Vnn }
+\cs_new_protected:Npn \__shushi_division_step:n #1
+  {
+    \int_incr:N \l__shushi_division_column_int
+    \tl_set:Ne \l__shushi_partial_tl {\xintNum{\l__shushi_remainder_tl #1}}
+    \tl_set:Ne \l__shushi_quotient_digit_tl
+      {\xintiiDivTrunc{\l__shushi_partial_tl}{\l__shushi_right_tl}}
+    \tl_put_right:NV \l__shushi_quotient_tl \l__shushi_quotient_digit_tl
+    \tl_set:Ne \l__shushi_product_tl {\xintiiMul{\l__shushi_right_tl}{\l__shushi_quotient_digit_tl}}
+    \tl_set:Ne \l__shushi_remainder_tl {\xintiiSub{\l__shushi_partial_tl}{\l__shushi_product_tl}}
+    \str_if_eq:VnF \l__shushi_quotient_digit_tl {0}
+      {
+        \seq_put_right:Ne \l__shushi_division_steps_seq
+          {{\int_use:N \l__shushi_division_column_int}{\l__shushi_partial_tl}{\l__shushi_product_tl}}
+      }
+  }
+\cs_new_protected:Npn \__shushi_division_rows:nnn #1#2#3
+  {
+    \int_set:Nn \l__shushi_end_int {\l__shushi_digit_columns_int-#1}
+    \bool_if:NTF \l__shushi_first_step_bool
+      {\bool_set_false:N \l__shushi_first_step_bool}
+      {\__shushi_number_row:nnn {#2}{0}\l__shushi_end_int}
+    \__shushi_number_row:nnn {#3}{0}\l__shushi_end_int
+    \tl_put_right:Nn \l__shushi_source_tl {LN;}
+  }
+\cs_new_protected:Npn \__shushi_divide:
+  {
+    \tl_set:Ne \l__shushi_right_tl {\xintNum{\l__shushi_right_tl}}
+    \str_if_eq:VnTF \l__shushi_right_tl {0}
+      {\bool_set_false:N \l__shushi_valid_bool \msg_error:nn {shushi}{division-zero}}
+      {
+        \int_set:Nn \l__shushi_scale_int {\int_max:nn {0}
+          {\l__shushi_left_scale_int-\l__shushi_right_scale_int}}
+        \tl_set:Ne \l__shushi_dividend_tl {\l__shushi_left_tl
+          \prg_replicate:nn {\int_max:nn {0}{\l__shushi_right_scale_int-\l__shushi_left_scale_int}}{0}}
+        \regex_replace_once:nnN { \A 0+ ([0-9]) } {\1} \l__shushi_dividend_tl
+        \tl_put_left:Ne \l__shushi_dividend_tl
+          {\prg_replicate:nn {\int_max:nn {0}{\l__shushi_scale_int+1-\tl_count:N \l__shushi_dividend_tl}}{0}}
+        \int_set:Nn \l__shushi_integer_columns_int {\tl_count:N \l__shushi_dividend_tl-\l__shushi_scale_int}
+        \int_set_eq:NN \l__shushi_division_limit_int \l__shushi_max_decimal_digits_int
+        \bool_if:NT \l__shushi_remainder_mode_bool {\int_zero:N \l__shushi_division_limit_int}
+        \int_zero:N \l__shushi_division_column_int
+        \tl_set:Nn \l__shushi_remainder_tl {0}
+        \tl_clear:N \l__shushi_quotient_tl
+        \seq_clear:N \l__shushi_division_steps_seq
+        % 上限包含被除数已有的小数位。未处理的原始数位保留在被除数和最终余数中。
+        \exp_args:Ne \str_map_function:nN
+          {\str_range:Vnn \l__shushi_dividend_tl {1}
+            {\l__shushi_integer_columns_int+\int_min:nn \l__shushi_scale_int \l__shushi_division_limit_int}}
+          \__shushi_division_step:n
+        \bool_while_do:nn
+          {\int_compare_p:nNn {\l__shushi_division_column_int-\l__shushi_integer_columns_int}
+            < \l__shushi_division_limit_int && !\str_if_eq_p:Vn \l__shushi_remainder_tl {0}}
+          {\tl_put_right:Nn \l__shushi_dividend_tl {0} \__shushi_division_step:n {0}}
+        \int_set:Nn \l__shushi_digit_columns_int {\tl_count:N \l__shushi_dividend_tl}
+        \int_set:Nn \l__shushi_dividend_scale_int {\l__shushi_digit_columns_int-\l__shushi_integer_columns_int}
+        \int_set:Nn \l__shushi_unconsumed_columns_int {\l__shushi_digit_columns_int-\l__shushi_division_column_int}
+        \int_set:Nn \l__shushi_scale_int {\l__shushi_division_column_int-\l__shushi_integer_columns_int}
+        \tl_set:Ne \l__shushi_result_tl {\xintNum{\l__shushi_quotient_tl}}
+        \__shushi_result_padding:
+        \__shushi_number_row:Vnn \l__shushi_result_tl \l__shushi_scale_int \l__shushi_unconsumed_columns_int
+        \__shushi_number_row:Vnn \l__shushi_right_tl {0}{0}
+        \tl_set:Ne \l__shushi_source_tl {\tl_range:Nnn \l__shushi_source_tl {1}{-2},BRKT,}
+        \__shushi_number_row:Vnn \l__shushi_dividend_tl \l__shushi_dividend_scale_int {0}
+        \bool_set_true:N \l__shushi_first_step_bool
+        \seq_map_inline:Nn \l__shushi_division_steps_seq {\__shushi_division_rows:nnn ##1}
+        \__shushi_division_remainder:
+      }
+  }
+\cs_new_protected:Npn \__shushi_division_remainder:
+  {
+    \int_compare:nNnTF \l__shushi_unconsumed_columns_int = {0}
+      {\__shushi_number_row:Vnn \l__shushi_remainder_tl {0}{0}}
+      {
+        \tl_set:Ne \l_tmpa_tl {\l__shushi_remainder_tl
+          \str_range:Vnn \l__shushi_dividend_tl {\l__shushi_division_column_int+1}{-1}}
+        \tl_set:Ne \l__shushi_result_tl {\xintNum{\l_tmpa_tl}}
+        \str_if_eq:VnTF \l__shushi_result_tl {0}
+          {\__shushi_number_row:Vnn \l__shushi_result_tl {0}{0}}
+          {
+            \int_set_eq:NN \l__shushi_scale_int \l__shushi_dividend_scale_int
+            \__shushi_result_padding:
+            \__shushi_number_row:Vnn \l__shushi_result_tl \l__shushi_scale_int {0}
+          }
+      }
+  }
+
+\int_new:N \l__shushi_factor_int
+\int_new:N \l__shushi_factor_value_int
+\cs_new_protected:Npn \__shushi_factorize:n #1
+  {
+    \tl_set:Ne \l__shushi_left_tl {\xintNum{#1}}
+    \bool_lazy_or:nnTF {\str_if_eq_p:Vn \l__shushi_left_tl {0}}
+      {\int_compare_p:nNn {\xintiiCmp{\l__shushi_left_tl}{1000000000}} > {0}}
+      {\msg_error:nnn {shushi}{expression}{|#1}}
+      {
+        \tl_clear:N \l__shushi_source_tl
+        \int_set:Nn \l__shushi_factor_value_int {\l__shushi_left_tl}
+        \int_set:Nn \l__shushi_factor_int {2}
+        \int_while_do:nn
+          {\l__shushi_factor_int*\l__shushi_factor_int <= \l__shushi_factor_value_int}
+          {
+            \int_compare:nNnTF {\int_mod:nn \l__shushi_factor_value_int \l__shushi_factor_int} = {0}
+              {
+                \tl_put_right:Ne \l__shushi_source_tl
+                  {\int_use:N \l__shushi_factor_int,DIV,VALUE(\int_use:N \l__shushi_factor_value_int);}
+                \int_set:Nn \l__shushi_factor_value_int
+                  {\int_div_truncate:nn \l__shushi_factor_value_int \l__shushi_factor_int}
+              }
+              {\int_incr:N \l__shushi_factor_int}
+          }
+        \tl_put_right:Ne \l__shushi_source_tl {VALUE(\int_use:N \l__shushi_factor_value_int);}
+        \__shushi_render:V \l__shushi_source_tl
+      }
+  }
+
+\cs_new_protected:Npn \__shushi_expression:n #1
+  {
+    \tl_set:Ne \l__shushi_source_tl {\tl_to_str:n {#1}}
+    \tl_replace_all:Nee \l__shushi_source_tl {\tl_to_str:n {×}} {*}
+    \tl_replace_all:Nee \l__shushi_source_tl {\tl_to_str:n {÷}} {/}
+    \tl_replace_all:Nee \l__shushi_source_tl {\tl_to_str:n {−}} {-}
+    \tl_replace_all:Nee \l__shushi_source_tl {\tl_to_str:n {\times}} {*}
+    \tl_replace_all:Nee \l__shushi_source_tl {\tl_to_str:n {\div}} {/}
+    \regex_extract_once:nVNTF
+      { \A \s* ([0-9]+(?:\.[0-9]+)?) \s* ([-+*/xX]) \s* ([0-9]+(?:\.[0-9]+)?) \s* \Z }
+      \l__shushi_source_tl \l__shushi_parts_seq
+      {
+        \tl_set:Ne \l__shushi_left_tl {\seq_item:Nn \l__shushi_parts_seq {2}}
+        \tl_set:Ne \l__shushi_operation_tl {\seq_item:Nn \l__shushi_parts_seq {3}}
+        \tl_set:Ne \l__shushi_right_tl {\seq_item:Nn \l__shushi_parts_seq {4}}
+        \tl_clear:N \l__shushi_source_tl
+        \bool_set_true:N \l__shushi_valid_bool
+        \__shushi_unscale:NN \l__shushi_left_tl \l__shushi_left_scale_int
+        \__shushi_unscale:NN \l__shushi_right_tl \l__shushi_right_scale_int
+        \str_case:VnF \l__shushi_operation_tl
+          {
+            {+}{\__shushi_add_or_subtract:}
+            {-}{\__shushi_add_or_subtract:}
+            {/}{\__shushi_divide:}
+          }
+          {\__shushi_multiply:}
+        \bool_if:NT \l__shushi_valid_bool {\__shushi_render:V \l__shushi_source_tl}
+      }
+      {
+        \regex_extract_once:nVNTF {\A \s* \| \s* ([0-9]+) \s* \Z}
+          \l__shushi_source_tl \l__shushi_parts_seq
+          {\exp_args:Ne \__shushi_factorize:n {\seq_item:Nn \l__shushi_parts_seq {2}}}
+          {\msg_error:nnn {shushi}{expression}{#1}}
+      }
+  }
+
+\NewDocumentCommand \Shushi {O{}m}
+  {\group_begin: \keys_set:nn {shushi / expression} {#1} \__shushi_expression:n {#2} \group_end:}
+\NewDocumentCommand \ShushiMacro {m}
+  {\group_begin: \exp_args:Ne \__shushi_render:n {\tl_to_str:n {#1}} \group_end:}
+
+\ExplSyntaxOff
+\endinput

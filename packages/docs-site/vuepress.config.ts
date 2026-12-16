@@ -94,6 +94,7 @@ export default defineUserConfig({
             { text: '文档首页', link: '/' },
             { text: '宏命令文档', link: '/macro/快速开始' },
             { text: 'API 文档', link: '/technical/api/shushi' },
+            { text: '原生 LaTeX', link: '/latex' },
             { text: '图例文档', link: '/gallery/加法' },
             { text: '更新日志', link: '/更新日志' },
           ],

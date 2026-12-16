@@ -1,0 +1,76 @@
+\documentclass{article}
+\usepackage{shushi}
+\ExplSyntaxOn
+\tl_new:N \l__shushi_test_expected_tl
+\cs_new_eq:NN \__shushi_test_render:n \__shushi_render:n
+
+% 核对算式入口产生的行与教学标记，同时让真正的 TikZ 排版继续执行。
+\cs_set_protected:Npn \__shushi_render:n #1
+  {
+    \str_if_eq:VnF \l__shushi_test_expected_tl {#1}
+      {
+        \PackageError {shushi-regression} {Unexpected~rows}
+          {Expected~\tl_to_str:V \l__shushi_test_expected_tl.^^JActual~\tl_to_str:n {#1}.}
+      }
+    \__shushi_test_render:n {#1}
+  }
+\cs_new_protected:Npn \__shushi_test:nnn #1#2#3
+  {
+    \tl_set:Nn \l__shushi_test_expected_tl {#3}
+    \par\noindent\Shushi[#1]{#2}\par
+  }
+\cs_new_protected:Npn \__shushi_test:nn #1#2
+  {\__shushi_test:nnn {} {#1} {#2}}
+\ExplSyntaxOff
+\begin{document}
+\ExplSyntaxOn
+\__shushi_test:nn {356+278} {3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}
+\__shushi_test:nn {999+1} {9,9,9;+,[EMP,RB(1)],[EMP,RB(1)],1;LN;1,0,0,0;}
+\__shushi_test:nn {1.2+3.04} {[1,DOT],2,0;+,[3,DOT],0,4;LN;[4,DOT],2,4;}
+\__shushi_test:nn {302-178} {[3,MTD],[0,MTD],2;-,1,7,8;LN;1,2,4;}
+\__shushi_test:nn {12-100} {[1,MTD],[0,MTD],0;-,EMP,1,2;LN;-,EMP,8,8;}
+\__shushi_test:nn {145*12} {1,4,5;×,EMP,1,2;LN;2,9,0;1,4,5,EMP;LN;1,7,4,0;}
+\__shushi_test:nn {145 \times 12} {1,4,5;×,EMP,1,2;LN;2,9,0;1,4,5,EMP;LN;1,7,4,0;}
+\__shushi_test:nn {0.00*0.11} {[0,DOT],0,0;×,[0,DOT],1,1;LN;[0,DOT],0,0,0,0;}
+\__shushi_test:nn {1230*200} {1,2,3,0,EMP,EMP;×,EMP,EMP,2,0,0,EMP;LN;2,4,6,0,0,0;}
+\__shushi_test:nn {970*890}
+  {9,7,0,EMP;×,EMP,EMP,8,9,0,EMP;LN;8,7,3,EMP,EMP;7,7,6,EMP,EMP,EMP;LN;8,6,3,3,0,0;}
+\__shushi_test:nn {7*1010} {7,EMP;×,1,0,1,0;LN;7,EMP;7,EMP,EMP,EMP;LN;7,0,7,0;}
+\__shushi_test:nn {0*100} {0,EMP,EMP;×,1,0,0;LN;0,EMP,EMP;}
+\__shushi_test:nn {10*0} {1,0;×,0,EMP;LN;0,EMP;}
+\__shushi_test:nn {1.5*1.05} {[1,DOT],5;×,[1,DOT],0,5;LN;7,5;1,5,EMP,EMP;LN;[1,DOT],5,7,5;}
+\__shushi_test:nn {12*100.0} {1,2;×,1,0,[0,DOT],0;LN;1,2,EMP,EMP,EMP;LN;1,2,0,[0,DOT],0;}
+\__shushi_test:nn {12.6/0.3} {4,2;3,BRKT,1,2,6;1,2,EMP;LN;6;6;LN;0;}
+\__shushi_test:nn {12.6 ÷ 0.3} {4,2;3,BRKT,1,2,6;1,2,EMP;LN;6;6;LN;0;}
+\__shushi_test:nn {10230/25}
+  {4,0,[9,DOT],2;2,5,BRKT,1,0,2,3,[0,DOT],0;1,0,0,EMP,EMP,EMP;LN;2,3,0,EMP;2,2,5,EMP;LN;5,0;5,0;LN;0;}
+\__shushi_test:nn {2005/5} {4,0,1;5,BRKT,2,0,0,5;2,0,EMP,EMP;LN;5;5;LN;0;}
+\__shushi_test:nn {300/3} {1,0,0;3,BRKT,3,0,0;3,EMP,EMP;LN;0;}
+\__shushi_test:nn {0/3} {0;3,BRKT,0;0;}
+\__shushi_test:nnn {division=remainder,max-decimal-digits=2} {17/5} {3;5,BRKT,1,7;1,5;LN;2;}
+\__shushi_test:nnn {division=remainder} {17.26/5} {3,EMP,EMP;5,BRKT,1,[7,DOT],2,6;1,5,EMP,EMP;LN;[2,DOT],2,6;}
+\__shushi_test:nnn {max-decimal-digits=2} {1/3} {[0,DOT],3,3;3,BRKT,[1,DOT],0,0;9,EMP;LN;1,0;9;LN;1;}
+\__shushi_test:nnn {max-decimal-digits=0} {17/5} {3;5,BRKT,1,7;1,5;LN;2;}
+\__shushi_test:nn {1/3}
+  {[0,DOT],3,3,3,3,3;3,BRKT,[1,DOT],0,0,0,0,0;9,EMP,EMP,EMP,EMP;LN;1,0,EMP,EMP,EMP;9,EMP,EMP,EMP;LN;1,0,EMP,EMP;9,EMP,EMP;LN;1,0,EMP;9,EMP;LN;1,0;9;LN;1;}
+\__shushi_test:nn {0.1234567/2}
+  {[0,DOT],0,6,1,7,2,EMP,EMP;2,BRKT,[0,DOT],1,2,3,4,5,6,7;1,2,EMP,EMP,EMP,EMP,EMP;LN;3,EMP,EMP,EMP,EMP;2,EMP,EMP,EMP,EMP;LN;1,4,EMP,EMP,EMP;1,4,EMP,EMP,EMP;LN;5,EMP,EMP;4,EMP,EMP;LN;[0,DOT],0,0,0,0,1,6,7;}
+\__shushi_test:nn {17/5} {[3,DOT],4;5,BRKT,1,[7,DOT],0;1,5,EMP;LN;2,0;2,0;LN;0;}
+\__shushi_test:nn {|48} {2,DIV,VALUE(48);2,DIV,VALUE(24);2,DIV,VALUE(12);2,DIV,VALUE(6);VALUE(3);}
+\__shushi_test:nn {|13} {VALUE(13);}
+\cs_set_eq:NN \__shushi_render:n \__shushi_test_render:n
+
+% 同一份加法经两个公开入口排版，盒子的宽、高、深应当一致。
+\hbox_set:Nn \l_tmpa_box {\Shushi{356+278}}
+\hbox_set:Nn \l_tmpb_box {\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}}
+\clist_map_inline:nn {wd,ht,dp}
+  {
+    \dim_compare:nNnF {\use:c {box_#1:N} \l_tmpa_box} = {\use:c {box_#1:N} \l_tmpb_box}
+      {\PackageError {shushi-regression} {The~two~inputs~have~different~metrics} {}}
+  }
+\ExplSyntaxOff
+\par
+\ShushiMacro{MM("(5, 6)"),[7,RB(2),TBD];LN;SQ,TRI,RND;}
+\par
+\ShushiMacro{2,DIV,VALUE(12),VALUE(18);3,DIV,VALUE(6),VALUE(9);VALUE(2),VALUE(3);}
+\end{document}

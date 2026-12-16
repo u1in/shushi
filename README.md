@@ -11,9 +11,9 @@
 [![GitHub license](https://img.shields.io/github/license/u1in/shushi)](https://github.com/u1in/shushi/blob/main/LICENSE)
 [![Deploy GitHub Pages](https://github.com/u1in/shushi/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/u1in/shushi/actions/workflows/deploy-pages.yml)
 
-Shushi 是一个面向网页和 Node.js 的竖式计算与渲染工具。它不只返回一个计算结果，还会保留进位、借位、部分积、试商和余数等过程，让这些过程可以被检查、编辑、播放，并以适合应用集成的方式呈现出来。
+Shushi 是一个面向网页、Node.js 和 LaTeX 的竖式计算与排版工具。它会保留进位、借位、部分积、试商和余数等教学过程。
 
-项目把“计算”“排版”“宏源码”和“渲染”拆成清晰的层次：计算器负责产生过程数据，布局器把过程写成可编辑的宏源码，宏编译器将源码统一转换为 `GridScene`，最后由 DOM/CSS、SVG 或 SVG 字符串渲染器输出。无论竖式来自表达式、结构化请求，还是人工编写的宏源码，最终都沿用同一条编译链路。
+在网页和 Node.js 中，计算器产生过程数据，布局器生成可编辑的宏源码，宏编译器将源码统一转换为 `GridScene`，再由 DOM/CSS、SVG 或 SVG 字符串渲染器输出。
 
 你可以使用它来：
 
@@ -24,6 +24,20 @@ Shushi 是一个面向网页和 Node.js 的竖式计算与渲染工具。它不�
 - 为教学工具、数学练习、计算器和无障碍文本摘要提供结构化过程数据。
 
 [在线主页](https://u1in.github.io/shushi/) · [在线文档](https://u1in.github.io/shushi/doc/)
+
+## 原生 LaTeX
+
+从[下载页](https://u1in.github.io/shushi/doc/latex.html)下载 ZIP，将 `shushi.sty` 放到主 `.tex` 文件旁，再用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。压缩包内附完整示例。
+
+```latex
+\usepackage{shushi}
+
+% 在文档正文中输入算式或分号行最简宏
+\Shushi{356+278}
+\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}
+```
+
+宏包独立发版，安装依赖及长除法选项见[宏包说明](packages/latex/README.md)。
 
 ## 安装
 

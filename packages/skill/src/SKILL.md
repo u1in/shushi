@@ -11,6 +11,7 @@ metadata:
 
 ## 选用入口
 
+- 在 `.tex` 文档中使用竖式时，选用独立的 `shushi.sty`。算式使用 `\Shushi{356+278}`，分号行最简宏使用 `\ShushiMacro{...}`。长除法默认最多五位小数，整数商和余数用 `\Shushi[division=remainder]{17/5}`。编译方式与预览版支持范围见[原生 LaTeX 文档](https://u1in.github.io/shushi/doc/latex.html)。
 - 用户给出算式时调用 `shushi(expression, options?)`。普通加减乘从左到右计算，乘号也接受 `*`、`x`、`X`。长除法单独输入，如 `10230 ÷ 25` 或 `10230 / 25`。短除法的 `|48` 表示质因数分解，`|12 18` 表示自动试除求公因数，`(13)2` 表示转为二进制。
 - 请求已经结构化或明确要求指定短除法除数等细节时，调用 `shushiCore(request)`。结构化长除法使用 `divisor` 和 `dividend`，底层 `computeDivision` 的位置参数也按除数、被除数顺序传入。
 - 只取计算过程时使用 `compute*`；从计算过程生成源码时使用 `create*MacroSource`；手写宏使用 `compileMacro`；已有 `GridScene` 时可直接用对应渲染器。

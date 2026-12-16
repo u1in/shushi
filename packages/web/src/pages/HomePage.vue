@@ -7,11 +7,12 @@ import MacroAstInspector from '../components/MacroAstInspector.vue'
 import ThemeControl from '../components/ThemeControl.vue'
 
 const showBackToTop = ref(false)
-type InstallMethod = 'npm' | 'skill'
+type InstallMethod = 'npm' | 'skill' | 'latex'
 
 type InstallGuide = {
   label: string
   install: string
+  installLink?: string
   usage: string
   installHint: string
   usageHint: string
@@ -21,6 +22,7 @@ const activeInstallMethod = ref<InstallMethod>('npm')
 const copiedGuide = ref<'install' | 'usage' | null>(null)
 let copiedGuideTimer: number | undefined
 const currentYear = new Date().getFullYear()
+const latexDocsUrl = './doc/latex.html'
 
 const installGuides: Record<InstallMethod, InstallGuide> = {
   npm: {
@@ -43,6 +45,16 @@ const { rendered: svg } = shushi('356 + 278', {
     usage: '$u1in-shushi 请开始交互式竖式实现。',
     installHint: '把这句话复制到你的 Agent 对话。',
     usageHint: '在 Agent 对话中调用 Skill，按提示确认运算与输出方式。',
+  },
+  latex: {
+    label: 'LaTeX',
+    install: '下载 LaTeX 宏包',
+    installLink: latexDocsUrl,
+    usage: String.raw`\usepackage{shushi}
+
+\Shushi{356+278}`,
+    installHint: '解压后，将 shushi.sty 放到主 .tex 文件旁边。',
+    usageHint: '在 LaTeX 文档中输入算式或最简宏，编译即可得到竖式。',
   },
 }
 
@@ -133,9 +145,7 @@ onBeforeUnmount(() => {
       <div class="hero__brand">
         <h1>竖式·Shushi</h1>
         <p class="eyebrow">VERTICAL ARITHMETIC · OPEN SOURCE</p>
-        <p class="intro">
-          让竖式计算在你的页面上清晰呈现。输入算式，即可生成完整的计算步骤；也可以用宏命令自由编辑和展示。
-        </p>
+        <p class="intro">输入算式即可生成竖式，用宏命令编辑排版。现在也可以在 LaTeX 文档里直接排竖式。</p>
         <nav class="hero-actions" aria-label="相关入口">
           <a class="hero-action-button" href="#composite-arithmetic">开始试用</a>
           <a class="hero-text-link" :href="docsUrl">阅读文档</a>
@@ -164,7 +174,10 @@ onBeforeUnmount(() => {
               <strong>安装</strong>
             </div>
             <p>{{ activeInstallGuide.installHint }}</p>
-            <div class="install-guide__code-row">
+            <a v-if="activeInstallGuide.installLink" class="hero-action-button" :href="activeInstallGuide.installLink">
+              {{ activeInstallGuide.install }}
+            </a>
+            <div v-else class="install-guide__code-row">
               <div class="code-panel__source install-guide__code" aria-label="安装内容">
                 {{ activeInstallGuide.install }}
               </div>

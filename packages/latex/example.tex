@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{shushi}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\begin{document}
+
+{\LARGE Shushi for LaTeX}
+
+\vspace{8pt}
+\section*{One sum, two inputs}
+
+\begin{minipage}[t]{.44\linewidth}
+  \centering \texttt{\detokenize{\Shushi{356+278}}}\par\medskip
+  \Shushi{356+278}
+\end{minipage}\hfill
+\begin{minipage}[t]{.44\linewidth}
+  \centering \texttt{\detokenize{\ShushiMacro{...}}}\par\medskip
+  \ShushiMacro{
+    3,5,6;
+    +,[2,RB(1)],[7,RB(1)],8;
+    LN;
+    6,3,4;
+  }
+\end{minipage}
+
+\section*{More expressions}
+
+\begin{minipage}[t]{.30\linewidth}
+  \centering \texttt{1.2+3.04}\par\medskip
+  \Shushi{1.2+3.04}
+\end{minipage}\hfill
+\begin{minipage}[t]{.30\linewidth}
+  \centering \texttt{302-178}\par\medskip
+  \Shushi{302-178}
+\end{minipage}\hfill
+\begin{minipage}[t]{.30\linewidth}
+  \centering \texttt{1230*200}\par\medskip
+  \Shushi{1230*200}
+\end{minipage}
+
+\vspace{12pt}
+\begin{minipage}[t]{.24\linewidth}
+  \centering \texttt{10230/25}\par\medskip
+  \Shushi{10230/25}
+\end{minipage}\hfill
+\begin{minipage}[t]{.22\linewidth}
+  \centering \texttt{|48}\par\medskip
+  \Shushi{|48}
+\end{minipage}\hfill
+\begin{minipage}[t]{.23\linewidth}
+  \centering \texttt{17/5} (decimal)\par\medskip
+  \Shushi{17/5}
+\end{minipage}\hfill
+\begin{minipage}[t]{.25\linewidth}
+  \centering \texttt{17/5} (remainder)\par\medskip
+  \Shushi[division=remainder]{17/5}
+\end{minipage}
+
+\end{document}

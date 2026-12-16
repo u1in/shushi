@@ -1,0 +1,103 @@
+name: Build LaTeX package
+
+on:
+  pull_request:
+    paths:
+      - 'packages/latex/**'
+      - 'scripts/package-latex.mjs'
+      - '.github/workflows/latex.yml'
+      - 'LICENSE'
+  push:
+    branches:
+      - main
+    tags:
+      - 'latex-v*'
+    paths:
+      - 'packages/latex/**'
+      - 'scripts/package-latex.mjs'
+      - '.github/workflows/latex.yml'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latex-package-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install TinyTeX and LaTeX dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo rstudio/tinytex-releases \
+            --pattern 'TinyTeX-1-linux-x86_64-*.tar.xz' \
+            --output "$RUNNER_TEMP/shushi-tex.tar.xz"
+          tar -xJf "$RUNNER_TEMP/shushi-tex.tar.xz" -C "$RUNNER_TEMP"
+          tex_bin="$RUNNER_TEMP/.TinyTeX/bin/x86_64-linux"
+          "$tex_bin/tlmgr" --repository https://tlnet.yihui.org install pgf xint geometry
+          echo "$tex_bin" >> "$GITHUB_PATH"
+
+      - name: Compile and package
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            npm run build:latex -- "$GITHUB_REF_NAME"
+          else
+            npm run build:latex
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shushi-latex
+          path: |
+            dist/latex/shushi-latex-*.zip
+            dist/latex/shushi-latex-*.pdf
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/latex-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shushi-latex
+          path: assets
+
+      - name: Publish LaTeX preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="${GITHUB_REF_NAME#latex-v}"
+          asset="shushi-latex-$version"
+          if release=$(gh release view "$GITHUB_REF_NAME" --json isDraft,assets); then
+            if [[ "$(jq -r .isDraft <<< "$release")" == true ]]; then
+              gh release upload "$GITHUB_REF_NAME" "assets/$asset.zip" "assets/$asset.pdf" --clobber
+              gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease --latest=false
+            else
+              jq -e --arg asset "$asset" \
+                '([.assets[].name] | contains([$asset + ".zip", $asset + ".pdf"]))' <<< "$release" > /dev/null
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" "assets/$asset.zip" "assets/$asset.pdf" \
+              --verify-tag --title "v$version" --prerelease --latest=false --notes-from-tag
+          fi
+
+      - name: Refresh the Pages download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run deploy-pages.yml --ref main
