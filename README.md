@@ -23,21 +23,7 @@ Shushi 是一个面向网页、Node.js 和 LaTeX 的竖式计算与排版工具�
 - 使用统一的 `GridScene` 同时驱动 DOM 和 SVG 渲染；
 - 为教学工具、数学练习、计算器和无障碍文本摘要提供结构化过程数据。
 
-[在线主页](https://u1in.github.io/shushi/) · [在线文档](https://u1in.github.io/shushi/doc/)
-
-## 原生 LaTeX
-
-从[下载页](https://u1in.github.io/shushi/doc/latex.html)下载 ZIP，将 `shushi.sty` 放到主 `.tex` 文件旁，再用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。压缩包内附完整示例。
-
-```latex
-\usepackage{shushi}
-
-% 在文档正文中输入算式或分号行最简宏
-\Shushi{356+278}
-\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}
-```
-
-宏包独立发版，安装依赖及长除法选项见[宏包说明](packages/latex/README.md)。
+[在线主页](https://u1in.github.io/shushi/) · [在线文档](https://u1in.github.io/shushi/doc/) · [LaTeX 使用方式](https://u1in.github.io/shushi/doc/latex.html)
 
 ## 安装
 
@@ -124,6 +110,20 @@ const { rendered } = shushi('356 + 278', {
 ```text
 $u1in-shushi 请开始交互式竖式实现。
 ```
+
+### 原生 LaTeX
+
+从[下载页](https://u1in.github.io/shushi/doc/latex.html)下载 ZIP，将 `shushi.sty` 放到主 `.tex` 文件旁，再用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。压缩包内附完整示例。
+
+```latex
+\usepackage{shushi}
+
+% 在文档正文中输入算式或分号行最简宏
+\Shushi{356+278}
+\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}
+```
+
+宏包独立发版，安装依赖及长除法选项见[宏包说明](packages/latex/README.md)。
 
 ## 选择合适的 API
 
