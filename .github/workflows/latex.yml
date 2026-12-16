@@ -18,18 +18,47 @@ on:
       - '.github/workflows/latex.yml'
       - 'LICENSE'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing LaTeX tag to publish or recover'
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: latex-package-${{ github.ref }}
+  group: latex-package-${{ inputs.release_tag || github.ref_name }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.target.outputs.release_tag }}
     steps:
+      - name: Resolve the source revision
+        id: target
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: |
+          tag="$REQUESTED_TAG"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag="$GITHUB_REF_NAME"
+          fi
+          if [[ -n "$tag" ]]; then
+            if [[ ! "$tag" =~ ^latex-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Invalid LaTeX release tag $tag"
+              exit 1
+            fi
+            echo "source_ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+            echo "release_tag=$tag" >> "$GITHUB_OUTPUT"
+          else
+            echo "source_ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.target.outputs.source_ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -48,9 +77,11 @@ jobs:
           echo "$tex_bin" >> "$GITHUB_PATH"
 
       - name: Compile and package
+        env:
+          RELEASE_TAG: ${{ steps.target.outputs.release_tag }}
         run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            npm run build:latex -- "$GITHUB_REF_NAME"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            npm run build:latex -- "$RELEASE_TAG"
           else
             npm run build:latex
           fi
@@ -64,13 +95,18 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/latex-v')
+    if: needs.build.outputs.release_tag != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ needs.build.outputs.release_tag }}
+          persist-credentials: false
+
       - uses: actions/download-artifact@v4
         with:
           name: shushi-latex
@@ -80,20 +116,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
         run: |
-          version="${GITHUB_REF_NAME#latex-v}"
+          version="${RELEASE_TAG#latex-v}"
           asset="shushi-latex-$version"
-          if release=$(gh release view "$GITHUB_REF_NAME" --json isDraft,assets); then
+          if release=$(gh release view "$RELEASE_TAG" --json isDraft,assets); then
             if [[ "$(jq -r .isDraft <<< "$release")" == true ]]; then
-              gh release upload "$GITHUB_REF_NAME" "assets/$asset.zip" "assets/$asset.pdf" --clobber
-              gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease --latest=false
+              gh release upload "$RELEASE_TAG" "assets/$asset.zip" "assets/$asset.pdf" --clobber
+              gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
             else
               jq -e --arg asset "$asset" \
                 '([.assets[].name] | contains([$asset + ".zip", $asset + ".pdf"]))' <<< "$release" > /dev/null
             fi
           else
-            gh release create "$GITHUB_REF_NAME" "assets/$asset.zip" "assets/$asset.pdf" \
-              --verify-tag --title "v$version" --prerelease --latest=false --notes-from-tag
+            git tag --list --format='%(contents)' "$RELEASE_TAG" > "$RUNNER_TEMP/shushi-latex-notes.md"
+            gh release create "$RELEASE_TAG" "assets/$asset.zip" "assets/$asset.pdf" \
+              --verify-tag --title "v$version" --prerelease --latest=false --notes-file "$RUNNER_TEMP/shushi-latex-notes.md"
           fi
 
       - name: Refresh the Pages download link
