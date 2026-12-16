@@ -1,5 +1,6 @@
 ---
 title: 原生 LaTeX 竖式
+sidebar: false
 ---
 
 # 原生 LaTeX 竖式
@@ -29,6 +30,8 @@ Shushi 的原生 LaTeX 宏包正在预览。它使用 LaTeX 2022-06-01 或更新
 ```
 
 原生包在文档编译时用 TeX 完成计算和排版。请用完整 LaTeX 编译器载入 `.sty`，例如本地 TeX Live、Overleaf 或 Pandoc 的 LaTeX PDF 构建。
+
+在使用 KaTeX 的网页中，可以注册同名命令。[KaTeX 接入说明](./technical/api/createKatexMacros.md)
 
 ## 两个入口
 

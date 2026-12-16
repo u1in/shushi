@@ -211,6 +211,7 @@ export default defineUserConfig({
                 { text: 'renderDomGrid', link: '/technical/api/renderDomGrid' },
                 { text: 'renderSvgGrid', link: '/technical/api/renderSvgGrid' },
                 { text: 'renderSvgString', link: '/technical/api/renderSvgString' },
+                { text: 'createKatexMacros', link: '/technical/api/createKatexMacros' },
                 { text: 'GridScene', link: '/technical/api/GridScene' },
                 { text: 'extractVisibleTextRows', link: '/technical/api/extractVisibleTextRows' },
               ],

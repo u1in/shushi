@@ -11,3 +11,4 @@
 - [API 参考](./api/)：`technical/api` 平铺并直接链接所有面向用户的公共 API 页面。
 - [常用 API](./api/shushi.md)：从统一门户 API、宏源码处理和直接渲染入口开始查阅。
 - [高级 API](./api/compileMacroAst.md)：查阅 AST 底层接口、计算器过程、布局源码和网格几何工具。
+- [KaTeX 宏](./api/createKatexMacros.md)用于在网页和 Markdown 公式渲染器中注册 Shushi 命令。

@@ -7,7 +7,10 @@
 ```typescript
 shushi(expression: string, options?: ShushiExpressionOptions)
 shushiCore(request: ShushiRequest<VerticalArithmeticRequest>)
+createKatexMacros()
 ```
+
+KaTeX 宿主把 `createKatexMacros()` 传给 `macros` 选项。该宏表提供 `\Shushi` 与 `\ShushiMacro`，浏览器需加载 KaTeX CSS。
 
 优先级固定为：
 

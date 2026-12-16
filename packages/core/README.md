@@ -99,6 +99,10 @@ const { rendered } = shushi('356 + 278', {
 $u1in-shushi 请开始交互式竖式实现。
 ```
 
+### KaTeX
+
+在已有 KaTeX 的应用中，将 `createKatexMacros()` 传给 KaTeX 的 `macros` 选项，即可在公式里使用 `\Shushi{356+278}` 和 `\ShushiMacro{…}`。 [KaTeX 接入说明](https://u1in.github.io/shushi/doc/technical/api/createKatexMacros.html)
+
 ## 选择合适的 API
 
 | 需求                                 | 推荐链路                                                                                                                                    |
