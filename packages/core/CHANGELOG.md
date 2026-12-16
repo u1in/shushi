@@ -2,6 +2,12 @@
 
 所有重要变更都会记录在此文件中。
 
+## 5.3.0
+
+### Minor Changes
+
+- 492ad8e: 新增 `createKatexMacros`，支持在 KaTeX 公式中用 `\Shushi` 输入算式、用 `\ShushiMacro` 输入网格宏。长除法支持小数位数上限和整数商余数选项。
+
 ## 5.2.0
 
 ### Minor Changes
