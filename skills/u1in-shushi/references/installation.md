@@ -2,6 +2,8 @@
 
 本页用于把 npm 包接入宿主项目。要把 `u1in-shushi` 本身装到 Agent，参阅 Skill 发布目录中的 `INSTALL.md`。
 
+原生 LaTeX 文档使用独立的 `shushi.sty`。把它放到主 `.tex` 文件旁边，用 `\usepackage{shushi}` 加载，再用完整 LaTeX 编译器运行。[宏包安装与最小示例](https://u1in.github.io/shushi/doc/latex.html)
+
 ## 安装前
 
 `@u1in/shushi-core` 要求 Node.js `>=16.6`。发布 JavaScript 使用 ES2019 语法级别，旧版 Webpack 宿主通常可以直接解析；这不包含针对旧浏览器 DOM 或其他运行时 API 的 polyfill。
