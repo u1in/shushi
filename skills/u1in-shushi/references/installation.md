@@ -4,6 +4,8 @@
 
 原生 LaTeX 文档使用独立的 `shushi.sty`。把它放到主 `.tex` 文件旁边，用 `\usepackage{shushi}` 加载，再用完整 LaTeX 编译器运行。[宏包安装与最小示例](https://u1in.github.io/shushi/doc/latex.html)
 
+在 KaTeX 应用中安装或更新至 `@u1in/shushi-core` 5.3.0 或更高版本。应用提供 KaTeX 并将 `createKatexMacros()` 传给其 `macros` 选项。[KaTeX 接入说明](https://u1in.github.io/shushi/doc/technical/api/createKatexMacros.html)
+
 ## 安装前
 
 `@u1in/shushi-core` 要求 Node.js `>=16.6`。发布 JavaScript 使用 ES2019 语法级别，旧版 Webpack 宿主通常可以直接解析；这不包含针对旧浏览器 DOM 或其他运行时 API 的 polyfill。
