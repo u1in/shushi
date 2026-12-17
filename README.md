@@ -23,7 +23,7 @@ Shushi 是一个面向网页、Node.js 和 LaTeX 的竖式计算与排版工具�
 - 使用统一的 `GridScene` 同时驱动 DOM 和 SVG 渲染；
 - 为教学工具、数学练习、计算器和无障碍文本摘要提供结构化过程数据。
 
-[在线主页](https://u1in.github.io/shushi/) · [在线文档](https://u1in.github.io/shushi/doc/) · [LaTeX 使用方式](https://u1in.github.io/shushi/doc/latex.html)
+[在线主页](https://u1in.github.io/shushi/) · [在线文档](https://u1in.github.io/shushi/doc/) · [原生 LaTeX 使用方式](https://u1in.github.io/shushi/doc/latex.html) · [KaTeX 使用方式](https://u1in.github.io/shushi/doc/katex.html)
 
 ## 安装
 
@@ -123,11 +123,23 @@ $u1in-shushi 请开始交互式竖式实现。
 \ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}
 ```
 
-宏包独立发版，安装依赖及长除法选项见[宏包说明](packages/latex/README.md)。
+宏包独立发版，安装依赖及长除法选项见[宏包说明](https://github.com/u1in/shushi/blob/main/packages/latex/README.md)。
 
 ### KaTeX
 
-在已有 KaTeX 的应用中，将 `createKatexMacros()` 传给 KaTeX 的 `macros` 选项，即可在公式里使用 `\Shushi{356+278}` 和 `\ShushiMacro{…}`。 [KaTeX 接入说明](https://u1in.github.io/shushi/doc/technical/api/createKatexMacros.html)
+安装 `katex` 和 `@u1in/shushi-core`（5.3.0 或更新版本），将 `createKatexMacros()` 传给 KaTeX 的 `macros` 选项，即可在公式中输入算式或网格宏。
+
+```typescript
+import katex from 'katex'
+import { createKatexMacros } from '@u1in/shushi-core'
+import 'katex/dist/katex.min.css'
+
+const macros = createKatexMacros()
+const formula = String.raw`\Shushi{356+278} = \ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`
+const html = katex.renderToString(formula, { macros, displayMode: true })
+```
+
+浏览器也可使用 `katex.render`。安装及版本说明见 [KaTeX README](https://github.com/u1in/shushi/blob/main/packages/katex/README.md)，长除法选项、输入范围和完整示例见 [KaTeX 使用文档](https://u1in.github.io/shushi/doc/katex.html)与 [API 说明](https://u1in.github.io/shushi/doc/technical/api/createKatexMacros.html)。
 
 ## 选择合适的 API
 
