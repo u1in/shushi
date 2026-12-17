@@ -302,7 +302,14 @@ extractVisibleTextRows(scene)
 
 从 `@u1in/shushi-core` 5.1.0 起，未指定线宽时，DOM 与 SVG 的横线和竖线默认均为 2px；显式 `GridElement.content.thickness` 在两种渲染器中生效。关闭自动配色时，短除法 `DIV` 也沿用这一默认值。
 
-## 9. 入口选择结论
+## 9. LaTeX 与 KaTeX
+
+- 原生 LaTeX 使用独立 `shushi.sty`（非 npm 包）：`\Shushi[选项]{算式}` 与 `\ShushiMacro{源码}`，仅支持单个四则运算和正整数质因数分解，`\ShushiMacro` 只接收分号行最简宏。
+- KaTeX 从 `@u1in/shushi-core` 5.3.0 起导出 `createKatexMacros(): Record<'\\Shushi' | '\\ShushiMacro', (context: object) => string>`，传给 KaTeX 的 `macros` 选项；算式范围与 `shushi()` 一致，支持 `[division=remainder]`、`[max-decimal-digits=N]` 选项与完整网格宏源码。页面需加载 KaTeX CSS，宏中 TeX 保留字符需转义。
+
+命令、选项、最简宏规则、转义与兼容边界见 [LaTeX 与 KaTeX 参考](latex-katex.md)；官方参考见[原生 LaTeX 宏包参考](https://u1in.github.io/shushi/doc/reference/latex-package.html)与[KaTeX 宏命令参考](https://u1in.github.io/shushi/doc/reference/katex-commands.html)。
+
+## 10. 入口选择结论
 
 ```text
 算式字符串 → shushi

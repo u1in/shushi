@@ -2,9 +2,9 @@
 
 本页用于把 npm 包接入宿主项目。要把 `u1in-shushi` 本身装到 Agent，参阅 Skill 发布目录中的 `INSTALL.md`。
 
-原生 LaTeX 文档使用独立的 `shushi.sty`。把它放到主 `.tex` 文件旁边，用 `\usepackage{shushi}` 加载，再用完整 LaTeX 编译器运行。[宏包安装与最小示例](https://u1in.github.io/shushi/doc/latex.html)
+原生 LaTeX 文档使用独立的 `shushi.sty`，不通过 npm 发布。从[原生 LaTeX 下载页](https://u1in.github.io/shushi/doc/latex.html)获取 ZIP，把 `shushi.sty` 放到主 `.tex` 文件旁（或与示例一起上传 Overleaf），在导言区用 `\usepackage{shushi}` 加载。需要 LaTeX 2022-06-01 或更新版本、PGF/TikZ 和 xint，可用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。
 
-在 KaTeX 应用中安装或更新至 `@u1in/shushi-core` 5.3.0 或更高版本。应用提供 KaTeX 并将 `createKatexMacros()` 传给其 `macros` 选项。[KaTeX 接入说明](https://u1in.github.io/shushi/doc/katex.html)
+在 KaTeX 应用中安装 `katex` 与 `@u1in/shushi-core` 5.3.0 或更高版本，把 `createKatexMacros()` 的返回值传给 KaTeX 的 `macros` 选项，页面需加载 KaTeX CSS。[KaTeX 接入说明](https://u1in.github.io/shushi/doc/katex.html)
 
 ## 安装前
 
@@ -43,6 +43,25 @@ node --input-type=module -e "import { shushi } from '@u1in/shushi-core'; const r
 ```
 
 默认 `shushi` 使用 `svg-string`，所以这个验证不需要浏览器或 jsdom。
+
+## LaTeX 与 KaTeX 验证
+
+LaTeX 压缩包内的 `example.tex` 可直接验证宏包，输出 `example.pdf` 即编译通过：
+
+```bash
+xelatex example.tex
+```
+
+KaTeX 应用可用下面的 Node.js 片段验证宏表（页面展示时仍需加载 `katex/dist/katex.min.css`）：
+
+```typescript
+import katex from 'katex'
+import { createKatexMacros } from '@u1in/shushi-core'
+
+const macros = createKatexMacros()
+const html = katex.renderToString(String.raw`\Shushi{356+278}`, { macros, displayMode: true })
+if (!html.includes('katex')) throw new Error('KaTeX 验证失败')
+```
 
 ## 浏览器验证
 
