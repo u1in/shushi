@@ -2,7 +2,7 @@
 name: u1in-shushi
 description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi in LaTeX, DOM, or SVG.
 metadata:
-  version: 1.4.0
+  version: 1.6.0
 ---
 
 # `u1in-shushi` Skill
@@ -98,7 +98,8 @@ Windows 侧无法从工具信息判断时，在 PowerShell 执行 `[System.Envir
 
 ## 选用入口
 
-- 在 `.tex` 文档中使用竖式时，选用独立的 `shushi.sty`（非 npm 包，需 LaTeX 2022-06-01 或更新版本、PGF/TikZ 与 xint，支持 pdfLaTeX、XeLaTeX、LuaLaTeX）。算式使用 `\Shushi{356+278}`，支持两个非负小数的单一加、减、乘、长除以及正整数质因数分解；组合算式、公因数和进制转换不在 LaTeX 出口范围内。分号行最简宏使用 `\ShushiMacro{...}`。长除法默认最多五位小数，整数商和余数用 `\Shushi[division=remainder]{17/5}`。安装、选项与最简宏范围见[原生 LaTeX 出口参考](references/latex.md)。
+- 在 `.tex` 文档中使用竖式时，选用独立的 `shushi.sty`（非 npm 包，需 LaTeX 2022-06-01 或更新版本、PGF/TikZ 与 xint，支持 pdfLaTeX、XeLaTeX、LuaLaTeX）。算式使用 `\shushi{356+278}`，支持两个非负小数的单一加、减、乘、长除以及正整数质因数分解；组合算式、公因数和进制转换不在 LaTeX 出口范围内。分号行最简宏使用 `\shushiMacro{...}`。长除法默认最多五位小数，整数商和余数用 `\shushi[division=remainder]{17/5}`。安装、选项与最简宏范围见[原生 LaTeX 出口参考](references/latex.md)。
+- 在 MathJax 4 网页公式中使用竖式时，加载独立 `shushi-mathjax.js`，使用 `\shushi{356+278}` 或 `\shushiMacro{...}`；安装和限制见[安装参考](references/installation.md)。
 - 需要网页或 Node.js 竖式时，使用 `shushi()` 或 `shushiCore()` 输出 DOM/SVG。
 - 用户给出算式时调用 `shushi(expression, options?)`。普通加减乘从左到右计算，乘号也接受 `*`、`x`、`X`。长除法单独输入，如 `10230 ÷ 25` 或 `10230 / 25`。短除法的 `|48` 表示质因数分解，`|12 18` 表示自动试除求公因数，`(13)2` 表示转为二进制。
 - 请求已经结构化或明确要求指定短除法除数等细节时，调用 `shushiCore(request)`。结构化长除法使用 `divisor` 和 `dividend`，底层 `computeDivision` 的位置参数也按除数、被除数顺序传入。
@@ -112,7 +113,7 @@ Windows 侧无法从工具信息判断时，在 PowerShell 执行 `[System.Envir
 
 门户返回 `computation`、`source`、`scene`、`rendered` 和 `inspection`。默认 `svg-string` 适用于 Node.js、SSR 和文件导出；浏览器可选 `div` 或 `svg`，需要挂载时传 `el`，并按需导入 `@u1in/shushi-core/renderer.css`。独立 SVG 可用 `embedFont: true` 嵌入内置字体。计算过程、宏源码和 `GridScene` 在渲染之前就已生成。
 
-手写宏优先用简易语法，例如 `3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;`。从 `@u1in/shushi-core` 5.0.0 起，计算器生成的宏不包含样式 `KV`，主题由编译器自动应用。复制计算器生成的宏用 `minifyMacroForCopy(source)`；需要显式结构或场景配置时用 `completeMacro(source)`。可视化编辑用 `createMacroAstInspection`；用 `updateElementSymbol` 把居中文字改为 `SQ`、`TRI`、`RND`，再用返回的 `scene` 渲染、`source` 或 AST 回写。该接口从 `@u1in/shushi-core` 4.3.0 开始提供；细节见 [API 参考](references/api.md)。
+手写宏优先用简易语法，例如 `3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;`。从 `@u1in/shushi-core` 5.0.0 起，计算器生成的宏不包含样式 `KV`，自动配色默认关闭。向门户或宏编译器传入 `colorTheme` 来启用，或在显式宏中使用 `KV(autoColor, true)` 启用内置主题。复制计算器生成的宏用 `minifyMacroForCopy(source)`；需要显式结构或场景配置时用 `completeMacro(source)`。可视化编辑用 `createMacroAstInspection`；用 `updateElementSymbol` 把居中文字改为 `SQ`、`TRI`、`RND`，再用返回的 `scene` 渲染、`source` 或 AST 回写。该接口从 `@u1in/shushi-core` 4.3.0 开始提供；细节见 [API 参考](references/api.md)。
 
 ## 按需查阅
 

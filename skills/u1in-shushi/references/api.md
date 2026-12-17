@@ -261,7 +261,7 @@ compileMacro(source, options?: MacroCompileOptions)
 createMacroAstInspection(source, options?: MacroCompileOptions)
 ```
 
-`MacroCompileOptions` 支持 `colorTheme`、`fontFamily` 和 `showGuideGrid`。`showGuideGrid: true` 为返回的 `scene` 打开辅助网格，源码保持原样。宏命令和简易写法见[宏语法快速开始](macro-syntax.md)。
+`MacroCompileOptions` 支持 `colorTheme`、`fontFamily` 和 `showGuideGrid`。默认关闭自动配色。传入 `colorTheme` 可启用自定义主题，宏中显式的 `KV(autoColor, true)` 或 `KV(autoColor, false)` 优先。显式开启且未传主题时，内置配色以石墨灰显示数字，并用深蓝、墨绿、暗红和梅紫标记辅助信息。`showGuideGrid: true` 为返回的 `scene` 打开辅助网格，源码保持原样。宏命令和简易写法见[宏语法快速开始](macro-syntax.md)。
 
 计算器生成的源码复制到宏编辑器时使用：
 
@@ -304,7 +304,7 @@ extractVisibleTextRows(scene)
 
 ## 9. 原生 LaTeX
 
-- 原生 LaTeX 使用独立 `shushi.sty`（非 npm 包）：`\Shushi[选项]{算式}` 与 `\ShushiMacro{源码}`，仅支持单个四则运算和正整数质因数分解，`\ShushiMacro` 只接收分号行最简宏。
+- 原生 LaTeX 使用独立 `shushi.sty`（非 npm 包）：`\shushi[选项]{算式}` 与 `\shushiMacro{源码}`，仅支持单个四则运算和正整数质因数分解，`\shushiMacro` 只接收分号行最简宏。
 
 命令、选项、最简宏规则与限制见 [原生 LaTeX 出口参考](latex.md)；官方参考见[原生 LaTeX 宏包参考](https://u1in.github.io/shushi/doc/reference/latex-package.html)。
 
@@ -321,4 +321,4 @@ extractVisibleTextRows(scene)
 服务端显示 → renderMode:'svg-string'
 ```
 
-从 `@u1in/shushi-core` 5.0.0 起，自动生成的运算宏不含样式 `KV`，编译时通过 `colorTheme` 按宏类型应用主题；自动生成的场景不再附带运算专属样式 token。旧短除法宏的 `separatorStyle` / `barStyle` 也会在 `minifyMacroForCopy` 中移除；手写宏如需保留自定义 token，应使用 `minifyMacro`。
+从 `@u1in/shushi-core` 5.0.0 起，自动生成的运算宏不含样式 `KV`，编译时可传入 `colorTheme` 启用语义配色；自动生成的场景不再附带运算专属样式 token。旧短除法宏的 `separatorStyle` / `barStyle` 也会在 `minifyMacroForCopy` 中移除；手写宏如需保留自定义 token，应使用 `minifyMacro`。

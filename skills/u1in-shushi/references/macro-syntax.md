@@ -11,7 +11,7 @@ LN;
 
 上面四行就是 `356 + 278 = 634`：分号分行，逗号分格，`[2,RB(1)]` 表示「2 与右下角的进位 1 同处一格」，`LN` 是横线。
 
-在 `.tex` 中可以用 `\ShushiMacro{…}` 输入这段源码，支持范围见[原生 LaTeX 宏包](https://u1in.github.io/shushi/doc/latex.html)。
+在 `.tex` 中可以用 `\shushiMacro{…}` 输入这段源码，支持范围见[原生 LaTeX 宏包](https://u1in.github.io/shushi/doc/latex.html)。
 
 ## 一、五条基本规则
 
@@ -109,7 +109,7 @@ VALUE(5);
 - `LINE` 必须在至少一个 `ROW` 之后，且画的是**前一行**的下边缘。
 - `[5, 1]` 无效：方括号只有首项能省略 `MM`；`[5, RB]` 无效：`RB` 需要文字参数。
 - `EMPTY` 不能携带图元；需要内容请用 `CELL` 或方括号。
-- `autoColor` 默认开启，会覆盖 `STYLE` 的颜色与线宽；要精确控制先写 `KV(autoColor, false)`。
+- `autoColor` 默认关闭，宏中的 `STYLE` 会直接生效。写 `KV(autoColor, true)` 或在编译时传入 `colorTheme` 可开启配色。如果宏显式写有 `KV(autoColor, false)`，传入主题也会保持原样式。
 - 显式 `columns` 小于最长行会直接报错，不会截断内容。
 - 宏源码没有注释语法，`//` 与 `/* */` 都不是注释。
 

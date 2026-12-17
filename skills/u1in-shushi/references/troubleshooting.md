@@ -124,9 +124,9 @@ const square = inspection.updateElementSymbol(elementId, 'SQ')
 
 ### LaTeX 算式或宏报错
 
-- `\Shushi{...}` 只支持两个非负小数的加、减、乘、长除，以及正整数质因数分解 `\Shushi{|48}`；组合算式、公因数和进制转换应改用网页/Node.js 入口。
-- 选项只接受 `division=decimal|remainder` 和 `max-decimal-digits=非负整数`，多个选项用逗号分隔，写在 `\Shushi[...]{...}` 中。
-- `\ShushiMacro{...}` 只接收分号行最简宏；带 `GRID`、`ROW`、`KV` 或自定义样式的完整宏请在网页宏编辑器中使用。
+- `\shushi{...}` 只支持两个非负小数的加、减、乘、长除，以及正整数质因数分解 `\shushi{|48}`；组合算式、公因数和进制转换应改用网页/Node.js 入口。
+- 选项只接受 `division=decimal|remainder` 和 `max-decimal-digits=非负整数`，多个选项用逗号分隔，写在 `\shushi[...]{...}` 中。
+- `\shushiMacro{...}` 只接收分号行最简宏；带 `GRID`、`ROW`、`KV` 或自定义样式的完整宏请在网页宏编辑器中使用。
 - 范围、默认省略规则和选项见 [原生 LaTeX 出口参考](latex.md)。
 
 ## 9. 最后检查
