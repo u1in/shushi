@@ -2,6 +2,14 @@
 
 所有重要变更都会记录在此文件中。
 
+## 5.4.0
+
+### Minor Changes
+
+- b4b8678: 重排文档入口：根 README 与包说明收敛为项目前门和按任务的文档导航，文档站按教程、操作指南、参考和解释组织，新增网页与 Node.js 教程、过程播放与排查指南及架构解释页。
+- 79376f2: 统一整理文档站信息架构：新增教程、操作指南、参考、解释四个分类总览页，拆分原生 LaTeX 宏包参考页，补充两个出口的分工解释，精简首页并移除未使用的流程图内容。
+- bb82d18: 移除 KaTeX 出口：删除 `createKatexMacros` 与 `renderKatexGrid` 导出，并清理 KaTeX 相关源码、文档、文档站页面、Skill 指引和测试。迁移说明：已有 KaTeX 公式宿主请改用 `shushi()` 或 `shushiCore()` 的 DOM/SVG 输出（`renderDomGrid`、`renderSvgGrid`、`renderSvgString`）；`.tex` 文档继续使用独立的原生宏包 `shushi.sty`。
+
 ## 5.3.0
 
 ### Minor Changes
