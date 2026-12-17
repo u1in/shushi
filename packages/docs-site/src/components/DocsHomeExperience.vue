@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { withBase } from 'vuepress/client'
 import { shushi } from '@u1in/shushi-core'
 import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
 
 const resultHost = ref<HTMLElement>()
 const stageHost = ref<HTMLElement>()
 const flowHost = ref<HTMLElement>()
-type InstallMethod = 'npm' | 'skill'
+type InstallMethod = 'katex' | 'latex' | 'npm' | 'skill'
 type CopySection = 'install' | 'usage'
 type InstallCopyState = CopySection | 'failed' | null
 type CopyTimer = { id?: number }
@@ -18,7 +19,7 @@ type InstallGuide = {
   usageHint: string
 }
 
-const activeInstallMethod = ref<InstallMethod>('npm')
+const activeInstallMethod = ref<InstallMethod>('katex')
 const copiedInstallSection = ref<InstallCopyState>(null)
 let flowRenderCount = 0
 let flowRenderRequest = 0
@@ -27,6 +28,28 @@ let stageResizeObserver: ResizeObserver | undefined
 const copiedInstallTimer: CopyTimer = {}
 
 const installGuides: Record<InstallMethod, InstallGuide> = {
+  katex: {
+    label: 'KaTeX',
+    install: 'npm install katex @u1in/shushi-core',
+    usage: `import katex from 'katex'
+import { createKatexMacros } from '@u1in/shushi-core'
+
+const macros = createKatexMacros()
+katex.render(String.raw\`\\Shushi{356+278}\`, document.querySelector('#result'), {
+  macros,
+  displayMode: true,
+})`,
+    installHint: '在已有 KaTeX 的网页或 Node.js 项目中安装核心包与 KaTeX。',
+    usageHint: '把 createKatexMacros() 传给 KaTeX 的 macros 选项，即可在公式里使用 \\Shushi。',
+  },
+  latex: {
+    label: 'LaTeX',
+    install: '下载 shushi.sty，放到主 .tex 文件旁或上传到 Overleaf 项目',
+    usage: String.raw`\usepackage{shushi}
+\Shushi{356+278}`,
+    installHint: 'LaTeX 2022-06-01 或更新版本，支持 pdfLaTeX、XeLaTeX、LuaLaTeX。',
+    usageHint: '在导言区加载宏包后，正文直接输入算式或分号行最简宏。',
+  },
   npm: {
     label: 'Npm',
     install: 'npm install @u1in/shushi-core',
@@ -37,8 +60,8 @@ shushi('356 + 278', {
   renderMode: 'div',
   el: document.querySelector('#result'),
 })`,
-    installHint: '在前端项目中安装公开入口 @u1in/shushi-core。',
-    usageHint: '从表达式入口开始；需要细粒度控制时再切换到 shushiCore。',
+    installHint: '在前端或 Node.js 项目中安装统一入口 @u1in/shushi-core。',
+    usageHint: '需要过程数据、播放或细粒度控制时，从 shushi 或 shushiCore 开始。',
   },
   skill: {
     label: 'Skill',
@@ -258,7 +281,10 @@ onBeforeUnmount(() => {
   <div class="docs-home-experience">
     <section class="docs-home-install" aria-labelledby="docs-home-install-title">
       <p class="docs-home-eyebrow">QUICK START</p>
-      <h2 id="docs-home-install-title">先安装，再把竖式过程接入你的页面</h2>
+      <h2 id="docs-home-install-title">从排版环境开始，跑通第一个竖式</h2>
+      <p class="docs-home-lead">
+        先按环境选择 KaTeX、LaTeX 或网页与 Node.js API；每条路径只给安装和最小调用，完整步骤与参数放在文档站对应页面。
+      </p>
       <div class="docs-home-install-tabs" role="tablist" aria-label="接入方式">
         <button
           v-for="(guide, method) in installGuides"
@@ -376,31 +402,29 @@ onBeforeUnmount(() => {
       </p>
     </section>
 
-    <section
-      id="docs-home-feature-input"
-      class="docs-home-feature-section"
-      aria-labelledby="docs-home-feature-input-title"
-    >
+    <section id="docs-home-scenarios" class="docs-home-feature-section" aria-labelledby="docs-home-scenarios-title">
       <div class="docs-home-section-heading">
         <div>
-          <p class="docs-home-eyebrow">INPUT &amp; API</p>
-          <h2 id="docs-home-feature-input-title">从一句算式，到可控的完整竖式过程</h2>
+          <p class="docs-home-eyebrow">DOCUMENTATION MAP</p>
+          <h2 id="docs-home-scenarios-title">按任务找文档</h2>
           <p class="docs-home-section-lead">
-            入口层把“快速使用”和“精细控制”分开，同时让表达式和结构化请求进入同一条计算、布局、编译和渲染链路。
+            文档站按教程、操作指南、参考和解释四类组织；先从当前要完成的任务进入，需要查参数时再进入对应参考页。
           </p>
         </div>
       </div>
       <div class="docs-home-deep-feature">
         <div class="docs-home-feature-body">
           <div>
-            <h4>什么时候用哪个入口？</h4>
             <ul class="docs-home-feature-list">
-              <li><code>shushi(expression)</code> 适合输入连续四则表达式、长除法或短除法语法。</li>
-              <li><code>shushiCore(request)</code> 适合指定运算类型、短除法模式、步骤显示和渲染方式。</li>
+              <li><a :href="withBase('/katex.html')">在 KaTeX 公式中渲染竖式</a> → 教程：KaTeX</li>
+              <li><a :href="withBase('/latex.html')">在 Overleaf / LaTeX 文档中排版竖式</a> → 教程：原生 LaTeX</li>
               <li>
-                两者都返回 <code>computation</code>、<code>source</code>、<code>scene</code>、<code>rendered</code> 和
-                <code>inspection</code>。
+                <a :href="withBase('/tutorials/web-api.html')">在网页或 Node.js 中生成、渲染竖式</a> → 教程：网页与
+                Node.js
               </li>
+              <li><a :href="withBase('/guides/step-playback.html')">控制步骤显示、获取过程数据并播放</a> → 操作指南</li>
+              <li><a :href="withBase('/technical/api/shushi.html')">精确查阅门户、宏和渲染 API</a> → 参考</li>
+              <li><a :href="withBase('/explain/architecture.html')">理解计算、布局与渲染为何分层</a> → 解释</li>
             </ul>
           </div>
         </div>
@@ -635,7 +659,7 @@ onBeforeUnmount(() => {
 
 .docs-home-install-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   width: min(100%, 72rem);
   margin-top: 0.55rem;
@@ -1173,6 +1197,9 @@ onBeforeUnmount(() => {
 @media (max-width: 520px) {
   .docs-home-experience {
     gap: 3.5rem;
+  }
+  .docs-home-install-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .docs-home-install-command-row {
     align-items: stretch;

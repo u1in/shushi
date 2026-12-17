@@ -1,11 +1,12 @@
 ---
-title: KaTeX 竖式
-sidebar: false
+title: 教程：5 分钟在 KaTeX 中渲染第一个竖式
 ---
 
-# KaTeX 竖式
+# 教程：5 分钟在 KaTeX 中渲染第一个竖式
 
 KaTeX 应用可以使用 `@u1in/shushi-core` 提供的宏，在数学公式中输入算式或网格宏源码。核心包从 5.3.0 开始提供 `createKatexMacros()`；KaTeX 由宿主应用安装和配置。
+
+本页先带你跑通一次渲染，再说明两个命令、长除法模式和最简宏语法；参数与边界以 [`createKatexMacros` API](./technical/api/createKatexMacros.md) 为准。
 
 ## 安装与注册
 
@@ -64,4 +65,10 @@ if (host) katex.render(formula, host, { macros, displayMode: true })
 
 KaTeX 宏使用核心包计算和编译出的网格，字号和字体随公式环境；厂字弯和斜删除线用短线段近似。宏可与普通公式混排，可以继续使用 KaTeX 默认的 `trust: false`。升级 KaTeX 后应复验宏，因为函数宏的取参接口由 KaTeX 提供。
 
-按上面的安装与注册示例，在页面中准备 `<div id="result"></div>` 后运行即可看到两个竖式。完整签名和选项见 [`createKatexMacros` API](./technical/api/createKatexMacros.md)。如需在 `.tex` 中由 LaTeX 编译器生成竖式，请参阅[原生 LaTeX 宏包](./latex.md)。
+按上面的安装与注册示例，在页面中准备 `<div id="result"></div>` 后运行即可看到两个竖式。完整签名和选项见 [`createKatexMacros` API](./technical/api/createKatexMacros.md)。如需在 `.tex` 中由 LaTeX 编译器生成竖式，请参阅[原生 LaTeX 教程](./latex.md)。
+
+## 下一步
+
+- 需要在网页中控制步骤播放或编辑源码：[操作指南：获取过程数据并播放运算步骤](./guides/step-playback.md) · [操作指南：常见问题与排查](./guides/troubleshooting.md)
+- 理解两个文档出口与网页 API 的分工：[解释：一条竖式怎样从输入到画面](./explain/architecture.md)
+- 手写或修改宏源码：[宏语言参考](./macro/快速开始.md)

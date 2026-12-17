@@ -32,6 +32,9 @@
 修改实现或文档前，先按任务进入对应的集中式文档源：
 
 - [文档总览](./packages/docs/README.md)：文档分类、阅读顺序和职责边界。
+- [KaTeX 教程](./packages/docs/katex.md)、[原生 LaTeX 教程](./packages/docs/latex.md) 与 [网页与 Node.js 教程](./packages/docs/tutorials/web-api.md)：三条首次接入教程。
+- [操作指南](./packages/docs/guides/step-playback.md)与[常见问题与排查](./packages/docs/guides/troubleshooting.md)：具体任务与排错入口。
+- [设计解释](./packages/docs/explain/architecture.md)：计算、布局、渲染分层以及 LaTeX、KaTeX、网页 API 三个出口的分工。
 - [技术文档总览](./packages/docs/technical/README.md)：计算、布局、网格和 API 的技术入口。
 - [计算规则索引](./packages/docs/technical/calculator/README.md)：五种运算的计算规则。
 - [布局规则索引](./packages/docs/technical/layout/README.md)：五种运算的竖式排版规则。

@@ -1,11 +1,12 @@
 ---
-title: 原生 LaTeX 竖式
-sidebar: false
+title: 教程：5 分钟在 Overleaf / LaTeX 中排版竖式
 ---
 
-# 原生 LaTeX 竖式
+# 教程：5 分钟在 Overleaf / LaTeX 中排版竖式
 
 Shushi 的原生 LaTeX 宏包正在预览。它使用 LaTeX 2022-06-01 或更新版本，以及 TeX 发行版中的 PGF/TikZ 和 xint。可以使用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。
+
+本页先带你下载并编译一个最小示例，再说明两个命令、长除法模式和最简宏语法。
 
 ## 下载宏包
 
@@ -76,3 +77,9 @@ Shushi 的原生 LaTeX 宏包正在预览。它使用 LaTeX 2022-06-01 或更新
 ## 试编译
 
 将下载包里的 `example.tex` 和 `shushi.sty` 放在同一目录，运行 `xelatex example.tex`，或上传到 Overleaf 编译。
+
+## 下一步
+
+- 在网页公式中复用同名命令：[KaTeX 教程](./katex.md)
+- 手写或修改最简宏：[宏语言参考](./macro/快速开始.md)
+- 需要交互页面或过程数据：[网页与 Node.js 教程](./tutorials/web-api.md) · [解释：一条竖式怎样从输入到画面](./explain/architecture.md)

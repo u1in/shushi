@@ -15,7 +15,7 @@ export default defineUserConfig({
   // GitHub Pages 将演示首页发布在仓库根路径，VuePress 文档在本地和发布环境都使用 /doc/。
   base: process.env.GITHUB_ACTIONS ? '/shushi/doc/' : '/doc/',
   title: '竖式·Shushi',
-  description: '计算规则、网格宏语言、技术契约与竖式图例。',
+  description: '教程、操作指南、API 与宏参考，以及竖式的设计说明。',
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: brandLogoDataUri }]],
   clientConfigFile: resolve(process.cwd(), 'vuepress.client.ts'),
   // README 是文档包维护者说明，不是用户手册页面；VuePress 使用专门的 index.md 作为首页。
@@ -41,18 +41,12 @@ export default defineUserConfig({
       home: true,
       sidebar: false,
       heroText: '竖式·Shushi',
-      tagline: '表达式 API、人工宏源码与计算器生成的宏都经同一编译链路得到竖式',
+      tagline: '把加减乘除的每一步，排成可编辑、可播放的教学竖式',
       actions: [
-        {
-          text: '查看主页',
-          link: 'https://u1in.github.io/shushi/',
-          type: 'demo',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        { text: '查看 API 文档', link: '/technical/api/shushi', type: 'default' },
-        { text: '查看宏命令', link: '/macro/快速开始', type: 'default' },
-        { text: '查看图例文档', link: '/gallery/加法', type: 'default' },
+        { text: 'KaTeX 教程', link: '/katex', type: 'default' },
+        { text: '原生 LaTeX 教程', link: '/latex', type: 'default' },
+        { text: '网页与 Node.js 教程', link: '/tutorials/web-api', type: 'default' },
+        { text: 'API 参考', link: '/technical/api/shushi', type: 'default' },
       ],
       footer: 'Copyright © 2026 u1in · 竖式·Shushi · Released under the MIT License',
     })
@@ -78,29 +72,47 @@ export default defineUserConfig({
     // 侧边栏完全由下方显式目录管理，避免把正文 h2/h3 再复制成嵌套菜单。
     sidebarDepth: 0,
     navbar: [
-      { text: '文档首页', link: '/' },
-      { text: '宏命令文档', link: '/macro/快速开始' },
-      { text: 'API 文档', link: '/technical/api/shushi' },
-      { text: '原生 LaTeX', link: '/latex' },
-      { text: 'KaTeX', link: '/katex' },
-      { text: '图例文档', link: '/gallery/加法' },
+      { text: '教程', link: '/katex' },
+      { text: '操作指南', link: '/guides/step-playback' },
+      { text: '参考', link: '/technical/api/shushi' },
+      { text: '解释', link: '/explain/architecture' },
+      { text: '图例', link: '/gallery/加法' },
       { text: '更新日志', link: '/更新日志' },
       { text: '项目主页', link: 'https://u1in.github.io/shushi/' },
     ],
     sidebar: {
       '/': [
         {
-          text: '文档分类',
+          text: '教程',
           collapsible: false,
           children: [
-            { text: '文档首页', link: '/' },
-            { text: '宏命令文档', link: '/macro/快速开始' },
-            { text: 'API 文档', link: '/technical/api/shushi' },
-            { text: '原生 LaTeX', link: '/latex' },
-            { text: 'KaTeX', link: '/katex' },
+            { text: 'KaTeX 教程', link: '/katex' },
+            { text: '原生 LaTeX 教程', link: '/latex' },
+            { text: '网页与 Node.js 教程', link: '/tutorials/web-api' },
+          ],
+        },
+        {
+          text: '操作指南',
+          collapsible: false,
+          children: [
+            { text: '获取过程数据并播放步骤', link: '/guides/step-playback' },
+            { text: '常见问题与排查', link: '/guides/troubleshooting' },
+          ],
+        },
+        {
+          text: '参考',
+          collapsible: false,
+          children: [
+            { text: 'API 参考', link: '/technical/api/shushi' },
+            { text: '宏语言参考', link: '/macro/快速开始' },
             { text: '图例文档', link: '/gallery/加法' },
             { text: '更新日志', link: '/更新日志' },
           ],
+        },
+        {
+          text: '解释',
+          collapsible: false,
+          children: [{ text: '一条竖式怎样从输入到画面', link: '/explain/architecture' }],
         },
       ],
       '/macro/': [
