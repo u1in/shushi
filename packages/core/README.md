@@ -17,7 +17,7 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 ## 核心能力示意
 
-同一组示例，三种接入方式；说明文字统一使用 Latin Modern（LaTeX 默认字体），竖式统一为单色。图片随 GitHub 浅色/深色主题自动切换。
+同一组示例，三种接入方式：
 
 <p align="center">
   <picture>
@@ -34,7 +34,7 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 | KaTeX          | `\Shushi{356+278}`    | `\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
 | 网页 / Node.js | `shushi('356 + 278')` | `compileMacro('3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;')` |
 
-展示图使用单色与 Computer Modern 系字体排版；KaTeX 与网页默认保留自动配色和内置字体，可按对应 API 参考调整。想交互修改算式、查看步骤播放效果，可以直接打开[在线主页](https://u1in.github.io/shushi/)试用。
+想交互修改算式、查看步骤播放效果，可以直接打开[在线主页](https://u1in.github.io/shushi/)试用。
 
 - **运算**：加、减、乘、长除法、短除法（质因数分解、公因数、2–36 进制转换），以及按书写顺序执行的组合加减乘。
 - **输出**：原生 LaTeX 宏包（pdfLaTeX / XeLaTeX / LuaLaTeX）、KaTeX 宏、DOM/CSS、SVG 和 SVG 字符串。
