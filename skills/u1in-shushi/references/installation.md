@@ -4,7 +4,7 @@
 
 原生 LaTeX 文档使用独立的 `shushi.sty`。把它放到主 `.tex` 文件旁边，用 `\usepackage{shushi}` 加载，再用完整 LaTeX 编译器运行。[宏包安装与最小示例](https://u1in.github.io/shushi/doc/latex.html)
 
-在 KaTeX 应用中安装或更新至 `@u1in/shushi-core` 5.3.0 或更高版本。应用提供 KaTeX 并将 `createKatexMacros()` 传给其 `macros` 选项。[KaTeX 接入说明](https://u1in.github.io/shushi/doc/technical/api/createKatexMacros.html)
+在 KaTeX 应用中安装或更新至 `@u1in/shushi-core` 5.3.0 或更高版本。应用提供 KaTeX 并将 `createKatexMacros()` 传给其 `macros` 选项。[KaTeX 接入说明](https://u1in.github.io/shushi/doc/katex.html)
 
 ## 安装前
 
