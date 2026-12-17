@@ -3,60 +3,50 @@
 \usepackage{shushi}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{0pt}
+
+% 陈列单元：上方是等宽字体的输入说明，下方是竖式。
+% 固定列宽保证同一行各列等宽，题注与竖式都在列内居中，竖式不会溢出到邻列。
+\newcommand{\shushidemo}[3][0.30\linewidth]{%
+  \begin{minipage}[t]{#1}%
+    \vspace{0pt}%
+    \centering
+    {\small\ttfamily #2\par}%
+    \vspace{7pt}%
+    #3%
+  \end{minipage}%
+}
 
 \begin{document}
 
 {\LARGE Shushi for LaTeX}
 
-\vspace{8pt}
-\section*{One sum, two inputs}
+\vspace{14pt}
 
-\begin{minipage}[t]{.44\linewidth}
-  \centering \texttt{\detokenize{\Shushi{356+278}}}\par\medskip
-  \Shushi{356+278}
-\end{minipage}\hfill
-\begin{minipage}[t]{.44\linewidth}
-  \centering \texttt{\detokenize{\ShushiMacro{...}}}\par\medskip
-  \ShushiMacro{
-    3,5,6;
-    +,[2,RB(1)],[7,RB(1)],8;
-    LN;
-    6,3,4;
-  }
-\end{minipage}
+{\large\bfseries One sum, two inputs}
 
-\section*{More expressions}
+\vspace{6pt}
 
-\begin{minipage}[t]{.30\linewidth}
-  \centering \texttt{1.2+3.04}\par\medskip
-  \Shushi{1.2+3.04}
-\end{minipage}\hfill
-\begin{minipage}[t]{.30\linewidth}
-  \centering \texttt{302-178}\par\medskip
-  \Shushi{302-178}
-\end{minipage}\hfill
-\begin{minipage}[t]{.30\linewidth}
-  \centering \texttt{1230*200}\par\medskip
-  \Shushi{1230*200}
-\end{minipage}
+\noindent
+\shushidemo[0.41\linewidth]{\textbackslash Shushi\{356+278\}}{\Shushi{356+278}}\hfill
+\shushidemo[0.41\linewidth]{\textbackslash ShushiMacro\{...\}}{\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}}\par
 
-\vspace{12pt}
-\begin{minipage}[t]{.24\linewidth}
-  \centering \texttt{10230/25}\par\medskip
-  \Shushi{10230/25}
-\end{minipage}\hfill
-\begin{minipage}[t]{.22\linewidth}
-  \centering \texttt{|48}\par\medskip
-  \Shushi{|48}
-\end{minipage}\hfill
-\begin{minipage}[t]{.23\linewidth}
-  \centering \texttt{17/5} (decimal)\par\medskip
-  \Shushi{17/5}
-\end{minipage}\hfill
-\begin{minipage}[t]{.25\linewidth}
-  \centering \texttt{17/5} (remainder)\par\medskip
-  \Shushi[division=remainder]{17/5}
-\end{minipage}
+\vspace{18pt}
+
+{\large\bfseries More expressions}
+
+\vspace{6pt}
+
+\noindent
+\shushidemo{\detokenize{1.2+3.04}}{\Shushi{1.2+3.04}}\hfill
+\shushidemo{\detokenize{302-178}}{\Shushi{302-178}}\hfill
+\shushidemo{\detokenize{145*12}}{\Shushi{145*12}}\par
+
+\vspace{16pt}
+
+\noindent
+\shushidemo{\detokenize{10230/25}}{\Shushi{10230/25}}\hfill
+\shushidemo{\detokenize{|48}}{\Shushi{|48}}\hfill
+\shushidemo{\detokenize{17/5 (remainder)}}{\Shushi[division=remainder]{17/5}}\par
 
 \end{document}

@@ -17,25 +17,24 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 ## 核心能力示意
 
-在 `.tex` 文档或 KaTeX 公式中输入一道算式：
-
-```latex
-\Shushi{356+278}
-```
-
-得到保留进位过程的加法竖式：
+同一组示例，三种接入方式；说明文字统一使用 Latin Modern（LaTeX 默认字体），竖式统一为单色。图片随 GitHub 浅色/深色主题自动切换。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/u1in/shushi/main/docs/assets/shushi-preview.svg" width="180" alt="356 + 278 的竖式预览" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/u1in/shushi/main/docs/assets/shushi-showcase-dark.png" />
+    <img src="https://raw.githubusercontent.com/u1in/shushi/main/docs/assets/shushi-showcase-light.png" width="640" alt="Shushi：同一组算式排成单色教学竖式" />
+  </picture>
 </p>
 
-也可以手写最简网格宏，并用 `\ShushiMacro{...}` 直接控制行、列、文字和线条：
+同一组输入在不同出口的写法：
 
-```latex
-\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}
-```
+| 出口           | 一道算式              | 手写最简宏                                                |
+| -------------- | --------------------- | --------------------------------------------------------- |
+| LaTeX          | `\Shushi{356+278}`    | `\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
+| KaTeX          | `\Shushi{356+278}`    | `\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
+| 网页 / Node.js | `shushi('356 + 278')` | `compileMacro('3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;')` |
 
-想交互修改算式、查看步骤播放效果，可以直接打开[在线主页](https://u1in.github.io/shushi/)试用。
+展示图使用单色与 Computer Modern 系字体排版；KaTeX 与网页默认保留自动配色和内置字体，可按对应 API 参考调整。想交互修改算式、查看步骤播放效果，可以直接打开[在线主页](https://u1in.github.io/shushi/)试用。
 
 - **运算**：加、减、乘、长除法、短除法（质因数分解、公因数、2–36 进制转换），以及按书写顺序执行的组合加减乘。
 - **输出**：原生 LaTeX 宏包（pdfLaTeX / XeLaTeX / LuaLaTeX）、KaTeX 宏、DOM/CSS、SVG 和 SVG 字符串。
@@ -101,16 +100,16 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 
 按当前任务进入对应页面，完整文档位于[文档站](https://u1in.github.io/shushi/doc/)：
 
-| 我想……                               | 去哪里                                                                                      |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| 在 KaTeX 公式中渲染竖式              | [KaTeX 教程](https://u1in.github.io/shushi/doc/katex.html)                                  |
-| 在 Overleaf / LaTeX 文档中排版竖式   | [原生 LaTeX 教程](https://u1in.github.io/shushi/doc/latex.html)                             |
-| 在网页或 Node.js 中生成、渲染竖式    | [网页与 Node.js 教程](https://u1in.github.io/shushi/doc/tutorials/web-api.html)             |
-| 控制运算步骤显示、获取过程数据并播放 | [操作指南：过程数据与步骤播放](https://u1in.github.io/shushi/doc/guides/step-playback.html) |
-| 排查输入、渲染或宏源码问题           | [操作指南：常见问题与排查](https://u1in.github.io/shushi/doc/guides/troubleshooting.html)   |
-| 查阅门户、宏和渲染 API               | [API 参考](https://u1in.github.io/shushi/doc/technical/api/shushi.html)                     |
-| 手写或修改网格宏源码                 | [宏语言参考](https://u1in.github.io/shushi/doc/macro/快速开始.html)                         |
-| 理解计算、布局与渲染为何分层         | [解释：一条竖式怎样生成](https://u1in.github.io/shushi/doc/explain/architecture.html)       |
+| 我想……                               | 去哪里                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| 在 KaTeX 公式中渲染竖式              | [KaTeX 教程](https://u1in.github.io/shushi/doc/katex.html)                                    |
+| 在 Overleaf / LaTeX 文档中排版竖式   | [原生 LaTeX 教程](https://u1in.github.io/shushi/doc/latex.html)                               |
+| 在网页或 Node.js 中生成、渲染竖式    | [网页与 Node.js 教程](https://u1in.github.io/shushi/doc/tutorials/web-api.html)               |
+| 控制运算步骤显示、获取过程数据并播放 | [操作指南：过程数据与步骤播放](https://u1in.github.io/shushi/doc/guides/step-playback.html)   |
+| 排查输入、渲染或宏源码问题           | [操作指南：常见问题与排查](https://u1in.github.io/shushi/doc/guides/troubleshooting.html)     |
+| 查阅门户、宏和渲染 API               | [参考总览](https://u1in.github.io/shushi/doc/reference/)                                      |
+| 手写或修改网格宏源码                 | [宏语言参考](https://u1in.github.io/shushi/doc/macro/快速开始.html)                           |
+| 理解计算、布局与渲染为何分层         | [解释：一条竖式怎样从输入到画面](https://u1in.github.io/shushi/doc/explain/architecture.html) |
 
 ## 场景与能力
 
