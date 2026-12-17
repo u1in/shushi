@@ -4,7 +4,7 @@ title: 解释：一条竖式怎样从输入到画面
 
 # 解释：一条竖式怎样从输入到画面
 
-本页解释 Shushi 为什么把“怎么算”“怎么排”“怎么画”拆成不同层，以及 LaTeX、KaTeX 和网页 API 三个出口各自承担什么职责。这里不列参数表，需要精确查值时请转到参考页面。
+本页解释 Shushi 为什么把“怎么算”“怎么排”“怎么画”拆成不同层，以及 `GridScene` 为什么是公共边界。这里不列参数表；需要精确查值时请转到[参考总览](../reference/index.md)。三个文档出口与网页 API 的分工见[LaTeX、KaTeX 与 API 为什么并存](./outlets.md)。
 
 ## 一条竖式经过哪些层
 
@@ -36,18 +36,11 @@ Shushi 把一次竖式生成拆成四个连续阶段：
 - 修改一个渲染器时，只需对照同一份场景检查另一个渲染器；
 - 教学回放、OCR、文本摘要等功能可以直接消费过程数据和场景，不需要解析像素。
 
-## 三个出口为什么并存
-
-三个出口面向不同使用环境，并非互相替代：
-
-- **原生 LaTeX 宏包**：面向 `.tex` 文档与 Overleaf，在 TeX 编译过程中直接排版，适合论文、讲义和题库等文档场景。它使用 TeX 环境提供的能力，有自己的安装与编译前提。
-- **KaTeX 宏**：面向网页或 SSR 中已有的 KaTeX 公式环境。`createKatexMacros()` 把核心包计算并编译出的网格包装成 KaTeX 可识别的宏，让竖式和普通数学公式一起排版；字号、字体跟随公式环境，部分线条和符号由 KaTeX 的宏能力近似实现。
-- **网页与 Node.js API**：面向需要过程数据、步骤播放、可编辑宏源码、AST 检查或自定义渲染的应用。它直接返回 `computation`、`source`、`scene`、`rendered` 和 `inspection`，可以控制 DOM、SVG 或 SSR 输出。
-
-文档排版用 LaTeX 或 KaTeX 能更自然地融入现有正文；交互页面、播放控件和二次编辑则需要 API 暴露的过程与场景。三者共享同一套竖式规则和测试基线，只是接入环境不同。
+步骤播放直接投影计算器产出的 `calculationSteps` 前缀，具体操作见[操作指南：获取过程数据并播放运算步骤](../guides/step-playback.md)。
 
 ## 继续阅读
 
+- 三个出口的分工：[LaTeX、KaTeX 与 API 为什么并存](./outlets.md)
 - 三个入口的完整步骤：[KaTeX 教程](../katex.md) · [原生 LaTeX 教程](../latex.md) · [网页与 Node.js 教程](../tutorials/web-api.md)
 - 精确查 API：[`shushi`](../technical/api/shushi.md) · [`shushiCore`](../technical/api/shushiCore.md) · [`compileMacro`](../technical/api/compileMacro.md)
 - 手写与修改宏源码：[宏语言参考](../macro/快速开始.md)

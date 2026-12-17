@@ -31,10 +31,11 @@
 
 修改实现或文档前，先按任务进入对应的集中式文档源：
 
-- [文档总览](./packages/docs/README.md)：文档分类、阅读顺序和职责边界。
-- [KaTeX 教程](./packages/docs/katex.md)、[原生 LaTeX 教程](./packages/docs/latex.md) 与 [网页与 Node.js 教程](./packages/docs/tutorials/web-api.md)：三条首次接入教程。
-- [操作指南](./packages/docs/guides/step-playback.md)与[常见问题与排查](./packages/docs/guides/troubleshooting.md)：具体任务与排错入口。
-- [设计解释](./packages/docs/explain/architecture.md)：计算、布局、渲染分层以及 LaTeX、KaTeX、网页 API 三个出口的分工。
+- [文档总览](./packages/docs/README.md)：文档分类、导航约定和职责边界。
+- [教程总览](./packages/docs/tutorials/index.md)：KaTeX、原生 LaTeX 与网页/Node.js 三条首次接入教程。
+- [操作指南总览](./packages/docs/guides/index.md)：过程播放、自定义显示与常见问题排查。
+- [参考总览](./packages/docs/reference/index.md)：API 入口、宏语言、两个文档出口的命令参考与图例；含 [KaTeX 宏命令参考](./packages/docs/reference/katex-commands.md) 和 [原生 LaTeX 宏包参考](./packages/docs/reference/latex-package.md)。
+- [解释总览](./packages/docs/explain/index.md)：[一条竖式怎样从输入到画面](./packages/docs/explain/architecture.md)与[LaTeX、KaTeX 与 API 为什么并存](./packages/docs/explain/outlets.md)。
 - [技术文档总览](./packages/docs/technical/README.md)：计算、布局、网格和 API 的技术入口。
 - [计算规则索引](./packages/docs/technical/calculator/README.md)：五种运算的计算规则。
 - [布局规则索引](./packages/docs/technical/layout/README.md)：五种运算的竖式排版规则。

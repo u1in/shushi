@@ -3,29 +3,38 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vuepress/client'
 import { shushi } from '@u1in/shushi-core'
 import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
+import { docScenarios } from '../navigation'
 
 const resultHost = ref<HTMLElement>()
 const stageHost = ref<HTMLElement>()
-const flowHost = ref<HTMLElement>()
 type InstallMethod = 'katex' | 'latex' | 'npm' | 'skill'
 type CopySection = 'install' | 'usage'
 type InstallCopyState = CopySection | 'failed' | null
 type CopyTimer = { id?: number }
+type InstallGuideLink = {
+  label: string
+  link: string
+  external?: boolean
+}
 type InstallGuide = {
   label: string
   install: string
   usage: string
   installHint: string
   usageHint: string
+  links: InstallGuideLink[]
 }
 
 const activeInstallMethod = ref<InstallMethod>('katex')
 const copiedInstallSection = ref<InstallCopyState>(null)
-let flowRenderCount = 0
-let flowRenderRequest = 0
-let themeObserver: MutationObserver | undefined
 let stageResizeObserver: ResizeObserver | undefined
 const copiedInstallTimer: CopyTimer = {}
+
+const toHref = (link: string, external = false): string => {
+  if (external) return link
+  if (link.endsWith('/')) return withBase(link)
+  return withBase(`${encodeURI(link)}.html`)
+}
 
 const installGuides: Record<InstallMethod, InstallGuide> = {
   katex: {
@@ -41,6 +50,10 @@ katex.render(String.raw\`\\Shushi{356+278}\`, document.querySelector('#result'),
 })`,
     installHint: '在已有 KaTeX 的网页或 Node.js 项目中安装核心包与 KaTeX。',
     usageHint: '把 createKatexMacros() 传给 KaTeX 的 macros 选项，即可在公式里使用 \\Shushi。',
+    links: [
+      { label: 'KaTeX 教程', link: '/katex' },
+      { label: 'KaTeX 宏命令参考', link: '/reference/katex-commands' },
+    ],
   },
   latex: {
     label: 'LaTeX',
@@ -49,6 +62,10 @@ katex.render(String.raw\`\\Shushi{356+278}\`, document.querySelector('#result'),
 \Shushi{356+278}`,
     installHint: 'LaTeX 2022-06-01 或更新版本，支持 pdfLaTeX、XeLaTeX、LuaLaTeX。',
     usageHint: '在导言区加载宏包后，正文直接输入算式或分号行最简宏。',
+    links: [
+      { label: '原生 LaTeX 教程', link: '/latex' },
+      { label: '原生 LaTeX 宏包参考', link: '/reference/latex-package' },
+    ],
   },
   npm: {
     label: 'Npm',
@@ -62,6 +79,10 @@ shushi('356 + 278', {
 })`,
     installHint: '在前端或 Node.js 项目中安装统一入口 @u1in/shushi-core。',
     usageHint: '需要过程数据、播放或细粒度控制时，从 shushi 或 shushiCore 开始。',
+    links: [
+      { label: '网页与 Node.js 教程', link: '/tutorials/web-api' },
+      { label: 'shushi API 参考', link: '/technical/api/shushi' },
+    ],
   },
   skill: {
     label: 'Skill',
@@ -69,6 +90,13 @@ shushi('356 + 278', {
     usage: '$u1in-shushi 请开始交互式竖式实现。',
     installHint: '把这句话复制到你的 Agent 对话。',
     usageHint: '在 Agent 对话中调用 Skill，按提示确认运算与输出方式。',
+    links: [
+      {
+        label: 'Skill 发布目录',
+        link: 'https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi',
+        external: true,
+      },
+    ],
   },
 }
 
@@ -109,91 +137,6 @@ const copyInstallGuide = async (section: CopySection): Promise<void> => {
   copiedInstallTimer.id = window.setTimeout(() => {
     copiedInstallSection.value = null
   }, 1800)
-}
-
-const flowDefinition = `flowchart TB
-  subgraph inputs["入口层 · 多种输入方式"]
-    direction LR
-    expression["表达式 API<br/>shushi(expression, options)"] --> expressionParser["表达式解析器<br/>ShushiRequest"]
-    request["结构化请求<br/>shushiCore(request)"]
-    compute["分层计算器 API<br/>compute*"]
-    macro["宏源码输入<br/>人工编辑或外部生成"]
-  end
-  subgraph calculation["计算与布局层 · 产生可编辑宏源码"]
-    direction LR
-    portal["shushiCore<br/>统一门户编排"] --> computation["Computation<br/>运算过程数据"]
-    computation --> layout["布局器<br/>create*MacroSource"] --> source["计算器生成的<br/>宏源码"]
-  end
-  subgraph macroPipeline["宏解析与 AST 层 · 统一编译入口"]
-    direction LR
-    compiler["源码编译入口<br/>compileMacro"] --> macroParser["宏解析器<br/>parseMacro → Macro AST"] --> astCompiler["AST 编译器<br/>compileMacroAst"] --> scene["GridScene<br/>统一场景契约"]
-    inspection["AST 检查与回溯<br/>createMacroAstInspection"]
-  end
-  subgraph rendering["场景与渲染层 · 同一份 GridScene"]
-    direction LR
-    dom["DOM/CSS<br/>renderDomGrid"] --> page["网页交互与播放"]
-    svg["SVG DOM<br/>renderSvgGrid"] --> page
-    svgString["SVG 字符串<br/>renderSvgString"] --> output["SSR、导出与截图"]
-  end
-  expressionParser --> portal
-  request --> portal
-  compute --> computation
-  source --> compiler
-  macro --> compiler
-  macroParser -.-> inspection
-  inspection -.-> scene
-  scene --> dom
-  scene --> svg
-  scene --> svgString`
-
-/** Mermaid 的颜色跟随 VuePress 根节点主题，切换深色模式时重新生成 SVG。 */
-const renderFlow = async (): Promise<void> => {
-  if (!flowHost.value) return
-  const request = ++flowRenderRequest
-  const { default: mermaid } = await import('mermaid')
-  const dark = document.documentElement.dataset.theme === 'dark'
-  const palette = dark
-    ? {
-        primaryColor: '#18243a',
-        primaryTextColor: '#edf3ff',
-        primaryBorderColor: '#8db4ff',
-        lineColor: '#8db4ff',
-        secondaryColor: '#17243a',
-        tertiaryColor: '#20314d',
-        clusterBkg: '#141f33',
-        clusterBorder: '#30435f',
-      }
-    : {
-        primaryColor: '#ffffff',
-        primaryTextColor: '#172033',
-        primaryBorderColor: '#4166b6',
-        lineColor: '#4166b6',
-        secondaryColor: '#eef3fb',
-        tertiaryColor: '#f5f8fd',
-        clusterBkg: '#f5f7fb',
-        clusterBorder: '#d9e2f0',
-      }
-
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'strict',
-    theme: 'base',
-    // 采用纵向分阶段布局，避免横向主链被压缩；节点字号和阶段间距保持可读。
-    themeVariables: { ...palette, fontFamily: 'inherit', fontSize: '22px' },
-    flowchart: {
-      htmlLabels: true,
-      nodeSpacing: 72,
-      rankSpacing: 86,
-      padding: 24,
-      useMaxWidth: false,
-    },
-  })
-
-  const diagramId = `docs-home-flow-${flowRenderCount++}`
-  const { svg, bindFunctions } = await mermaid.render(diagramId, flowDefinition)
-  if (!flowHost.value || request !== flowRenderRequest) return
-  flowHost.value.innerHTML = svg
-  bindFunctions?.(flowHost.value)
 }
 
 /** 默认主题的 hero 不属于 Markdown 内容树，挂载后将 demo 节点移入 hero，避免依赖 Teleport 初始化时序。 */
@@ -264,14 +207,9 @@ onMounted(() => {
     stageResizeObserver = new ResizeObserver(resizeHeroDemo)
     stageResizeObserver.observe(stageHost.value)
   }
-
-  void renderFlow()
-  themeObserver = new MutationObserver(() => void renderFlow())
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 })
 
 onBeforeUnmount(() => {
-  themeObserver?.disconnect()
   stageResizeObserver?.disconnect()
   if (copiedInstallTimer.id) window.clearTimeout(copiedInstallTimer.id)
 })
@@ -283,7 +221,7 @@ onBeforeUnmount(() => {
       <p class="docs-home-eyebrow">QUICK START</p>
       <h2 id="docs-home-install-title">从排版环境开始，跑通第一个竖式</h2>
       <p class="docs-home-lead">
-        先按环境选择 KaTeX、LaTeX 或网页与 Node.js API；每条路径只给安装和最小调用，完整步骤与参数放在文档站对应页面。
+        先按环境选择 KaTeX、LaTeX 或网页与 Node.js API；这里只给安装和最小调用，完整步骤放在教程，参数与命令放在参考。
       </p>
       <div class="docs-home-install-tabs" role="tablist" aria-label="接入方式">
         <button
@@ -373,6 +311,17 @@ onBeforeUnmount(() => {
             </button>
           </div>
         </div>
+        <div class="docs-home-install-links">
+          <a
+            v-for="link in activeInstallGuide.links"
+            :key="link.link"
+            :href="toHref(link.link, link.external)"
+            :target="link.external ? '_blank' : undefined"
+            :rel="link.external ? 'noopener noreferrer' : undefined"
+          >
+            {{ link.label }} →
+          </a>
+        </div>
       </div>
     </section>
 
@@ -392,240 +341,29 @@ onBeforeUnmount(() => {
       </label>
     </div>
 
-    <section class="docs-home-overview" aria-labelledby="docs-home-overview-title">
-      <p class="docs-home-eyebrow">PROJECT OVERVIEW</p>
-      <h2 id="docs-home-overview-title">不只算出答案，也把每一步变成可编辑、可回溯的界面</h2>
-      <p class="docs-home-lead">
-        竖式·Shushi
-        把“怎么算、怎么排、怎么画”拆成可以单独验证的层：计算器产出过程数据，排版引擎生成可读宏源码，宏编译器建立 AST 和
-        GridScene，DOM/CSS、SVG 与字符串输出再消费同一份场景。
-      </p>
-    </section>
-
-    <section id="docs-home-scenarios" class="docs-home-feature-section" aria-labelledby="docs-home-scenarios-title">
+    <section class="docs-home-feature-section" aria-labelledby="docs-home-scenarios-title">
       <div class="docs-home-section-heading">
         <div>
           <p class="docs-home-eyebrow">DOCUMENTATION MAP</p>
           <h2 id="docs-home-scenarios-title">按任务找文档</h2>
           <p class="docs-home-section-lead">
-            文档站按教程、操作指南、参考和解释四类组织；先从当前要完成的任务进入，需要查参数时再进入对应参考页。
+            文档站分为教程、操作指南、参考和解释四类。先选当前任务，需要精确查命令或参数时再进入参考；每个分类都有独立总览页。
           </p>
         </div>
       </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <ul class="docs-home-feature-list">
-              <li><a :href="withBase('/katex.html')">在 KaTeX 公式中渲染竖式</a> → 教程：KaTeX</li>
-              <li><a :href="withBase('/latex.html')">在 Overleaf / LaTeX 文档中排版竖式</a> → 教程：原生 LaTeX</li>
-              <li>
-                <a :href="withBase('/tutorials/web-api.html')">在网页或 Node.js 中生成、渲染竖式</a> → 教程：网页与
-                Node.js
-              </li>
-              <li><a :href="withBase('/guides/step-playback.html')">控制步骤显示、获取过程数据并播放</a> → 操作指南</li>
-              <li><a :href="withBase('/technical/api/shushi.html')">精确查阅门户、宏和渲染 API</a> → 参考</li>
-              <li><a :href="withBase('/explain/architecture.html')">理解计算、布局与渲染为何分层</a> → 解释</li>
-            </ul>
+      <div class="docs-home-scenario-grid">
+        <article v-for="group in docScenarios" :key="group.title" class="docs-home-scenario-card">
+          <div class="docs-home-scenario-head">
+            <h3>{{ group.title }}</h3>
+            <a :href="toHref(group.overview.link)">{{ group.overview.text }} →</a>
           </div>
-        </div>
+          <ul class="docs-home-feature-list">
+            <li v-for="item in group.items" :key="item.link">
+              <a :href="toHref(item.link)">{{ item.label }}</a>
+            </li>
+          </ul>
+        </article>
       </div>
-    </section>
-
-    <section
-      id="docs-home-feature-calculator"
-      class="docs-home-feature-section"
-      aria-labelledby="docs-home-feature-calculator-title"
-    >
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">CALCULATION ENGINE</p>
-          <h2 id="docs-home-feature-calculator-title">不只算出答案，把每一列的过程留下来</h2>
-          <p class="docs-home-section-lead">
-            计算器输出的是可以被布局器、教学界面和调试工具继续消费的过程对象，而不是一个孤立的最终数字。
-          </p>
-        </div>
-      </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <h4>过程数据保留什么？</h4>
-            <p>
-              加法记录每列的进位和结果位；减法记录借位；乘法记录每一行部分积；长除法记录部分被除数、商位、乘积和余数；短除法记录每轮试除。
-            </p>
-            <p>因此同一份计算结果既能生成完整竖式，也能生成“只显示到第几步”的教学画面。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="docs-home-feature-dsl" class="docs-home-feature-section" aria-labelledby="docs-home-feature-dsl-title">
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">CUSTOM DSL</p>
-          <h2 id="docs-home-feature-dsl-title">用几行宏源码，排出你想要的竖式</h2>
-          <p class="docs-home-section-lead">
-            网格宏语言是面向人的排版输入层：用接近竖式草稿的文本表达行、列、同格图元、定位、边框和样式。
-          </p>
-        </div>
-      </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <h4>默认写简易写法，需要时再展开</h4>
-            <p>
-              一行一段、逗号分格、裸文字居中、方括号同格，就是文档默认的简易写法；需要列数、自动配色、行内对齐这类场景配置时，再展开成完整
-              GRID / ROW / CELL。
-            </p>
-            <p>两种写法解析后都会归一化为同一种 AST，渲染器不承担语法差异。</p>
-            <p>你可以直接编辑宏源码，也可以让自己的程序生成宏源码。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="docs-home-feature-ast" class="docs-home-feature-section" aria-labelledby="docs-home-feature-ast-title">
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">AST INSPECTION</p>
-          <h2 id="docs-home-feature-ast-title">从一个图元，回到它的宏源码位置</h2>
-          <p class="docs-home-section-lead">
-            宏源码不是一次性字符串：解析器把它变成可检查的树，检查器再把场景元素和 AST 路径连接起来。
-          </p>
-        </div>
-      </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <h4>适合做什么？</h4>
-            <ul class="docs-home-feature-list">
-              <li>点击一个场景图元，定位到它来自哪一个宏调用和参数路径。</li>
-              <li>编辑图元文字后，生成新的 AST 和新的 GridScene。</li>
-              <li>在宏编辑器中做格式化、补全、压缩，并保持语义一致。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section
-      id="docs-home-feature-layout"
-      class="docs-home-feature-section"
-      aria-labelledby="docs-home-feature-layout-title"
-    >
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">LAYOUT ENGINE</p>
-          <h2 id="docs-home-feature-layout-title">把计算过程，排成可编辑的教学竖式</h2>
-          <p class="docs-home-section-lead">
-            排版引擎负责把计算过程翻译成竖式的视觉结构：行列、对齐、横线、符号、补零和语义样式都在这里决定。
-          </p>
-        </div>
-      </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <h4>运算规则和视觉规则分离</h4>
-            <p>
-              计算器只回答“每一步算出了什么”，布局器回答“这一步应该出现在哪一格”。它先生成可复制、可编辑的宏源码，再经过统一宏编译链路得到场景。
-            </p>
-            <p>因此新增 DOM 或 SVG 渲染方式，不需要复制一套加减乘除坐标逻辑。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section
-      id="docs-home-feature-playback"
-      class="docs-home-feature-section"
-      aria-labelledby="docs-home-feature-playback-title"
-    >
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">STEP PLAYBACK</p>
-          <h2 id="docs-home-feature-playback-title">让每一步计算，都可以暂停、播放和回到现场</h2>
-          <p class="docs-home-section-lead">
-            步骤不是只存在于 JSON 里；布局器可以根据可见步数重建当前场景，让每一帧都来自真实的计算过程。
-          </p>
-        </div>
-      </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <h4>教学和调试的共同基础</h4>
-            <p>
-              用 <code>visibleStepCount</code> 显示从开头到当前步骤的内容；用播放步数查询 API
-              计算总帧数，再接入滑块、逐步按钮或自动播放。
-            </p>
-            <p>除法还可以选择是否显示商为 0 的中间步骤，组合运算则按子运算阶段推进。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section
-      id="docs-home-feature-scene"
-      class="docs-home-feature-section"
-      aria-labelledby="docs-home-feature-scene-title"
-    >
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">UNIFIED SCENE</p>
-          <h2 id="docs-home-feature-scene-title">一份 GridScene，承接所有排版与渲染</h2>
-          <p class="docs-home-section-lead">
-            GridScene 是计算、宏、布局和渲染之间的公共边界：它描述轨道、单元格、图元、几何和语义
-            token，但不绑定某个框架。
-          </p>
-        </div>
-      </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <h4>渲染器只消费场景</h4>
-            <p>
-              文本单元格可以覆盖场景级对齐，未覆盖时继承默认值；图元通过样式 token 表达“加数、进位、商、余数”等语义。
-            </p>
-            <p>这让 DOM/CSS、SVG 和后续的其他渲染器共享同一份结构化数据。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section
-      id="docs-home-feature-output"
-      class="docs-home-feature-section"
-      aria-labelledby="docs-home-feature-output-title"
-    >
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">MULTI-FORMAT OUTPUT</p>
-          <h2 id="docs-home-feature-output-title">同一份场景，交付网页、SVG 和服务端输出</h2>
-          <p class="docs-home-section-lead">
-            同一份 GridScene 可以按宿主场景选择不同输出：需要交互时用 DOM，需要导出或服务端生成时用 SVG。
-          </p>
-        </div>
-      </div>
-      <div class="docs-home-deep-feature">
-        <div class="docs-home-feature-body">
-          <div>
-            <h4>一份场景，多种交付形态</h4>
-            <ul class="docs-home-feature-list">
-              <li><code>renderDomGrid</code>：适合网页交互、选中和播放。</li>
-              <li><code>renderSvgGrid</code>：返回可插入页面的 SVG DOM。</li>
-              <li><code>renderSvgString</code>：适合 SSR、导出、截图和缓存。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="docs-home-flow" aria-labelledby="docs-home-flow-title">
-      <div class="docs-home-section-heading">
-        <div>
-          <p class="docs-home-eyebrow">FROM PROCESS TO PIXELS</p>
-          <h2 id="docs-home-flow-title">同一条链路，连接计算与渲染</h2>
-        </div>
-      </div>
-      <div ref="flowHost" class="docs-home-mermaid" aria-label="从输入入口经解析和编译到渲染器的项目流程图"></div>
     </section>
   </div>
 </template>
@@ -633,13 +371,12 @@ onBeforeUnmount(() => {
 <style>
 .docs-home-experience {
   display: grid;
-  gap: 5rem;
+  gap: 4rem;
   padding-bottom: 4rem;
 }
 
 .docs-home-install,
-.docs-home-flow,
-.docs-home-overview {
+.docs-home-feature-section {
   scroll-margin-top: calc(var(--navbar-height) + 2rem);
 }
 
@@ -741,8 +478,7 @@ onBeforeUnmount(() => {
 }
 
 .docs-home-install h2,
-.docs-home-section-heading h2,
-.docs-home-overview h2 {
+.docs-home-section-heading h2 {
   margin: 0;
   /* 首页标题不是正文锚点，清除 VuePress 全局标题为 header-offset 预留的顶部空间。 */
   padding-top: 0 !important;
@@ -850,6 +586,25 @@ onBeforeUnmount(() => {
 .docs-home-copy-button:focus-visible {
   outline: 2px solid var(--vp-c-accent-hover);
   outline-offset: 3px;
+}
+
+.docs-home-install-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.25rem;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+}
+
+.docs-home-install-links a {
+  color: var(--vp-c-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.docs-home-install-links a:hover {
+  color: var(--vp-c-accent-hover);
+  text-decoration: underline;
 }
 
 .docs-home-section-heading {
@@ -1021,19 +776,6 @@ onBeforeUnmount(() => {
   font-size: 0.84rem;
 }
 
-/* “查看演示”是唯一的外部入口，使用暖色实心按钮与文档按钮区分。 */
-.vp-home .vp-hero .vp-hero-action-button.demo {
-  border-color: #ff4c55;
-  color: #ffffff;
-  background: #ff4c55;
-  --external-link-c-icon: currentColor;
-}
-
-.vp-home .vp-hero .vp-hero-action-button.demo:hover {
-  border-color: #e33c46;
-  background: #e33c46;
-}
-
 .vp-home .vp-hero .docs-home-result--hero {
   grid-column: 2;
   grid-row: 1 / span 3;
@@ -1063,46 +805,35 @@ onBeforeUnmount(() => {
 .docs-home-result .grid-guide-line {
   position: absolute;
 }
+
 .docs-home-result .grid-edge {
   background: var(--vp-c-text);
 }
+
 .docs-home-result .grid-corner {
   border-right: 3px solid var(--vp-c-text);
   border-bottom: 3px solid var(--vp-c-text);
   border-bottom-right-radius: var(--grid-corner-radius);
 }
+
 .docs-home-result .grid-text[data-style-token='addition.addend'] {
   color: #c43e49;
 }
+
 .docs-home-result .grid-text[data-style-token='addition.operator'] {
   color: #7b3fa0;
 }
+
 .docs-home-result .grid-text[data-style-token='addition.carry'] {
   color: #00a079;
 }
+
 .docs-home-result .grid-text[data-style-token='addition.sum'] {
   color: #be4c00;
 }
+
 .docs-home-result .grid-edge[data-style-token='addition.sum-bar'] {
   background: #4a5f78;
-}
-
-.docs-home-mermaid {
-  display: grid;
-  min-height: 520px;
-  place-items: center;
-  overflow: auto;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
-  padding: 1.3rem 1.5rem;
-  background: var(--vp-c-bg-elv);
-}
-
-.docs-home-mermaid svg {
-  display: block;
-  width: min(100%, 1080px);
-  height: auto;
-  min-width: 0;
 }
 
 .docs-home-lead {
@@ -1143,37 +874,48 @@ onBeforeUnmount(() => {
   line-height: 1.7;
 }
 
-.docs-home-deep-feature {
-  min-width: 0;
+.docs-home-scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
 
-.vp-home [vp-content] .docs-home-feature-section h4 {
-  margin-top: 0 !important;
+.docs-home-scenario-card {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  background: var(--vp-c-bg-elv);
+}
+
+.docs-home-scenario-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vp-home [vp-content] .docs-home-scenario-head h3 {
+  margin: 0 !important;
   padding-top: 0 !important;
+  color: var(--vp-c-text);
+  font-size: 1rem;
   line-height: 1.35;
 }
 
-.docs-home-feature-body {
-  display: grid;
-  max-width: 58rem;
+.docs-home-scenario-head a {
+  color: var(--vp-c-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.vp-home [vp-content] .docs-home-feature-body h4 {
-  margin: 0 0 0.3rem !important;
-  padding-top: 0 !important;
-  color: var(--vp-c-text);
-  font-size: 0.9rem;
-}
-
-.vp-home [vp-content] .docs-home-feature-body p {
-  margin: 0 0 0.7rem !important;
-  color: var(--vp-c-text-mute);
-  font-size: 0.84rem;
-  line-height: 1.8;
-}
-
-.vp-home [vp-content] .docs-home-feature-body p:last-child {
-  margin-bottom: 0 !important;
+.docs-home-scenario-head a:hover {
+  color: var(--vp-c-accent-hover);
+  text-decoration: underline;
 }
 
 .docs-home-feature-list {
@@ -1186,11 +928,27 @@ onBeforeUnmount(() => {
   line-height: 1.75;
 }
 
+.docs-home-feature-list a {
+  color: var(--vp-c-text);
+  text-decoration: none;
+}
+
+.docs-home-feature-list a:hover {
+  color: var(--vp-c-accent);
+  text-decoration: underline;
+}
+
 @media (max-width: 800px) {
   .docs-home-section-heading {
     align-items: start;
     flex-direction: column;
     gap: 0.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .docs-home-scenario-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1211,10 +969,6 @@ onBeforeUnmount(() => {
   }
   .docs-home-copy-button {
     padding: 0;
-  }
-  .docs-home-mermaid svg {
-    width: 920px;
-    max-width: none;
   }
 }
 

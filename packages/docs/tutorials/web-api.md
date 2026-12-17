@@ -86,7 +86,8 @@ const result = shushiCore({
 ## 下一步
 
 - 按任务控制可见步骤：[操作指南：获取过程数据并播放运算步骤](../guides/step-playback.md)
-- 查完整参数与返回结构：[`shushi`](../technical/api/shushi.md) · [`shushiCore`](../technical/api/shushiCore.md)
+- 查完整参数与返回结构：[参考总览](../reference/index.md) · [`shushi`](../technical/api/shushi.md) · [`shushiCore`](../technical/api/shushiCore.md)
 - 想手写宏控制行列与线条：[宏语言参考](../macro/快速开始.md)
-- 理解计算、布局和渲染为什么分层：[解释：一条竖式怎样生成](../explain/architecture.md)
+- 理解计算、布局和渲染为什么分层：[解释：一条竖式怎样从输入到画面](../explain/architecture.md)
+- 比较三个接入方式：[LaTeX、KaTeX 与 API 为什么并存](../explain/outlets.md)
 - 遇到报错：[操作指南：常见问题与排查](../guides/troubleshooting.md)
