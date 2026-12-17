@@ -1,6 +1,6 @@
 {
   "name": "@u1in/shushi",
-  "description": "竖式计算器、竖式布局引擎与行列网格渲染的多包工作区。",
+  "description": "把加减乘除的每一步排成可编辑、可播放的教学竖式：支持原生 LaTeX 宏包、KaTeX 宏、网页 DOM/SVG 与网格宏。",
   "author": "u1in <u1in@qq.com>",
   "license": "MIT",
   "repository": {
