@@ -26,20 +26,20 @@ runInNewContext(component, { MathJax: { _: { input: { tex: { Configuration, Toke
 const adaptor = liteAdaptor()
 RegisterHTMLHandler(adaptor)
 const cases = [
-  ['加法进位', '\\Shushi{356+278}'],
-  ['乘法进位', '\\Shushi{1234*56}'],
-  ['减法借位', '\\Shushi{1000-278}'],
-  ['长除法', '\\Shushi{17/5}'],
-  ['短除法', '\\Shushi{|48}'],
-  ['网格宏', '\\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}'],
-  ['行内公式', 'x+\\Shushi{12+9}=y'],
+  ['加法进位', '\\shushi{356+278}'],
+  ['乘法进位', '\\shushi{1234*56}'],
+  ['减法借位', '\\shushi{1000-278}'],
+  ['长除法', '\\shushi{17/5}'],
+  ['短除法', '\\shushi{|48}'],
+  ['网格宏', '\\shushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}'],
+  ['行内公式', 'x+\\shushi{12+9}=y'],
 ]
 // 检查计算结果和进位标记确实进入 MathJax 的内部树，而不只检查是否产生图片。
 const inspection = mathjax.document('', {
   InputJax: new TeX({ packages: ['base', 'shushi'] }),
   OutputJax: new SVG(),
 })
-const tree = inspection.convert('\\Shushi{356+278}', { end: STATE.COMPILED })
+const tree = inspection.convert('\\shushi{356+278}', { end: STATE.COMPILED })
 const mml = new SerializedMmlVisitor().visitTree(tree)
 const values = Array.from(mml.matchAll(/<mtext[^>]*>([^<]*)<\/mtext>/g), (match) => match[1])
 assert.deepEqual(values, ['3', '5', '6', '+', '2', '1', '7', '1', '8', '6', '3', '4'])
@@ -63,13 +63,17 @@ for (const [name, OutputJax] of [
     )
     assert.ok(result.includes('mtext'), `${name} ${label} 缺少文字`)
   }
-  const node = await mathjax.handleRetriesFor(() => document.convert('\\Shushi{1/0}', { display: false }))
+  const node = await mathjax.handleRetriesFor(() => document.convert('\\shushi{1/0}', { display: false }))
   assert.match(adaptor.outerHTML(node), /除数不能为 0/)
   const oversized = await mathjax.handleRetriesFor(() =>
-    document.convert(`\\ShushiMacro{${Array(151).fill('1').join(',')};}`, { display: false }),
+    document.convert(`\\shushiMacro{${Array(151).fill('1').join(',')};}`, { display: false }),
   )
   assert.match(adaptor.outerHTML(oversized), /最多 150 行、150 列和 2000 个图元/)
-  console.log(`${name}: ${cases.length} 组公式、错误与大小限制通过`)
+  for (const legacy of ['\\Shushi{1+2}', '\\ShushiMacro{1,2;}']) {
+    const node = await mathjax.handleRetriesFor(() => document.convert(legacy, { display: false }))
+    assert.match(adaptor.outerHTML(node), /Undefined control sequence/)
+  }
+  console.log(`${name}: ${cases.length} 组公式、错误、大小限制和旧名称检查通过`)
 }
 // 下载清单继续兼容没有新附件的旧 LaTeX Release。
 const release = {

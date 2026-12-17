@@ -10,7 +10,7 @@ export const mathjaxQuickStart = {
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
 
-<p>$\Shushi{356+278}$</p>`,
+<p>$\shushi{356+278}$</p>`,
   installHint: '下载独立插件文件；MathJax 4 需另行加载。',
   usageHint: '先配置插件，再加载 MathJax；在公式中输入算式。',
   links: [

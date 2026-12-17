@@ -19,7 +19,7 @@ title: 参考
 
 ## 原生 LaTeX 宏包参考
 
-- [原生 LaTeX 宏包参考](./latex-package.md)：`\Shushi`、`\ShushiMacro`、输入范围、长除法模式和预览限制。
+- [原生 LaTeX 宏包参考](./latex-package.md)：`\shushi`、`\shushiMacro`、输入范围、长除法模式和预览限制。
 
 ## 宏语言参考
 

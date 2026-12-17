@@ -304,7 +304,7 @@ extractVisibleTextRows(scene)
 
 ## 9. 原生 LaTeX
 
-- 原生 LaTeX 使用独立 `shushi.sty`（非 npm 包）：`\Shushi[选项]{算式}` 与 `\ShushiMacro{源码}`，仅支持单个四则运算和正整数质因数分解，`\ShushiMacro` 只接收分号行最简宏。
+- 原生 LaTeX 使用独立 `shushi.sty`（非 npm 包）：`\shushi[选项]{算式}` 与 `\shushiMacro{源码}`，仅支持单个四则运算和正整数质因数分解，`\shushiMacro` 只接收分号行最简宏。
 
 命令、选项、最简宏规则与限制见 [原生 LaTeX 出口参考](latex.md)；官方参考见[原生 LaTeX 宏包参考](https://u1in.github.io/shushi/doc/reference/latex-package.html)。
 

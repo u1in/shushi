@@ -52,7 +52,7 @@ const { rendered: svg } = shushi('356 + 278', {
     installLink: latexDocsUrl,
     usage: String.raw`\usepackage{shushi}
 
-\Shushi{356+278}`,
+\shushi{356+278}`,
     installHint: '解压后，将 shushi.sty 放到主 .tex 文件旁边。',
     usageHint: '在 LaTeX 文档中输入算式或最简宏，编译即可得到竖式。',
   },

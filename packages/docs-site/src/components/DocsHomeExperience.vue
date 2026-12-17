@@ -42,7 +42,7 @@ const installGuides: Record<InstallMethod, InstallGuide> = {
     label: 'LaTeX',
     install: '下载 shushi.sty，放到主 .tex 文件旁或上传到 Overleaf 项目',
     usage: String.raw`\usepackage{shushi}
-\Shushi{356+278}`,
+\shushi{356+278}`,
     installHint: 'LaTeX 2022-06-01 或更新版本，支持 pdfLaTeX、XeLaTeX、LuaLaTeX。',
     usageHint: '在导言区加载宏包后，正文直接输入算式或分号行最简宏。',
     links: [

@@ -30,8 +30,8 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 | 出口           | 一道算式              | 手写最简宏                                                |
 | -------------- | --------------------- | --------------------------------------------------------- |
-| LaTeX          | `\Shushi{356+278}`    | `\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
-| MathJax 4      | `\Shushi{356+278}`    | `\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
+| LaTeX          | `\shushi{356+278}`    | `\shushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
+| MathJax 4      | `\shushi{356+278}`    | `\shushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
 | 网页 / Node.js | `shushi('356 + 278')` | `compileMacro('3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;')` |
 
 想交互修改算式、查看步骤播放效果，可以直接打开[在线主页](https://u1in.github.io/shushi/)试用。
@@ -51,7 +51,7 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 ```latex
 \usepackage{shushi}
-\Shushi{356+278}
+\shushi{356+278}
 ```
 
 预期：编译后的 PDF 中生成保留进位过程的教学竖式。完整步骤见 [原生 LaTeX 教程](https://u1in.github.io/shushi/doc/latex.html)。
@@ -92,7 +92,7 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
 
-<p>$\Shushi{356+278}$</p>
+<p>$\shushi{356+278}$</p>
 ```
 
 通过本地 HTTP 服务打开网页，即可看到加法竖式。插件与 MathJax 本身需要分别加载；手写宏、更多算式和使用限制见 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html)。

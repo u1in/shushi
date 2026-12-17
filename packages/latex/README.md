@@ -4,6 +4,8 @@
 
 ## 获取与使用
 
+算式使用 `\shushi{356+278}`，手写最简宏使用 `\shushiMacro{...}`。两个命令的首字母均为小写；旧的首字母大写命令已移除，升级时需替换已有文档中的调用。
+
 从[原生 LaTeX 下载页](https://u1in.github.io/shushi/doc/latex.html)下载 ZIP，将 `shushi.sty` 放到主 `.tex` 文件旁，在导言区使用 `\usepackage{shushi}` 加载；可使用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。
 
 - 安装步骤与最小示例：[原生 LaTeX 教程](https://u1in.github.io/shushi/doc/latex.html)

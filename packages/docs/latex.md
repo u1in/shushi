@@ -19,9 +19,9 @@ Shushi 的原生 LaTeX 宏包正在预览。它使用 LaTeX 2022-06-01 或更新
 \usepackage{shushi}
 
 \begin{document}
-\Shushi{356+278}
+\shushi{356+278}
 
-\ShushiMacro{
+\shushiMacro{
   3,5,6;
   +,[2,RB(1)],[7,RB(1)],8;
   LN;

@@ -9,7 +9,7 @@ shushi(expression: string, options?: ShushiExpressionOptions)
 shushiCore(request: ShushiRequest<VerticalArithmeticRequest>)
 ```
 
-原生 LaTeX 文档使用独立宏包 `shushi.sty`，其 `\Shushi` 与 `\ShushiMacro` 不在 npm 导出中，安装与支持范围见 [原生 LaTeX 出口参考](latex.md)。
+原生 LaTeX 文档使用独立宏包 `shushi.sty`，其 `\shushi` 与 `\shushiMacro` 不在 npm 导出中，安装与支持范围见 [原生 LaTeX 出口参考](latex.md)。
 
 优先级固定为：
 

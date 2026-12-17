@@ -1,6 +1,6 @@
 # Shushi MathJax 4 插件
 
-此目录构建供 MathJax 4 网页加载的独立组件。`\Shushi{算式}` 生成计算竖式，`\ShushiMacro{网格宏}` 编译手写网格宏；详细输入范围和限制见 [MathJax 教程](../docs/tutorials/mathjax.md)。
+此目录构建供 MathJax 4 网页加载的独立组件。`\shushi{算式}` 生成计算竖式，`\shushiMacro{网格宏}` 编译手写网格宏；详细输入范围和限制见 [MathJax 教程](../docs/tutorials/mathjax.md)。
 
 ## 构建与查看示例
 

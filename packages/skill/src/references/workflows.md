@@ -12,7 +12,7 @@
 
 ### 公式出口
 
-- `.tex` 文档或 Overleaf：使用独立宏包 `shushi.sty`，只支持单个四则运算与 `|n` 质因数分解；`\ShushiMacro{...}` 只接收分号行最简宏。不要要求宿主安装 npm 包。
+- `.tex` 文档或 Overleaf：使用独立宏包 `shushi.sty`，只支持单个四则运算与 `|n` 质因数分解；`\shushiMacro{...}` 只接收分号行最简宏。不要要求宿主安装 npm 包。
 - 网页或 Node.js：使用 `shushi()` 或 `shushiCore()` 输出 DOM/SVG，默认 `svg-string`。
 
 命令、选项、最简宏规则与限制见 [原生 LaTeX 出口参考](latex.md)。

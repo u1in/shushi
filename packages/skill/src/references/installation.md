@@ -6,7 +6,7 @@
 
 ## MathJax 网页
 
-使用 MathJax 4 时，从 [GitHub Releases](https://github.com/u1in/shushi/releases) 下载独立 `shushi-mathjax.js`，按 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html) 在加载 MathJax 前配置组件路径及 `tex.packages`。公式使用 `\Shushi{算式}` 或 `\ShushiMacro{网格宏}`。该文件不是 `shushi.sty`，也不包含 MathJax；MathJax 3 及更早版本不受支持。
+使用 MathJax 4 时，从 [GitHub Releases](https://github.com/u1in/shushi/releases) 下载独立 `shushi-mathjax.js`，按 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html) 在加载 MathJax 前配置组件路径及 `tex.packages`。公式使用 `\shushi{算式}` 或 `\shushiMacro{网格宏}`。该文件不是 `shushi.sty`，也不包含 MathJax；MathJax 3 及更早版本不受支持。
 
 ## 安装前
 

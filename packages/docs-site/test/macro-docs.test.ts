@@ -164,6 +164,15 @@ const findExampleCode = (slug: string, title: string): string => {
 }
 
 describe('网格宏文档', () => {
+  test('宏文档前言展示小写开头的 TeX 入口', () => {
+    const page = macroDocPageBySlug.get('intro')
+    const texts =
+      page?.sections.flatMap(({ blocks }) =>
+        blocks.filter((block) => block.type === 'paragraph').map((block) => block.text),
+      ) ?? []
+    expect(texts.some((text) => text.includes('\\shushiMacro{...}') && text.includes('\\shushi{...}'))).toBe(true)
+  })
+
   test('LINE 页面说明默认使用上下相邻图元跨度', () => {
     const page = macroDocPageBySlug.get('line')
     expect(page?.summary).toContain('上下相邻行')

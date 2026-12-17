@@ -818,9 +818,9 @@
       }
   }
 
-\NewDocumentCommand \Shushi {O{}m}
+\NewDocumentCommand \shushi {O{}m}
   {\group_begin: \keys_set:nn {shushi / expression} {#1} \__shushi_expression:n {#2} \group_end:}
-\NewDocumentCommand \ShushiMacro {m}
+\NewDocumentCommand \shushiMacro {m}
   {\group_begin: \exp_args:Ne \__shushi_render:n {\tl_to_str:n {#1}} \group_end:}
 
 \ExplSyntaxOff

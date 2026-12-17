@@ -173,7 +173,7 @@ const makeCommand =
   }
 
 new CommandMap('shushi-commands', {
-  Shushi: makeCommand('expression'),
-  ShushiMacro: makeCommand('macro'),
+  shushi: makeCommand('expression'),
+  shushiMacro: makeCommand('macro'),
 })
 Configuration.create('shushi', { handler: { macro: ['shushi-commands'] } })

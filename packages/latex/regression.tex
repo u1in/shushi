@@ -17,13 +17,22 @@
 \cs_new_protected:Npn \__shushi_test:nnn #1#2#3
   {
     \tl_set:Nn \l__shushi_test_expected_tl {#3}
-    \par\noindent\Shushi[#1]{#2}\par
+    \par\noindent\shushi[#1]{#2}\par
   }
 \cs_new_protected:Npn \__shushi_test:nn #1#2
   {\__shushi_test:nnn {} {#1} {#2}}
 \ExplSyntaxOff
 \begin{document}
 \ExplSyntaxOn
+% 两个公开入口统一使用小写 s，旧名称不再注册。
+\cs_if_exist:NT \Shushi
+  {\PackageError {shushi-regression} {Obsolete~expression~command~exists} {}}
+\cs_if_exist:NT \ShushiMacro
+  {\PackageError {shushi-regression} {Obsolete~macro~command~exists} {}}
+\cs_if_exist:NF \shushi
+  {\PackageError {shushi-regression} {Expression~command~is~missing} {}}
+\cs_if_exist:NF \shushiMacro
+  {\PackageError {shushi-regression} {Macro~command~is~missing} {}}
 \__shushi_test:nn {356+278} {3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}
 \__shushi_test:nn {999+1} {9,9,9;+,[EMP,RB(1)],[EMP,RB(1)],1;LN;1,0,0,0;}
 \__shushi_test:nn {1.2+3.04} {[1,DOT],2,0;+,[3,DOT],0,4;LN;[4,DOT],2,4;}
@@ -61,8 +70,8 @@
 \cs_set_eq:NN \__shushi_render:n \__shushi_test_render:n
 
 % 同一份加法经两个公开入口排版，盒子的宽、高、深应当一致。
-\hbox_set:Nn \l_tmpa_box {\Shushi{356+278}}
-\hbox_set:Nn \l_tmpb_box {\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}}
+\hbox_set:Nn \l_tmpa_box {\shushi{356+278}}
+\hbox_set:Nn \l_tmpb_box {\shushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}}
 \clist_map_inline:nn {wd,ht,dp}
   {
     \dim_compare:nNnF {\use:c {box_#1:N} \l_tmpa_box} = {\use:c {box_#1:N} \l_tmpb_box}
@@ -70,7 +79,7 @@
   }
 \ExplSyntaxOff
 \par
-\ShushiMacro{MM("(5, 6)"),[7,RB(2),TBD];LN;SQ,TRI,RND;}
+\shushiMacro{MM("(5, 6)"),[7,RB(2),TBD];LN;SQ,TRI,RND;}
 \par
-\ShushiMacro{2,DIV,VALUE(12),VALUE(18);3,DIV,VALUE(6),VALUE(9);VALUE(2),VALUE(3);}
+\shushiMacro{2,DIV,VALUE(12),VALUE(18);3,DIV,VALUE(6),VALUE(9);VALUE(2),VALUE(3);}
 \end{document}

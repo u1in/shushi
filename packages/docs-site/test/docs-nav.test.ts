@@ -47,7 +47,7 @@ describe('文档站导航', () => {
     expect(context.window.MathJax?.loader.load).toContain('[shushi]/shushi-mathjax.js')
     expect(context.window.MathJax?.tex.packages['[+]']).toContain('shushi')
     expect(mathjaxQuickStart.usage).toContain('mathjax@4/tex-svg.js')
-    expect(mathjaxQuickStart.usage).toContain('\\Shushi{356+278}')
+    expect(mathjaxQuickStart.usage).toContain('\\shushi{356+278}')
     expect(mathjaxQuickStart.links.some(({ link }) => link === '/tutorials/mathjax')).toBe(true)
     expect(existsSync(routeToFile('/tutorials/mathjax'))).toBe(true)
   })
