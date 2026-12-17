@@ -13,17 +13,9 @@
 ### 公式出口
 
 - `.tex` 文档或 Overleaf：使用独立宏包 `shushi.sty`，只支持单个四则运算与 `|n` 质因数分解；`\ShushiMacro{...}` 只接收分号行最简宏。不要要求宿主安装 npm 包。
-- KaTeX 公式：使用 `@u1in/shushi-core` 5.3.0 起提供的 `createKatexMacros()`，传给 KaTeX 的 `macros` 选项（已有宏表用 `{ ...existingMacros, ...createKatexMacros() }` 合并）；算式范围与 `shushi()` 相同，页面需加载 KaTeX CSS。
+- 网页或 Node.js：使用 `shushi()` 或 `shushiCore()` 输出 DOM/SVG，默认 `svg-string`。
 
-```typescript
-import katex from 'katex'
-import { createKatexMacros } from '@u1in/shushi-core'
-
-const macros = createKatexMacros()
-katex.render(String.raw`\Shushi[division=remainder]{17/5}`, host, { macros, displayMode: true })
-```
-
-完整命令、选项、转义与兼容边界见 [LaTeX 与 KaTeX 参考](latex-katex.md)。
+命令、选项、最简宏规则与限制见 [原生 LaTeX 出口参考](latex.md)。
 
 ## 2. 入口决策
 
@@ -145,5 +137,5 @@ const text = renderSvgString(scene)
 - 是否保留并复用了 `source` 和 `scene`；
 - 是否避免了渲染器中的运算专属分支；
 - 是否根据目标环境选择 `div`、`svg` 或 `svg-string`；
-- 选择公式出口时，是否遵守 LaTeX 原生范围与最简宏限制，或为 KaTeX 正确注册宏表并加载 CSS；
+- 选择原生 LaTeX 出口时，是否遵守原生 LaTeX 范围与最简宏限制；
 - 是否运行了与宿主改动风险相称的验证命令。

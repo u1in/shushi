@@ -7,10 +7,9 @@
 ```typescript
 shushi(expression: string, options?: ShushiExpressionOptions)
 shushiCore(request: ShushiRequest<VerticalArithmeticRequest>)
-createKatexMacros()
 ```
 
-KaTeX 宿主将从 `@u1in/shushi-core` 5.3.0 起提供的 `createKatexMacros()` 传给 `macros` 选项。该宏表提供 `\Shushi` 与 `\ShushiMacro`，浏览器需加载 KaTeX CSS。原生 LaTeX 文档使用独立宏包 `shushi.sty`，其 `\Shushi` 与 `\ShushiMacro` 不在 npm 导出中，支持范围与 KaTeX 不同；两者细节见 [LaTeX 与 KaTeX 参考](latex-katex.md)。
+原生 LaTeX 文档使用独立宏包 `shushi.sty`，其 `\Shushi` 与 `\ShushiMacro` 不在 npm 导出中，安装与支持范围见 [原生 LaTeX 出口参考](latex.md)。
 
 优先级固定为：
 

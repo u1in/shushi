@@ -116,26 +116,18 @@ const square = inspection.updateElementSymbol(elementId, 'SQ')
 
 组合表达式使用 `computeCompositeArithmetic` 或 `shushi('125 + 75 - 20 × 3')`。它按书写顺序计算；中间结果为负数时不能继续组合。播放步骤使用 `visibleStepCount` 重新生成宏源码和场景，不要依次拼接多个单项宏。
 
-## 8. LaTeX 与 KaTeX 问题
+## 8. 原生 LaTeX 问题
 
 ### LaTeX 找不到宏包或命令
 
-确认 LaTeX 版本为 2022-06-01 或更新，已安装 PGF/TikZ 与 xint，`shushi.sty` 位于主 `.tex` 文件旁，并在导言区写了 `\usepackage{shushi}`。原生包使用 `pdflatex`、`xelatex` 或 `lualatex` 编译，不要用 KaTeX/网页 API 替代。
+确认 LaTeX 版本为 2022-06-01 或更新，已安装 PGF/TikZ 与 xint，`shushi.sty` 位于主 `.tex` 文件旁，并在导言区写了 `\usepackage{shushi}`。原生包使用 `pdflatex`、`xelatex` 或 `lualatex` 编译，不要用网页 API 替代。
 
 ### LaTeX 算式或宏报错
 
-- `\Shushi{...}` 只支持两个非负小数的加、减、乘、长除，以及正整数质因数分解 `\Shushi{|48}`；组合算式、公因数和进制转换应改用 KaTeX 或网页/Node.js 入口。
+- `\Shushi{...}` 只支持两个非负小数的加、减、乘、长除，以及正整数质因数分解 `\Shushi{|48}`；组合算式、公因数和进制转换应改用网页/Node.js 入口。
 - 选项只接受 `division=decimal|remainder` 和 `max-decimal-digits=非负整数`，多个选项用逗号分隔，写在 `\Shushi[...]{...}` 中。
 - `\ShushiMacro{...}` 只接收分号行最简宏；带 `GRID`、`ROW`、`KV` 或自定义样式的完整宏请在网页宏编辑器中使用。
-- 范围、默认省略规则和选项见 [LaTeX 与 KaTeX 参考](latex-katex.md)。
-
-### KaTeX 中出现红色 `\Shushi` 或未定义
-
-确认 `@u1in/shushi-core` 版本为 5.3.0 或更高，并把 `createKatexMacros()` 传给 KaTeX 的 `macros` 选项。已有宏表需合并为 `{ ...existingMacros, ...createKatexMacros() }`；使用 auto-render 时也要把同一宏表传入选项。页面没有加载 `katex/dist/katex.min.css` 时，`renderToString` 生成的 HTML 也缺少公式样式。
-
-### KaTeX 宏参数或转义报错
-
-选项写在方括号中，例如 `\Shushi[division=remainder]{17/5}`、`\Shushi[max-decimal-digits=3]{1/3}`；`\ShushiMacro{...}` 用花括号包住源码。宏参数中的 TeX 保留字符要转义，例如 `\ShushiMacro{MM("a\#1 \& \%");}`，JavaScript 中用 `String.raw`。手写网格宏可接受完整版，但源码不完整或选项无效时会抛出错误；升级 KaTeX 后应复验宏。
+- 范围、默认省略规则和选项见 [原生 LaTeX 出口参考](latex.md)。
 
 ## 9. 最后检查
 

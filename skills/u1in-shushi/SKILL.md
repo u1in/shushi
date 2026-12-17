@@ -1,8 +1,8 @@
 ---
 name: u1in-shushi
-description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi in LaTeX, KaTeX, DOM, or SVG.
+description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi in LaTeX, DOM, or SVG.
 metadata:
-  version: 1.3.0
+  version: 1.4.0
 ---
 
 # `u1in-shushi` Skill
@@ -98,8 +98,8 @@ Windows 侧无法从工具信息判断时，在 PowerShell 执行 `[System.Envir
 
 ## 选用入口
 
-- 在 `.tex` 文档中使用竖式时，选用独立的 `shushi.sty`（非 npm 包，需 LaTeX 2022-06-01 或更新版本、PGF/TikZ 与 xint，支持 pdfLaTeX、XeLaTeX、LuaLaTeX）。算式使用 `\Shushi{356+278}`，支持两个非负小数的单一加、减、乘、长除以及正整数质因数分解；组合算式、公因数和进制转换不在 LaTeX 出口范围内。分号行最简宏使用 `\ShushiMacro{...}`。长除法默认最多五位小数，整数商和余数用 `\Shushi[division=remainder]{17/5}`。安装、选项与最简宏范围见[LaTeX 与 KaTeX 参考](references/latex-katex.md)。
-- 在 KaTeX 公式中使用竖式时，将 `@u1in/shushi-core` 5.3.0 起提供的 `createKatexMacros()` 传给 KaTeX 的 `macros` 选项，可用 `\Shushi{...}`、`\Shushi[division=remainder]{17/5}` 和 `\ShushiMacro{...}`；其算式范围与 `shushi()` 一致，包含组合算式、公因数和进制转换。已有宏表用 `{ ...existingMacros, ...createKatexMacros() }` 合并，页面需加载 KaTeX CSS；转义与兼容边界见[LaTeX 与 KaTeX 参考](references/latex-katex.md)。
+- 在 `.tex` 文档中使用竖式时，选用独立的 `shushi.sty`（非 npm 包，需 LaTeX 2022-06-01 或更新版本、PGF/TikZ 与 xint，支持 pdfLaTeX、XeLaTeX、LuaLaTeX）。算式使用 `\Shushi{356+278}`，支持两个非负小数的单一加、减、乘、长除以及正整数质因数分解；组合算式、公因数和进制转换不在 LaTeX 出口范围内。分号行最简宏使用 `\ShushiMacro{...}`。长除法默认最多五位小数，整数商和余数用 `\Shushi[division=remainder]{17/5}`。安装、选项与最简宏范围见[原生 LaTeX 出口参考](references/latex.md)。
+- 需要网页或 Node.js 竖式时，使用 `shushi()` 或 `shushiCore()` 输出 DOM/SVG。
 - 用户给出算式时调用 `shushi(expression, options?)`。普通加减乘从左到右计算，乘号也接受 `*`、`x`、`X`。长除法单独输入，如 `10230 ÷ 25` 或 `10230 / 25`。短除法的 `|48` 表示质因数分解，`|12 18` 表示自动试除求公因数，`(13)2` 表示转为二进制。
 - 请求已经结构化或明确要求指定短除法除数等细节时，调用 `shushiCore(request)`。结构化长除法使用 `divisor` 和 `dividend`，底层 `computeDivision` 的位置参数也按除数、被除数顺序传入。
 - 只取计算过程时使用 `compute*`；从计算过程生成源码时使用 `create*MacroSource`；手写宏使用 `compileMacro`；已有 `GridScene` 时可直接用对应渲染器。
@@ -116,7 +116,7 @@ Windows 侧无法从工具信息判断时，在 PowerShell 执行 `[System.Envir
 
 ## 按需查阅
 
-- [LaTeX 与 KaTeX 参考](references/latex-katex.md)：宏包安装、原生 LaTeX 范围与选项、最简宏限制、KaTeX 宏注册与转义。
+- [原生 LaTeX 出口参考](references/latex.md)：宏包安装、原生 LaTeX 范围、选项与最简宏限制。
 - [宏语法快速开始](references/macro-syntax.md) 用于手写、编辑和排查宏源码，涵盖简易语法、宏命令、短除法和常见错误。
 - [安装参考](references/installation.md)：运行时、registry、安装验证和浏览器样式。
 - [API 参考](references/api.md)：表达式、结构化请求、宏编辑及渲染选项。
