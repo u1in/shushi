@@ -161,7 +161,7 @@
 ### 路由、配置与发布文档
 
 - 修改路由、页面结构、配置项、VuePress 导航、文档过滤规则或发布方式时，检查 `packages/docs/technical/workspace/前端应用与工作区说明.md`、相关 README、`packages/docs-site/` 配置和文档测试。
-- 原生 LaTeX 发布（`latex-v<版本号>`）除了 `shushi-latex-<版本号>.zip` 和示例 PDF，还必须把 `shushi.sty` 与 `example.tex` 作为同名独立文件附件上传到 GitHub Release；文档站下载页同时提供这两个单文件的下载链接。修改发布流程时同步 `scripts/package-latex.mjs`、`.github/workflows/latex.yml`、`scripts/latest-latex-release.mjs` 和 `packages/docs-site/src/components/LatexDownloads.vue`。
+- 每次 GitHub 发布（npm 版本 `v<版本号>` 与原生 LaTeX 版本 `latex-v<版本号>`）都必须把 `shushi.sty` 与 `example.tex` 作为同名独立文件附件上传到对应 GitHub Release；原生 LaTeX 发布还包含 `shushi-latex-<版本号>.zip` 与示例 PDF，文档站下载页同时提供两个单文件的下载链接。修改发布流程时同步 `scripts/package-latex.mjs`、`.github/workflows/latex.yml`、`scripts/latest-latex-release.mjs` 和 `packages/docs-site/src/components/LatexDownloads.vue`。
 - `packages/docs/` 是框架无关的唯一文档源；`packages/docs-site/` 只做 VuePress 适配，不能把技术规则只写在 Vue 文件或 VuePress 配置中。
 - 根目录 `README.md` 与 `packages/core/README.md` 是两份需要手动保持一致的项目/npm 包说明；构建脚本不会自动复制 README。修改根目录 README 的通用安装、Skill、API 或使用说明时，必须同步修改 `packages/core/README.md`，并在同一提交中提交。
 - 修改 `u1in-shushi` 的名称、调用方式或安装路径时，同步检查两个 README、两个首页中的安装与调用示例，以及 Skill 的 frontmatter 和 Loom 配置。两个首页的安装指令使用 Loom 配置里的发布地址。
