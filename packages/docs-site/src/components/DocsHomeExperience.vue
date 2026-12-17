@@ -7,7 +7,7 @@ import { docScenarios } from '../navigation'
 
 const resultHost = ref<HTMLElement>()
 const stageHost = ref<HTMLElement>()
-type InstallMethod = 'katex' | 'latex' | 'npm' | 'skill'
+type InstallMethod = 'latex' | 'npm' | 'skill'
 type CopySection = 'install' | 'usage'
 type InstallCopyState = CopySection | 'failed' | null
 type CopyTimer = { id?: number }
@@ -25,7 +25,7 @@ type InstallGuide = {
   links: InstallGuideLink[]
 }
 
-const activeInstallMethod = ref<InstallMethod>('katex')
+const activeInstallMethod = ref<InstallMethod>('latex')
 const copiedInstallSection = ref<InstallCopyState>(null)
 let stageResizeObserver: ResizeObserver | undefined
 const copiedInstallTimer: CopyTimer = {}
@@ -37,24 +37,6 @@ const toHref = (link: string, external = false): string => {
 }
 
 const installGuides: Record<InstallMethod, InstallGuide> = {
-  katex: {
-    label: 'KaTeX',
-    install: 'npm install katex @u1in/shushi-core',
-    usage: `import katex from 'katex'
-import { createKatexMacros } from '@u1in/shushi-core'
-
-const macros = createKatexMacros()
-katex.render(String.raw\`\\Shushi{356+278}\`, document.querySelector('#result'), {
-  macros,
-  displayMode: true,
-})`,
-    installHint: '在已有 KaTeX 的网页或 Node.js 项目中安装核心包与 KaTeX。',
-    usageHint: '把 createKatexMacros() 传给 KaTeX 的 macros 选项，即可在公式里使用 \\Shushi。',
-    links: [
-      { label: 'KaTeX 教程', link: '/katex' },
-      { label: 'KaTeX 宏命令参考', link: '/reference/katex-commands' },
-    ],
-  },
   latex: {
     label: 'LaTeX',
     install: '下载 shushi.sty，放到主 .tex 文件旁或上传到 Overleaf 项目',
@@ -221,7 +203,7 @@ onBeforeUnmount(() => {
       <p class="docs-home-eyebrow">QUICK START</p>
       <h2 id="docs-home-install-title">从排版环境开始，跑通第一个竖式</h2>
       <p class="docs-home-lead">
-        先按环境选择 KaTeX、LaTeX 或网页与 Node.js API；这里只给安装和最小调用，完整步骤放在教程，参数与命令放在参考。
+        先按环境选择 LaTeX 或网页与 Node.js API；这里只给安装和最小调用，完整步骤放在教程，参数与命令放在参考。
       </p>
       <div class="docs-home-install-tabs" role="tablist" aria-label="接入方式">
         <button
@@ -396,7 +378,7 @@ onBeforeUnmount(() => {
 
 .docs-home-install-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   width: min(100%, 72rem);
   margin-top: 0.55rem;

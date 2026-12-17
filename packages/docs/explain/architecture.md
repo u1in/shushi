@@ -4,7 +4,7 @@ title: 解释：一条竖式怎样从输入到画面
 
 # 解释：一条竖式怎样从输入到画面
 
-本页解释 Shushi 为什么把“怎么算”“怎么排”“怎么画”拆成不同层，以及 `GridScene` 为什么是公共边界。这里不列参数表；需要精确查值时请转到[参考总览](../reference/index.md)。三个文档出口与网页 API 的分工见[LaTeX、KaTeX 与 API 为什么并存](./outlets.md)。
+本页解释 Shushi 为什么把“怎么算”“怎么排”“怎么画”拆成不同层，以及 `GridScene` 为什么是公共边界。这里不列参数表；需要精确查值时请转到[参考总览](../reference/index.md)。两个文档出口与网页 API 的分工见[LaTeX 与 API 为什么并存](./outlets.md)。
 
 ## 一条竖式经过哪些层
 
@@ -40,7 +40,7 @@ Shushi 把一次竖式生成拆成四个连续阶段：
 
 ## 继续阅读
 
-- 三个出口的分工：[LaTeX、KaTeX 与 API 为什么并存](./outlets.md)
-- 三个入口的完整步骤：[KaTeX 教程](../katex.md) · [原生 LaTeX 教程](../latex.md) · [网页与 Node.js 教程](../tutorials/web-api.md)
+- 两个出口的分工：[LaTeX 与 API 为什么并存](./outlets.md)
+- 各入口的完整步骤：[原生 LaTeX 教程](../latex.md) · [网页与 Node.js 教程](../tutorials/web-api.md)
 - 精确查 API：[`shushi`](../technical/api/shushi.md) · [`shushiCore`](../technical/api/shushiCore.md) · [`compileMacro`](../technical/api/compileMacro.md)
 - 手写与修改宏源码：[宏语言参考](../macro/快速开始.md)

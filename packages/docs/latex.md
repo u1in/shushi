@@ -37,6 +37,5 @@ Shushi 的原生 LaTeX 宏包正在预览。它使用 LaTeX 2022-06-01 或更新
 ## 下一步
 
 - 查全部命令、范围与预览限制：[原生 LaTeX 宏包参考](./reference/latex-package.md)
-- 在网页公式中复用同名命令：[KaTeX 教程](./katex.md)
 - 手写或修改最简宏：[宏语言参考](./macro/快速开始.md)
-- 需要交互页面或过程数据：[网页与 Node.js 教程](./tutorials/web-api.md) · [LaTeX、KaTeX 与 API 为什么并存](./explain/outlets.md)
+- 需要交互页面或过程数据：[网页与 Node.js 教程](./tutorials/web-api.md) · [LaTeX 与 API 为什么并存](./explain/outlets.md)

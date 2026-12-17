@@ -38,7 +38,6 @@ export const docScenarios: DocScenarioGroup[] = [
     title: '教程',
     overview: { text: '全部教程', link: '/tutorials/' },
     items: [
-      { label: '在 KaTeX 公式中渲染第一个竖式', link: '/katex' },
       { label: '在 Overleaf / LaTeX 中排版竖式', link: '/latex' },
       { label: '在网页或 Node.js 中生成竖式', link: '/tutorials/web-api' },
     ],
@@ -58,7 +57,6 @@ export const docScenarios: DocScenarioGroup[] = [
       { label: 'API 参考', link: '/technical/api/shushi' },
       { label: '宏语言参考', link: '/macro/快速开始' },
       { label: '原生 LaTeX 宏包参考', link: '/reference/latex-package' },
-      { label: 'KaTeX 宏参考', link: '/reference/katex-commands' },
       { label: '图例文档', link: '/gallery/加法' },
     ],
   },
@@ -67,7 +65,7 @@ export const docScenarios: DocScenarioGroup[] = [
     overview: { text: '全部解释', link: '/explain/' },
     items: [
       { label: '一条竖式怎样从输入到画面', link: '/explain/architecture' },
-      { label: 'LaTeX、KaTeX 与 API 为什么并存', link: '/explain/outlets' },
+      { label: 'LaTeX 与 API 为什么并存', link: '/explain/outlets' },
     ],
   },
 ]
@@ -77,7 +75,6 @@ const tutorialGroup = {
   collapsible: false,
   children: [
     { text: '教程总览', link: '/tutorials/' },
-    { text: 'KaTeX 教程', link: '/katex' },
     { text: '原生 LaTeX 教程', link: '/latex' },
     { text: '网页与 Node.js 教程', link: '/tutorials/web-api' },
   ],
@@ -99,7 +96,7 @@ const explainGroup = {
   children: [
     { text: '解释总览', link: '/explain/' },
     { text: '一条竖式怎样从输入到画面', link: '/explain/architecture' },
-    { text: 'LaTeX、KaTeX 与 API 为什么并存', link: '/explain/outlets' },
+    { text: 'LaTeX 与 API 为什么并存', link: '/explain/outlets' },
   ],
 }
 
@@ -202,7 +199,6 @@ const commonApiLinks = [
   { text: 'renderDomGrid', link: '/technical/api/renderDomGrid' },
   { text: 'renderSvgGrid', link: '/technical/api/renderSvgGrid' },
   { text: 'renderSvgString', link: '/technical/api/renderSvgString' },
-  { text: 'createKatexMacros', link: '/technical/api/createKatexMacros' },
   { text: 'GridScene', link: '/technical/api/GridScene' },
   { text: 'extractVisibleTextRows', link: '/technical/api/extractVisibleTextRows' },
 ]
@@ -278,7 +274,6 @@ const referenceGroup = () => ({
       children: macroGroups,
     },
     { text: '原生 LaTeX 宏包参考', link: '/reference/latex-package' },
-    { text: 'KaTeX 宏参考', link: '/reference/katex-commands' },
     {
       text: '图例文档',
       link: '/gallery/加法',

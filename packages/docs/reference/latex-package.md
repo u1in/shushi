@@ -56,6 +56,5 @@ title: 参考：原生 LaTeX 宏包
 ## 相关入口
 
 - [原生 LaTeX 教程](../latex.md)
-- [KaTeX 宏命令参考](./katex-commands.md)
 - [宏语言参考](../macro/快速开始.md)
-- [LaTeX、KaTeX 与 API 为什么并存](../explain/outlets.md)
+- [LaTeX 与 API 为什么并存](../explain/outlets.md)

@@ -100,11 +100,7 @@ describe('文档站导航', () => {
   test('每个分类总览页都能到达本分类的全部页面', () => {
     const tutorialIndex = join(docsRoot, 'tutorials/index.md')
     expect(linkedMarkdownFiles(tutorialIndex)).toEqual(
-      expect.arrayContaining([
-        join(docsRoot, 'katex.md'),
-        join(docsRoot, 'latex.md'),
-        join(docsRoot, 'tutorials/web-api.md'),
-      ]),
+      expect.arrayContaining([join(docsRoot, 'latex.md'), join(docsRoot, 'tutorials/web-api.md')]),
     )
 
     const guideIndex = join(docsRoot, 'guides/index.md')
@@ -123,7 +119,6 @@ describe('文档站导航', () => {
     expect(linkedMarkdownFiles(referenceIndex)).toEqual(
       expect.arrayContaining([
         join(docsRoot, 'reference/latex-package.md'),
-        join(docsRoot, 'reference/katex-commands.md'),
         join(docsRoot, 'technical/api/shushi.md'),
         join(docsRoot, 'macro/快速开始.md'),
         join(docsRoot, 'gallery/加法.md'),

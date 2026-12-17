@@ -53,7 +53,6 @@ const pageRoutes: Record<string, string> = {
   createMacroAstInspection: '/technical/api/createMacroAstInspection',
   renderSvgGrid: '/technical/api/renderSvgGrid',
   renderSvgString: '/technical/api/renderSvgString',
-  createKatexMacros: '/technical/api/createKatexMacros',
   renderDomGrid: '/technical/api/renderDomGrid',
   GridScene: '/technical/api/GridScene',
   resolveGridMetrics: '/technical/api/resolveGridMetrics',

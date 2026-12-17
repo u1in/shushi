@@ -1,6 +1,6 @@
 {
   "name": "@u1in/shushi",
-  "description": "把加减乘除的每一步排成可编辑、可播放的教学竖式：支持原生 LaTeX 宏包、KaTeX 宏、网页 DOM/SVG 与网格宏。",
+  "description": "把加减乘除的每一步排成可编辑、可播放的教学竖式：支持原生 LaTeX 宏包、网页 DOM/SVG 与网格宏。",
   "author": "u1in <u1in@qq.com>",
   "license": "MIT",
   "repository": {
@@ -65,7 +65,6 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-vue": "^10.12.0",
     "globals": "^17.14.0",
-    "katex": "^0.16.47",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",

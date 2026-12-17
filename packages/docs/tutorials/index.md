@@ -8,7 +8,6 @@ title: 教程
 
 ## 选择你的排版环境
 
-- [KaTeX 教程](../katex.md)：已有 KaTeX 的网页或 Node.js 项目。安装宏表，在公式里渲染算式和最简宏。
 - [原生 LaTeX 教程](../latex.md)：在 Overleaf 或 `.tex` 文档中下载 `shushi.sty`，编译保留教学标记的竖式。
 - [网页与 Node.js 教程](./web-api.md)：用 `shushi()` 生成 SVG 字符串或 DOM 竖式，拿到过程数据、宏源码和场景。
 

@@ -9,7 +9,7 @@ title: 解释
 ## 设计说明
 
 - [一条竖式怎样从输入到画面](./architecture.md)：计算、布局、宏编译和渲染为什么拆成不同层，`GridScene` 为什么作为公共边界。
-- [LaTeX、KaTeX 与 API 为什么并存](./outlets.md)：原生 LaTeX、KaTeX 宏和网页/Node.js API 各自负责什么，为什么不能互相替代。
+- [LaTeX 与 API 为什么并存](./outlets.md)：原生 LaTeX 宏包和网页/Node.js API 各自负责什么，为什么不能互相替代。
 
 ## 相关入口
 

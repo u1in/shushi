@@ -1,6 +1,6 @@
 {
   "name": "@u1in/shushi-core",
-  "description": "竖式计算、竖式布局、宏编译、KaTeX 宏与 DOM/SVG 渲染的统一 npm 入口。",
+  "description": "竖式计算、竖式布局、宏编译与 DOM/SVG 渲染的统一 npm 入口。",
   "author": "u1in <u1in@qq.com>",
   "license": "MIT",
   "repository": {
