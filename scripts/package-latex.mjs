@@ -61,7 +61,10 @@ try {
   mkdirSync(outputDirectory, { recursive: true })
   copyFileSync(join(tempDirectory, asset + '.zip'), join(outputDirectory, asset + '.zip'))
   copyFileSync(join(buildPath, 'xelatex-example.pdf'), join(outputDirectory, asset + '.pdf'))
-  console.log('已生成 dist/latex/' + asset + '.zip 和示例 PDF')
+  // 发布时同时提供宏包与示例的单文件附件，避免老师必须下载并解压 ZIP。
+  copyFileSync(join(packageDirectory, 'shushi.sty'), join(outputDirectory, 'shushi.sty'))
+  copyFileSync(join(packageDirectory, 'example.tex'), join(outputDirectory, 'example.tex'))
+  console.log('已生成 dist/latex/' + asset + '.zip、示例 PDF、shushi.sty 和 example.tex')
 } finally {
   rmSync(tempDirectory, { recursive: true, force: true })
 }

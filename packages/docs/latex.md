@@ -10,7 +10,7 @@ Shushi 的原生 LaTeX 宏包正在预览。它使用 LaTeX 2022-06-01 或更新
 
 <LatexDownloads />
 
-解压 ZIP，将 `shushi.sty` 放到主 `.tex` 文件旁边；压缩包内附示例和安装说明。也可以把 `shushi.sty` 与示例一起上传到 Overleaf 项目。
+解压 ZIP，将 `shushi.sty` 放到主 `.tex` 文件旁边；也可以从下载区直接下载 `shushi.sty` 与 `example.tex`。压缩包内附示例和安装说明。也可以把 `shushi.sty` 与示例一起上传到 Overleaf 项目。
 
 ## 第二步：编译最小示例
 

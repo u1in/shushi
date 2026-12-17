@@ -11,6 +11,6 @@
 
 ## 版本与发布
 
-版本以 `shushi.sty` 中的 `\ProvidesExplPackage` 为准。仓库内使用 `latex-v0.1.0` 一类的独立发布标签，例如 `latex-v0.2.0` 对应宏包版本 `0.2.0`。日常推送和 PR 生成预览产物，推送对应版本标签后由 CI 发布 ZIP 和示例 PDF。
+版本以 `shushi.sty` 中的 `\ProvidesExplPackage` 为准。仓库内使用 `latex-v0.1.0` 一类的独立发布标签，例如 `latex-v0.2.0` 对应宏包版本 `0.2.0`。日常推送和 PR 生成预览产物，推送对应版本标签后由 CI 发布 ZIP、示例 PDF，以及 `shushi.sty` 和 `example.tex` 两个单文件附件。
 
-发布前可在仓库根目录运行 `npm run build:latex`。打包脚本会关闭 shell escape，使用三种 LaTeX 引擎编译示例和回归文件。产物位于 `dist/latex/`。
+发布前可在仓库根目录运行 `npm run build:latex`。打包脚本会关闭 shell escape，使用三种 LaTeX 引擎编译示例和回归文件。产物位于 `dist/latex/`，除 ZIP 与示例 PDF 外还包含可直接下载的 `shushi.sty` 与 `example.tex`。

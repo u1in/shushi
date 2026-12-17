@@ -6,6 +6,8 @@ interface LatexRelease {
   version: string
   zip: string
   pdf: string
+  sty?: string
+  tex?: string
   release: string
 }
 
@@ -26,7 +28,10 @@ onMounted(async () => {
 <template>
   <p v-if="latest">
     <a :href="latest.zip">下载 LaTeX 宏包 ZIP（v{{ latest.version }}）</a>
-    · <a :href="latest.pdf">示例 PDF</a> · <a :href="latest.release">发布说明</a>
+    · <a :href="latest.pdf">示例 PDF</a>
+    <template v-if="latest.sty"> · <a :href="latest.sty">shushi.sty</a></template>
+    <template v-if="latest.tex"> · <a :href="latest.tex">example.tex</a></template>
+    · <a :href="latest.release">发布说明</a>
   </p>
   <p v-else><a :href="releasesUrl">查看 GitHub 发布记录</a></p>
 </template>

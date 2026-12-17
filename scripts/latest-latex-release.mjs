@@ -7,12 +7,15 @@ const versions = releases.flatMap((release) => {
   const version = release.tag_name?.match(/^latex-v(\d+\.\d+\.\d+)$/)?.[1]
   if (!version || release.draft) return []
 
-  const assetUrl = (extension) =>
-    release.assets.find((asset) => asset.state === 'uploaded' && asset.name === 'shushi-latex-' + version + extension)
-      ?.browser_download_url
-  const zip = assetUrl('.zip')
-  const pdf = assetUrl('.pdf')
-  return zip && pdf ? [{ version, zip, pdf, release: release.html_url }] : []
+  const assetUrl = (name) =>
+    release.assets.find((asset) => asset.state === 'uploaded' && asset.name === name)?.browser_download_url
+  const zip = assetUrl('shushi-latex-' + version + '.zip')
+  const pdf = assetUrl('shushi-latex-' + version + '.pdf')
+  if (!zip || !pdf) return []
+  const sty = assetUrl('shushi.sty')
+  const tex = assetUrl('example.tex')
+  // 单文件附件可独立下载；旧版本发布记录没有它们时仍保留 ZIP 与 PDF 入口。
+  return [{ version, zip, pdf, ...(sty ? { sty } : {}), ...(tex ? { tex } : {}), release: release.html_url }]
 })
 
 versions.sort((left, right) => {

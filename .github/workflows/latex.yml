@@ -92,6 +92,8 @@ jobs:
           path: |
             dist/latex/shushi-latex-*.zip
             dist/latex/shushi-latex-*.pdf
+            dist/latex/shushi.sty
+            dist/latex/example.tex
           if-no-files-found: error
 
   publish:
@@ -121,16 +123,18 @@ jobs:
           version="${RELEASE_TAG#latex-v}"
           asset="shushi-latex-$version"
           if release=$(gh release view "$RELEASE_TAG" --json isDraft,assets); then
+            # 重复触发发布或补发旧版本时，确保 ZIP、PDF 和两个单文件附件都存在。
+            gh release upload "$RELEASE_TAG" \
+              "assets/$asset.zip" "assets/$asset.pdf" \
+              "assets/shushi.sty" "assets/example.tex" --clobber
             if [[ "$(jq -r .isDraft <<< "$release")" == true ]]; then
-              gh release upload "$RELEASE_TAG" "assets/$asset.zip" "assets/$asset.pdf" --clobber
               gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
-            else
-              jq -e --arg asset "$asset" \
-                '([.assets[].name] | contains([$asset + ".zip", $asset + ".pdf"]))' <<< "$release" > /dev/null
             fi
           else
             git tag --list --format='%(contents)' "$RELEASE_TAG" > "$RUNNER_TEMP/shushi-latex-notes.md"
-            gh release create "$RELEASE_TAG" "assets/$asset.zip" "assets/$asset.pdf" \
+            gh release create "$RELEASE_TAG" \
+              "assets/$asset.zip" "assets/$asset.pdf" \
+              "assets/shushi.sty" "assets/example.tex" \
               --verify-tag --title "v$version" --prerelease --latest=false --notes-file "$RUNNER_TEMP/shushi-latex-notes.md"
           fi
 
