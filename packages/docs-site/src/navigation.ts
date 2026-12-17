@@ -40,6 +40,7 @@ export const docScenarios: DocScenarioGroup[] = [
     items: [
       { label: '在 Overleaf / LaTeX 中排版竖式', link: '/latex' },
       { label: '在网页或 Node.js 中生成竖式', link: '/tutorials/web-api' },
+      { label: '在 MathJax 网页中输入竖式', link: '/tutorials/mathjax' },
     ],
   },
   {
@@ -77,6 +78,7 @@ const tutorialGroup = {
     { text: '教程总览', link: '/tutorials/' },
     { text: '原生 LaTeX 教程', link: '/latex' },
     { text: '网页与 Node.js 教程', link: '/tutorials/web-api' },
+    { text: 'MathJax 网页教程', link: '/tutorials/mathjax' },
   ],
 }
 

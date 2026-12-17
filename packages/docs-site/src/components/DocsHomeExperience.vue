@@ -4,10 +4,11 @@ import { withBase } from 'vuepress/client'
 import { shushi } from '@u1in/shushi-core'
 import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
 import { docScenarios } from '../navigation'
+import { mathjaxQuickStart } from '../../../docs/src/mathjax-quick-start'
 
 const resultHost = ref<HTMLElement>()
 const stageHost = ref<HTMLElement>()
-type InstallMethod = 'latex' | 'npm' | 'skill'
+type InstallMethod = 'latex' | 'npm' | 'mathjax' | 'skill'
 type CopySection = 'install' | 'usage'
 type InstallCopyState = CopySection | 'failed' | null
 type CopyTimer = { id?: number }
@@ -66,6 +67,7 @@ shushi('356 + 278', {
       { label: 'shushi API 参考', link: '/technical/api/shushi' },
     ],
   },
+  mathjax: mathjaxQuickStart,
   skill: {
     label: 'Skill',
     install: skillInstallPrompt,
@@ -181,6 +183,11 @@ const resizeHeroDemo = (): void => {
 }
 
 watch(heroExpression, renderHeroDemo)
+watch(activeInstallMethod, () => {
+  // 切换选项卡后，复制状态不能沿用上一种接入方式。
+  copiedInstallSection.value = null
+  if (copiedInstallTimer.id) window.clearTimeout(copiedInstallTimer.id)
+})
 
 onMounted(() => {
   moveDemoToHero()
@@ -202,9 +209,7 @@ onBeforeUnmount(() => {
     <section class="docs-home-install" aria-labelledby="docs-home-install-title">
       <p class="docs-home-eyebrow">QUICK START</p>
       <h2 id="docs-home-install-title">从排版环境开始，跑通第一个竖式</h2>
-      <p class="docs-home-lead">
-        先按环境选择 LaTeX 或网页与 Node.js API；这里只给安装和最小调用，完整步骤放在教程，参数与命令放在参考。
-      </p>
+      <p class="docs-home-lead">按环境选择接入方式；这里只给安装和最小调用，完整步骤放在教程，参数与命令放在参考。</p>
       <div class="docs-home-install-tabs" role="tablist" aria-label="接入方式">
         <button
           v-for="(guide, method) in installGuides"
@@ -378,7 +383,7 @@ onBeforeUnmount(() => {
 
 .docs-home-install-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   width: min(100%, 72rem);
   margin-top: 0.55rem;

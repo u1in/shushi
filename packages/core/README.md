@@ -17,7 +17,7 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 ## 核心能力示意
 
-同一组示例，两种接入方式：
+同一组示例，支持多种接入方式：
 
 <p align="center">
   <picture>
@@ -31,12 +31,13 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 | 出口           | 一道算式              | 手写最简宏                                                |
 | -------------- | --------------------- | --------------------------------------------------------- |
 | LaTeX          | `\Shushi{356+278}`    | `\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
+| MathJax 4      | `\Shushi{356+278}`    | `\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
 | 网页 / Node.js | `shushi('356 + 278')` | `compileMacro('3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;')` |
 
 想交互修改算式、查看步骤播放效果，可以直接打开[在线主页](https://u1in.github.io/shushi/)试用。
 
 - **运算**：加、减、乘、长除法、短除法（质因数分解、公因数、2–36 进制转换），以及按书写顺序执行的组合加减乘。
-- **输出**：原生 LaTeX 宏包（pdfLaTeX / XeLaTeX / LuaLaTeX）、DOM/CSS、SVG 和 SVG 字符串。
+- **输出**：原生 LaTeX 宏包（pdfLaTeX / XeLaTeX / LuaLaTeX）、MathJax 4 插件、DOM/CSS、SVG 和 SVG 字符串。
 - **过程**：每次计算同时保留逐步过程数据、可复制编辑的宏源码和统一的 `GridScene`，可用于教学播放、检查和二次开发。
 
 ## 快速开始
@@ -78,6 +79,24 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 
 需要明确指定运算类型、短除法模式、步骤显示或渲染方式时，改用 `shushiCore({ operation, ... })`。完整步骤见 [网页与 Node.js 教程](https://u1in.github.io/shushi/doc/tutorials/web-api.html)，参数见 [`shushi`](https://u1in.github.io/shushi/doc/technical/api/shushi.html) 与 [`shushiCore`](https://u1in.github.io/shushi/doc/technical/api/shushiCore.html) 参考。
 
+### 3. 在 MathJax 网页中输入竖式
+
+从 [GitHub Releases](https://github.com/u1in/shushi/releases) 下载 `shushi-mathjax.js`，放在网页旁，然后在加载 MathJax 4 前配置插件：
+
+```html
+<script>
+  window.MathJax = {
+    loader: { paths: { shushi: '.' }, load: ['[shushi]/shushi-mathjax.js'] },
+    tex: { packages: { '[+]': ['shushi'] }, inlineMath: [['$', '$']] },
+  }
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+
+<p>$\Shushi{356+278}$</p>
+```
+
+通过本地 HTTP 服务打开网页，即可看到加法竖式。插件与 MathJax 本身需要分别加载；手写宏、更多算式和使用限制见 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html)。
+
 ## 文档入口
 
 按当前任务进入对应页面，完整文档位于[文档站](https://u1in.github.io/shushi/doc/)：
@@ -85,6 +104,7 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 | 我想……                               | 去哪里                                                                                        |
 | ------------------------------------ | --------------------------------------------------------------------------------------------- |
 | 在 Overleaf / LaTeX 文档中排版竖式   | [原生 LaTeX 教程](https://u1in.github.io/shushi/doc/latex.html)                               |
+| 在 MathJax 4 网页公式中输入竖式      | [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html)                      |
 | 在网页或 Node.js 中生成、渲染竖式    | [网页与 Node.js 教程](https://u1in.github.io/shushi/doc/tutorials/web-api.html)               |
 | 控制运算步骤显示、获取过程数据并播放 | [操作指南：过程数据与步骤播放](https://u1in.github.io/shushi/doc/guides/step-playback.html)   |
 | 排查输入、渲染或宏源码问题           | [操作指南：常见问题与排查](https://u1in.github.io/shushi/doc/guides/troubleshooting.html)     |

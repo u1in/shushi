@@ -64,7 +64,12 @@ try {
   // 发布时同时提供宏包与示例的单文件附件，避免老师必须下载并解压 ZIP。
   copyFileSync(join(packageDirectory, 'shushi.sty'), join(outputDirectory, 'shushi.sty'))
   copyFileSync(join(packageDirectory, 'example.tex'), join(outputDirectory, 'example.tex'))
-  console.log('已生成 dist/latex/' + asset + '.zip、示例 PDF、shushi.sty 和 example.tex')
+  // MathJax 插件是独立附件，不放入 LaTeX 压缩包。
+  copyFileSync(
+    fileURLToPath(new URL('../dist/mathjax/shushi-mathjax.js', import.meta.url)),
+    join(outputDirectory, 'shushi-mathjax.js'),
+  )
+  console.log('已生成 dist/latex/' + asset + '.zip、示例 PDF、宏包及插件单文件')
 } finally {
   rmSync(tempDirectory, { recursive: true, force: true })
 }

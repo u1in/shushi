@@ -4,6 +4,10 @@
 
 原生 LaTeX 文档使用独立的 `shushi.sty`，不通过 npm 发布。从[原生 LaTeX 下载页](https://u1in.github.io/shushi/doc/latex.html)获取 ZIP，把 `shushi.sty` 放到主 `.tex` 文件旁（或与示例一起上传 Overleaf），在导言区用 `\usepackage{shushi}` 加载。需要 LaTeX 2022-06-01 或更新版本、PGF/TikZ 和 xint，可用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。
 
+## MathJax 网页
+
+使用 MathJax 4 时，从 [GitHub Releases](https://github.com/u1in/shushi/releases) 下载独立 `shushi-mathjax.js`，按 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html) 在加载 MathJax 前配置组件路径及 `tex.packages`。公式使用 `\Shushi{算式}` 或 `\ShushiMacro{网格宏}`。该文件不是 `shushi.sty`，也不包含 MathJax；MathJax 3 及更早版本不受支持。
+
 ## 安装前
 
 `@u1in/shushi-core` 要求 Node.js `>=16.6`。发布 JavaScript 使用 ES2019 语法级别，旧版 Webpack 宿主通常可以直接解析；这不包含针对旧浏览器 DOM 或其他运行时 API 的 polyfill。

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { runInNewContext } from 'node:vm'
+import { mathjaxQuickStart } from '../../docs/src/mathjax-quick-start'
 import { createDocSidebar, docCategories, docHeroActions, docNavbar, docScenarios } from '../src/navigation'
 
 const docsRoot = resolve(process.cwd(), '../docs')
@@ -32,6 +34,24 @@ const linkedMarkdownFiles = (filePath: string): string[] => {
 }
 
 describe('文档站导航', () => {
+  test('MathJax 首页快速开始使用可加载的组件配置，并通往教程', () => {
+    const configSource = mathjaxQuickStart.usage.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1]
+    expect(configSource).toBeTruthy()
+    const context = {
+      window: {} as {
+        MathJax?: { loader: { paths: { shushi: string }; load: string[] }; tex: { packages: { '[+]': string[] } } }
+      },
+    }
+    runInNewContext(configSource!, context)
+    expect(context.window.MathJax?.loader.paths.shushi).toBe('.')
+    expect(context.window.MathJax?.loader.load).toContain('[shushi]/shushi-mathjax.js')
+    expect(context.window.MathJax?.tex.packages['[+]']).toContain('shushi')
+    expect(mathjaxQuickStart.usage).toContain('mathjax@4/tex-svg.js')
+    expect(mathjaxQuickStart.usage).toContain('\\Shushi{356+278}')
+    expect(mathjaxQuickStart.links.some(({ link }) => link === '/tutorials/mathjax')).toBe(true)
+    expect(existsSync(routeToFile('/tutorials/mathjax'))).toBe(true)
+  })
+
   test('导航、侧边栏和首页场景链接都指向存在的文档页面', () => {
     const routes = [
       ...docCategories,
@@ -100,7 +120,11 @@ describe('文档站导航', () => {
   test('每个分类总览页都能到达本分类的全部页面', () => {
     const tutorialIndex = join(docsRoot, 'tutorials/index.md')
     expect(linkedMarkdownFiles(tutorialIndex)).toEqual(
-      expect.arrayContaining([join(docsRoot, 'latex.md'), join(docsRoot, 'tutorials/web-api.md')]),
+      expect.arrayContaining([
+        join(docsRoot, 'latex.md'),
+        join(docsRoot, 'tutorials/web-api.md'),
+        join(docsRoot, 'tutorials/mathjax.md'),
+      ]),
     )
 
     const guideIndex = join(docsRoot, 'guides/index.md')

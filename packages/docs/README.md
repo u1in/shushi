@@ -4,14 +4,14 @@
 
 ## 文档分工：根 README 与文档站
 
-- **根 README（以及同步维护的 `packages/core/README.md`）是评估入口**：一句话定位、一个最短示例、两条“第一公里”快速开始路径、按任务组织的文档链接、简短的能力场景表和贡献/许可证链接。它不展开完整参数表、计算流水线或全部 API 签名。
+- **根 README（以及同步维护的 `packages/core/README.md`）是评估入口**：一句话定位、一个最短示例、“第一公里”快速开始路径、按任务组织的文档链接、简短的能力场景表和贡献/许可证链接。它不展开完整参数表、计算流水线或全部 API 签名。
 - **文档站是长期手册**：承载教程、操作指南、参考和解释的完整内容。一个事实只在文档站或 README 中有一个权威归属，另一处只做一句话概括并链接过去。
 
 ## 文档站的 Diátaxis 组织
 
 | 类型     | 回答的问题             | 总览页               | 目录与内容                                                                                    |
 | -------- | ---------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| 教程     | “带我第一次成功”       | `tutorials/index.md` | `latex.md`、`tutorials/web-api.md`                                                            |
+| 教程     | “带我第一次成功”       | `tutorials/index.md` | `latex.md`、`tutorials/web-api.md`、`tutorials/mathjax.md`                                    |
 | 操作指南 | “我要完成某个具体任务” | `guides/index.md`    | `guides/step-playback.md`、`guides/troubleshooting.md`                                        |
 | 参考     | “精确查某个东西”       | `reference/index.md` | `technical/api/`（API）、`macro/`（宏语言）、`reference/latex-package.md`、`gallery/`（图例） |
 | 解释     | “为什么这样设计”       | `explain/index.md`   | `explain/architecture.md`、`explain/outlets.md`                                               |

@@ -2,7 +2,7 @@
 name: u1in-shushi
 description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi in LaTeX, DOM, or SVG.
 metadata:
-  version: 1.4.0
+  version: 1.5.0
 ---
 
 # `u1in-shushi` Skill
@@ -12,6 +12,7 @@ metadata:
 ## 选用入口
 
 - 在 `.tex` 文档中使用竖式时，选用独立的 `shushi.sty`（非 npm 包，需 LaTeX 2022-06-01 或更新版本、PGF/TikZ 与 xint，支持 pdfLaTeX、XeLaTeX、LuaLaTeX）。算式使用 `\Shushi{356+278}`，支持两个非负小数的单一加、减、乘、长除以及正整数质因数分解；组合算式、公因数和进制转换不在 LaTeX 出口范围内。分号行最简宏使用 `\ShushiMacro{...}`。长除法默认最多五位小数，整数商和余数用 `\Shushi[division=remainder]{17/5}`。安装、选项与最简宏范围见[原生 LaTeX 出口参考](references/latex.md)。
+- 在 MathJax 4 网页公式中使用竖式时，加载独立 `shushi-mathjax.js`，使用 `\Shushi{356+278}` 或 `\ShushiMacro{...}`；安装和限制见[安装参考](references/installation.md)。
 - 需要网页或 Node.js 竖式时，使用 `shushi()` 或 `shushiCore()` 输出 DOM/SVG。
 - 用户给出算式时调用 `shushi(expression, options?)`。普通加减乘从左到右计算，乘号也接受 `*`、`x`、`X`。长除法单独输入，如 `10230 ÷ 25` 或 `10230 / 25`。短除法的 `|48` 表示质因数分解，`|12 18` 表示自动试除求公因数，`(13)2` 表示转为二进制。
 - 请求已经结构化或明确要求指定短除法除数等细节时，调用 `shushiCore(request)`。结构化长除法使用 `divisor` 和 `dividend`，底层 `computeDivision` 的位置参数也按除数、被除数顺序传入。

@@ -14,8 +14,19 @@ const versions = releases.flatMap((release) => {
   if (!zip || !pdf) return []
   const sty = assetUrl('shushi.sty')
   const tex = assetUrl('example.tex')
+  const mathjax = assetUrl('shushi-mathjax.js')
   // 单文件附件可独立下载；旧版本发布记录没有它们时仍保留 ZIP 与 PDF 入口。
-  return [{ version, zip, pdf, ...(sty ? { sty } : {}), ...(tex ? { tex } : {}), release: release.html_url }]
+  return [
+    {
+      version,
+      zip,
+      pdf,
+      ...(sty ? { sty } : {}),
+      ...(tex ? { tex } : {}),
+      ...(mathjax ? { mathjax } : {}),
+      release: release.html_url,
+    },
+  ]
 })
 
 versions.sort((left, right) => {

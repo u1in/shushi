@@ -8,6 +8,7 @@ interface LatexRelease {
   pdf: string
   sty?: string
   tex?: string
+  mathjax?: string
   release: string
 }
 
@@ -31,6 +32,7 @@ onMounted(async () => {
     · <a :href="latest.pdf">示例 PDF</a>
     <template v-if="latest.sty"> · <a :href="latest.sty">shushi.sty</a></template>
     <template v-if="latest.tex"> · <a :href="latest.tex">example.tex</a></template>
+    <template v-if="latest.mathjax"> · <a :href="latest.mathjax">MathJax 插件</a></template>
     · <a :href="latest.release">发布说明</a>
   </p>
   <p v-else><a :href="releasesUrl">查看 GitHub 发布记录</a></p>

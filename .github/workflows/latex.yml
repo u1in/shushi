@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'packages/latex/**'
+      - 'packages/mathjax/**'
+      - 'package-lock.json'
       - 'scripts/package-latex.mjs'
       - '.github/workflows/latex.yml'
       - 'LICENSE'
@@ -14,6 +16,8 @@ on:
       - 'latex-v*'
     paths:
       - 'packages/latex/**'
+      - 'packages/mathjax/**'
+      - 'package-lock.json'
       - 'scripts/package-latex.mjs'
       - '.github/workflows/latex.yml'
       - 'LICENSE'
@@ -64,6 +68,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install JavaScript dependencies
+        run: npm ci
+
       - name: Install TinyTeX and LaTeX dependencies
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,6 +101,7 @@ jobs:
             dist/latex/shushi-latex-*.pdf
             dist/latex/shushi.sty
             dist/latex/example.tex
+            dist/latex/shushi-mathjax.js
           if-no-files-found: error
 
   publish:
@@ -122,11 +130,17 @@ jobs:
         run: |
           version="${RELEASE_TAG#latex-v}"
           asset="shushi-latex-$version"
+          # 旧标签的源码可能尚无 MathJax 构建；保留旧版补发能力。
+          plugin_assets=()
+          if [[ -f assets/shushi-mathjax.js ]]; then
+            plugin_assets+=("assets/shushi-mathjax.js")
+          fi
           if release=$(gh release view "$RELEASE_TAG" --json isDraft,assets); then
             # 重复触发发布或补发旧版本时，确保 ZIP、PDF 和两个单文件附件都存在。
             gh release upload "$RELEASE_TAG" \
               "assets/$asset.zip" "assets/$asset.pdf" \
-              "assets/shushi.sty" "assets/example.tex" --clobber
+              "assets/shushi.sty" "assets/example.tex" \
+              "${plugin_assets[@]}" --clobber
             if [[ "$(jq -r .isDraft <<< "$release")" == true ]]; then
               gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
             fi
@@ -135,6 +149,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               "assets/$asset.zip" "assets/$asset.pdf" \
               "assets/shushi.sty" "assets/example.tex" \
+              "${plugin_assets[@]}" \
               --verify-tag --title "v$version" --prerelease --latest=false --notes-file "$RUNNER_TEMP/shushi-latex-notes.md"
           fi
 

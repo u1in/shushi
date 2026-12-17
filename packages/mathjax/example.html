@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shushi MathJax 示例</title>
+    <style>
+      body {
+        max-width: 52rem;
+        margin: 3rem auto;
+        padding: 0 1.5rem;
+        color: #253044;
+        font-family: system-ui, sans-serif;
+        line-height: 1.7;
+      }
+      section {
+        margin: 1.5rem 0;
+        padding: 1rem 1.5rem;
+        border: 1px solid #dce3ed;
+        border-radius: 0.75rem;
+      }
+      code {
+        padding: 0.1rem 0.3rem;
+        background: #f1f4f9;
+        border-radius: 0.25rem;
+      }
+    </style>
+    <script>
+      // 将插件文件放在页面旁，并在 MathJax 启动前注册 TeX 包。
+      window.MathJax = {
+        loader: { paths: { shushi: '.' }, load: ['[shushi]/shushi-mathjax.js'] },
+        tex: { packages: { '[+]': ['shushi'] }, inlineMath: [['$', '$']] },
+      }
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+  </head>
+  <body>
+    <h1>Shushi MathJax 示例</h1>
+    <p>使用 MathJax 4 和 Shushi 插件，将算式或网格宏排成竖式。</p>
+    <section>
+      <h2>加法进位</h2>
+      <p><code>\Shushi{356+278}</code></p>
+      <p>$\Shushi{356+278}$</p>
+    </section>
+    <section>
+      <h2>减法借位</h2>
+      <p><code>\Shushi{1000-278}</code></p>
+      <p>$\Shushi{1000-278}$</p>
+    </section>
+    <section>
+      <h2>长除法</h2>
+      <p><code>\Shushi{17/5}</code></p>
+      <p>$\Shushi{17/5}$</p>
+    </section>
+    <section>
+      <h2>手写网格宏</h2>
+      <p><code>\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}</code></p>
+      <p>$\ShushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}$</p>
+    </section>
+  </body>
+</html>
