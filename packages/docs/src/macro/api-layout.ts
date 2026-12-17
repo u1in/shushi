@@ -580,7 +580,7 @@ type VerticalArithmeticResult<T, TRendered> = {
     [
       '`options.colorTheme`',
       '`AutoColorTheme`',
-      '覆盖 autoColor 的固定语义颜色；主题在编译阶段写入 GridScene，不依赖 CSS 继承或覆盖。',
+      '显式传入主题可启用自动配色。主题在编译阶段写入 GridScene。省略时使用渲染器基础样式。',
     ],
     [
       '`options.fontFamily`',

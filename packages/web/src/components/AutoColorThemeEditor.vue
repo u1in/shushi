@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId } from 'vue'
+import { AUTO_COLOR_THEME_FALLBACK } from '@u1in/shushi-core'
 import { formatAutoColorThemeObject, type AutoColorThemeColorValues } from './autoColorTheme'
 
 const props = defineProps<{
-  modelValue: AutoColorThemeColorValues
+  modelValue?: AutoColorThemeColorValues
 }>()
 
 const emit = defineEmits<{
-  'update:modelValue': [value: AutoColorThemeColorValues]
+  'update:modelValue': [value: AutoColorThemeColorValues | undefined]
 }>()
 
 type ThemeColorKey = keyof AutoColorThemeColorValues
@@ -29,14 +30,19 @@ const entries: ThemeColorEntry[] = [
 ]
 
 const isOpen = ref(false)
-const draft = ref<AutoColorThemeColorValues>({ ...props.modelValue })
+const defaultColors: AutoColorThemeColorValues = {
+  ...AUTO_COLOR_THEME_FALLBACK,
+  rule: AUTO_COLOR_THEME_FALLBACK.rule.color!,
+  bracketRule: AUTO_COLOR_THEME_FALLBACK.bracketRule.color!,
+}
+const draft = ref<AutoColorThemeColorValues>({ ...defaultColors })
 const copyState = ref<'idle' | 'copied' | 'error'>('idle')
 const dialog = ref<HTMLElement>()
 const dialogTitleId = useId()
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
 const openDialog = async (): Promise<void> => {
-  draft.value = { ...props.modelValue }
+  draft.value = { ...(props.modelValue ?? defaultColors) }
   isOpen.value = true
   await nextTick()
   dialog.value?.focus()
@@ -83,6 +89,11 @@ const applyTheme = (): void => {
   closeDialog()
 }
 
+const clearTheme = (): void => {
+  emit('update:modelValue', undefined)
+  closeDialog()
+}
+
 onBeforeUnmount(() => {
   if (copyTimer) clearTimeout(copyTimer)
 })
@@ -97,7 +108,7 @@ onBeforeUnmount(() => {
       :aria-expanded="isOpen"
       @click="openDialog"
     >
-      修改颜色
+      自动配色
     </button>
     <Teleport to="body">
       <div
@@ -114,9 +125,9 @@ onBeforeUnmount(() => {
         <section class="ocr-modal__content auto-color-theme-modal__content">
           <div class="ocr-modal__header">
             <div>
-              <p :id="dialogTitleId" class="panel-kicker">修改颜色</p>
+              <p :id="dialogTitleId" class="panel-kicker">自动配色</p>
               <p class="auto-color-theme-modal__hint">
-                确定后会通过 JavaScript 重新编译当前预览，DOM 与 SVG 使用同一份颜色主题。
+                应用主题可为当前预览着色。宏中显式关闭自动配色时，预览仍按宏的样式显示。
               </p>
             </div>
             <button class="ocr-modal__close" type="button" aria-label="关闭颜色编辑" @click="closeDialog">×</button>
@@ -132,13 +143,14 @@ onBeforeUnmount(() => {
             </label>
           </div>
           <div class="ocr-modal__actions">
+            <button v-if="modelValue" class="outline-button" type="button" @click="clearTheme">移除主题</button>
             <button class="outline-button" type="button" @click="copyTheme">
               {{
                 copyState === 'copied' ? '已复制 JS 对象' : copyState === 'error' ? '复制失败，请重试' : '复制 JS 对象'
               }}
             </button>
             <button class="outline-button" type="button" @click="closeDialog">取消</button>
-            <button class="primary-button" type="button" @click="applyTheme">确定应用</button>
+            <button class="primary-button" type="button" @click="applyTheme">应用主题</button>
           </div>
         </section>
       </div>

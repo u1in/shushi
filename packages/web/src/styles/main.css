@@ -1979,7 +1979,7 @@ h2 {
 }
 
 .auto-color-theme-modal .ocr-modal__actions {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .auto-color-theme-modal .ocr-modal__actions button {

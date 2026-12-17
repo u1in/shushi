@@ -235,8 +235,8 @@ const pruneGridNode = (root: MacroCall): MacroCall => {
   const resolvedUnitWidth = Number(getOptionValue(root.arguments, 'unitWidth') ?? 30)
   const resolvedFontSizeRatio = Number(getOptionValue(root.arguments, 'fontSizeRatio') ?? 1)
   const defaultAriaLabel = hasDivider ? '短除法宏公式预览' : '宏公式预览'
+  // 自动配色的缺省值取决于编译时是否传入主题，显式开关在压缩时都要保留。
   const gridDefaults: Readonly<Record<string, string>> = {
-    autoColor: 'true',
     unitWidth: '30',
     unitHeight: '46',
     fontSizeRatio: '1',

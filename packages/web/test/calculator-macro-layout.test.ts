@@ -46,11 +46,10 @@ const expectCopiedMacroReproducible = (source: string, scene: GridScene): void =
   expect(toVisibleElements(compileMacro(copiedSource))).toEqual(toVisibleElements(scene))
 }
 
-/** 计算器宏必须把最终颜色写进 GridScene，两个渲染器才能消费同一份颜色数据。 */
-const expectAutoColorScene = (source: string, scene: GridScene): void => {
-  // 自动配色是编译选项，不属于布局宏源码；复制源码后仍由编译器默认注入。
+/** 未启用自动配色时，计算器宏和场景均保留渲染器基础样式。 */
+const expectDefaultUncoloredScene = (source: string, scene: GridScene): void => {
   expect(source).not.toContain('autoColor')
-  expect(scene.elements.some(({ content }) => content.color !== undefined)).toBe(true)
+  expect(scene.elements.every(({ content }) => content.color === undefined)).toBe(true)
 }
 
 describe('计算器宏源码布局', () => {
@@ -203,7 +202,7 @@ describe('计算器宏源码布局', () => {
     const additionSource = createAdditionMacroSource(addition, additionSettings)
     expect(additionSource).toContain('RB(')
     const additionScene = createAdditionGridScene(addition, additionSettings)
-    expectAutoColorScene(additionSource, additionScene)
+    expectDefaultUncoloredScene(additionSource, additionScene)
     expectHumanReproducible(additionSource, additionScene)
     expectCopiedMacroReproducible(additionSource, additionScene)
 
@@ -218,7 +217,7 @@ describe('计算器宏源码布局', () => {
     const subtractionSource = createSubtractionMacroSource(subtraction, subtractionSettings)
     expect(subtractionSource).toContain('MTD(')
     const subtractionScene = createSubtractionGridScene(subtraction, subtractionSettings)
-    expectAutoColorScene(subtractionSource, subtractionScene)
+    expectDefaultUncoloredScene(subtractionSource, subtractionScene)
     expectHumanReproducible(subtractionSource, subtractionScene)
     expectCopiedMacroReproducible(subtractionSource, subtractionScene)
 
@@ -236,7 +235,7 @@ describe('计算器宏源码布局', () => {
     // 乘数行已补齐至网格完整列宽，乘法横线使用默认 previous 即可覆盖同一范围。
     expect(minifyMacroForCopy(multiplicationSource)).not.toContain('LN(KV(span,full))')
     const multiplicationScene = createMultiplicationGridScene(multiplication, multiplicationSettings)
-    expectAutoColorScene(multiplicationSource, multiplicationScene)
+    expectDefaultUncoloredScene(multiplicationSource, multiplicationScene)
     expectHumanReproducible(multiplicationSource, multiplicationScene)
     expectCopiedMacroReproducible(multiplicationSource, multiplicationScene)
   })
@@ -256,7 +255,7 @@ describe('计算器宏源码布局', () => {
     const divisionSource = createDivisionMacroSource(division, divisionSettings)
     expect(divisionSource).toContain('BRACKET')
     const divisionScene = createDivisionGridScene(division, divisionSettings)
-    expectAutoColorScene(divisionSource, divisionScene)
+    expectDefaultUncoloredScene(divisionSource, divisionScene)
     expectHumanReproducible(divisionSource, divisionScene)
     expectCopiedMacroReproducible(divisionSource, divisionScene)
 
@@ -273,7 +272,7 @@ describe('计算器宏源码布局', () => {
     expect(shortDivisionSource).toContain('DIV')
     expect(shortDivisionSource).toContain('VALUE')
     const shortDivisionScene = createShortDivisionGridScene(shortDivision, shortDivisionSettings)
-    expectAutoColorScene(shortDivisionSource, shortDivisionScene)
+    expectDefaultUncoloredScene(shortDivisionSource, shortDivisionScene)
     expectHumanReproducible(shortDivisionSource, shortDivisionScene)
     expectCopiedMacroReproducible(shortDivisionSource, shortDivisionScene)
   })

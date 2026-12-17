@@ -420,6 +420,7 @@ describe('统一竖式门户 API', () => {
     expect(typeof result.rendered).toBe('string')
     expect(result.rendered).toMatch(/^<svg/)
     expect(result.scene.fontFamily).toBe('STIX Two Math')
+    expect(result.scene.elements.every(({ content }) => content.color === undefined)).toBe(true)
     expect(result.inspection.scene).toEqual(result.scene)
     expect(Object.keys(result.inspection.references).length).toBeGreaterThan(0)
   })

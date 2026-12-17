@@ -57,7 +57,7 @@ export type ShushiRendered<TMode extends ShushiRenderMode> = TMode extends 'div'
 /** 客户端挂载点只对 DOM 渲染有效；svg-string 不能直接挂载到元素。 */
 /** 在编译阶段写入 GridScene 的通用外观配置。 */
 export type ShushiAppearanceOptions = {
-  /** autoColor 使用的颜色配置；未传入时使用内置 JavaScript 主题。 */
+  /** 传入主题即可为计算器生成的宏启用自动配色；省略时使用渲染器基础样式。 */
   colorTheme?: AutoColorTheme
   /** 场景默认字体；开启 embedFont 时可嵌入内置字体，非内置字体仍需由宿主提供。 */
   fontFamily?: string

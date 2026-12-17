@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { AUTO_COLOR_THEME_FALLBACK, shushi } from '@u1in/shushi-core'
+import { shushi } from '@u1in/shushi-core'
 import type { AnyVerticalArithmeticResult, GridScene } from '@u1in/shushi-core'
 import GridPreview from './GridPreview.vue'
 import AutoColorThemeEditor from './AutoColorThemeEditor.vue'
@@ -33,16 +33,7 @@ const error = ref('')
 const result = ref<AnyVerticalArithmeticResult>()
 const scene = ref<GridScene>()
 const macroSource = ref('')
-const previewTheme = ref<AutoColorThemeColorValues>({
-  text: AUTO_COLOR_THEME_FALLBACK.text,
-  carry: AUTO_COLOR_THEME_FALLBACK.carry,
-  borrow: AUTO_COLOR_THEME_FALLBACK.borrow,
-  operator: AUTO_COLOR_THEME_FALLBACK.operator,
-  decimal: AUTO_COLOR_THEME_FALLBACK.decimal,
-  strike: AUTO_COLOR_THEME_FALLBACK.strike,
-  rule: AUTO_COLOR_THEME_FALLBACK.rule.color!,
-  bracketRule: AUTO_COLOR_THEME_FALLBACK.bracketRule.color!,
-})
+const previewTheme = ref<AutoColorThemeColorValues>()
 
 /** 只有单独乘法且任一操作数是非零 10 的倍数时，才开放乘法末尾零快捷计算。 */
 const standaloneMultiplicationOperands = computed(() => {
@@ -117,7 +108,7 @@ const handleFontChange = (fontFamily: RendererFontFamily): void => {
 }
 
 /** 颜色主题通过 JavaScript 重新生成场景，避免依赖预览容器的 CSS 继承。 */
-const handleThemeChange = (theme: AutoColorThemeColorValues): void => {
+const handleThemeChange = (theme: AutoColorThemeColorValues | undefined): void => {
   previewTheme.value = theme
   renderScene()
 }

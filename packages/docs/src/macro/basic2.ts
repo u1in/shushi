@@ -121,7 +121,7 @@ export const basicPagesPartTwo: MacroDocPage[] = [
             type: 'example',
             title: '关闭自动配色后自定义样式',
             code: 'GRID(\n  KV(autoColor, false),\n  ROW(MM(5), MM(6)),\n  LINE(STYLE(KV(color, "#2563eb"), KV(thickness, 3)))\n)',
-            note: '关闭 autoColor 后，STYLE 的颜色与线宽才会真正生效。',
+            note: '自动配色关闭时使用 STYLE 指定的颜色和线宽，显式关闭可优先于调用方传入的主题。',
           },
         ],
       },

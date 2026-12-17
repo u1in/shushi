@@ -74,6 +74,8 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 })
 ```
 
+自动配色默认关闭。向 `shushi` 或 `shushiCore` 传入 `colorTheme` 可开启语义配色。
+
 需要明确指定运算类型、短除法模式、步骤显示或渲染方式时，改用 `shushiCore({ operation, ... })`。完整步骤见 [网页与 Node.js 教程](https://u1in.github.io/shushi/doc/tutorials/web-api.html)，参数见 [`shushi`](https://u1in.github.io/shushi/doc/technical/api/shushi.html) 与 [`shushiCore`](https://u1in.github.io/shushi/doc/technical/api/shushiCore.html) 参考。
 
 ## 文档入口

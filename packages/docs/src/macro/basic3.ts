@@ -70,8 +70,8 @@ export const basicPagesPartThree: MacroDocPage[] = [
           {
             type: 'callout',
             tone: 'warn',
-            title: '想要精确样式，先关闭 autoColor',
-            text: '`autoColor` 默认开启，因此直接写 `LINE(STYLE(KV(color, "#2563eb")))` 通常看不到蓝色。需要在 GRID 上写 `KV(autoColor, false)`。',
+            title: '自动配色开启时会覆盖 STYLE',
+            text: '`autoColor` 默认关闭，宏会使用 `LINE(STYLE(KV(color, "#2563eb")))` 指定的颜色。若调用方传入了主题，可用 `KV(autoColor, false)` 保留宏中的样式。',
           },
         ],
       },
@@ -83,7 +83,7 @@ export const basicPagesPartThree: MacroDocPage[] = [
             type: 'example',
             title: '自定义横线颜色与线宽',
             code: 'GRID(\n  KV(autoColor, false),\n  ROW(MM(5), MM(6)),\n  LINE(STYLE(KV(color, "#2563eb"), KV(thickness, 3)))\n)',
-            note: '关闭自动配色后，蓝色 3px 横线才会生效。`KV(autoColor, ...)` 只能写在显式 `GRID` 上，所以这个例子必须用完整写法。',
+            note: '即使调用方传入主题，显式关闭后也会显示蓝色 3px 横线。`KV(autoColor, ...)` 只能写在显式 `GRID` 上，所以这个例子必须用完整写法。',
           },
           {
             type: 'example',

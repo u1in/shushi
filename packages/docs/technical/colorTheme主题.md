@@ -4,7 +4,7 @@ title: colorTheme 颜色主题
 
 # `colorTheme` 颜色主题
 
-`colorTheme` 用来统一设置竖式中的语义颜色，例如普通数字、进位、借位、运算符、小数点、删除线和线条。
+`colorTheme` 用来启用自动配色，并统一设置竖式中的数字、进位、借位、运算符、小数点、删除线和线条颜色。宏中显式写有 `KV(autoColor, false)` 时，传入主题也保持原样式。
 
 主题在编译阶段写入 `GridScene`。因此 DOM、SVG 和 SVG 字符串渲染使用同一份颜色配置，不会受到外层容器 CSS 继承或覆盖的影响。渲染器仍需要导入公共样式来获得布局、字体和基础图元样式，但颜色主题始终通过 JavaScript 配置。
 
@@ -83,7 +83,7 @@ const scene = compileMacro('GRID(ROW(MM(3), MM(+), MM(5)), LINE, ROW(MM(8)))', {
 
 ## 默认主题与精细控制
 
-省略 `colorTheme` 时使用 `AUTO_COLOR_THEME` 内置主题。普通数字采用石墨灰，进位、借位、运算符和小数点各用一种颜色区分。文字色在白底上的对比度不低于 6:1，线条色不低于 3:1。其他背景应按实际使用场景检查对比度。需要保持旧配色的调用方可以通过 `colorTheme` 显式传入原来的颜色。
+宏中写 `KV(autoColor, true)` 且省略 `colorTheme` 时使用 `AUTO_COLOR_THEME` 内置主题。普通数字采用石墨灰，进位、借位、运算符和小数点各用一种颜色区分。文字色在白底上的对比度不低于 6:1，线条色不低于 3:1。其他背景应按实际使用场景检查对比度。需要保持旧配色的调用方可以通过 `colorTheme` 显式传入原来的颜色。
 
 | 字段          | 用途       | 默认颜色       |
 | ------------- | ---------- | -------------- |
@@ -105,10 +105,10 @@ console.log(AUTO_COLOR_THEME.text)
 console.log(AUTO_COLOR_THEME_FALLBACK.rule)
 ```
 
-`autoColor` 默认开启，会按语义为自动生成的文字和线条分配主题颜色。需要完全使用宏源码中的 `STYLE` 时，在 `GRID` 上关闭它：
+未启用自动配色时，宏中的显式 `STYLE` 会生效。需要让宏始终使用原样式时，可以在 `GRID` 上显式关闭配色：
 
 ```macro
-GRID(KV(autoColor, false), ROW(STYLE(color, #243b64), MM(3)))
+GRID(KV(autoColor, false), ROW(MM(3)), LINE(STYLE(KV(color, "#243b64"))))
 ```
 
 关闭 `autoColor` 只影响宏中的自动配色，不会改变计算结果、网格坐标或字体配置。

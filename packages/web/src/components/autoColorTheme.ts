@@ -12,17 +12,15 @@ export type AutoColorThemeColorValues = {
   bracketRule: string
 }
 
-/** 将编辑器的颜色字段转换成核心 API 接受的完整主题对象。 */
-export const toAutoColorTheme = (theme: AutoColorThemeColorValues): AutoColorTheme => ({
-  text: theme.text,
-  carry: theme.carry,
-  borrow: theme.borrow,
-  operator: theme.operator,
-  decimal: theme.decimal,
-  strike: theme.strike,
-  rule: { color: theme.rule, thickness: 2 },
-  bracketRule: { color: theme.bracketRule, thickness: 2 },
-})
+/** 仅在用户应用主题后向核心 API 提供颜色。 */
+export const toAutoColorTheme = (theme?: AutoColorThemeColorValues): AutoColorTheme | undefined => {
+  if (!theme) return undefined
+  return {
+    ...theme,
+    rule: { color: theme.rule, thickness: 2 },
+    bracketRule: { color: theme.bracketRule, thickness: 2 },
+  }
+}
 
 type FormatAutoColorThemeOptions = {
   indent?: string

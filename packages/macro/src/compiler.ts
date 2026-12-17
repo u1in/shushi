@@ -502,7 +502,7 @@ const compileShortDivisionMacro = (
  * 该层只处理行列、对齐、横线和样式，不理解任何具体运算。
  */
 export interface MacroCompileOptions {
-  /** autoColor 生成的颜色；缺省使用内置 JavaScript 主题。 */
+  /** 提供主题即启用自动配色，除非 GRID 显式关闭；显式开启但未传主题时使用内置颜色。 */
   colorTheme?: AutoColorTheme
   /** 写入 GridScene 的默认字体；渲染器只读取场景，不再额外接收字体配置。 */
   fontFamily?: string
@@ -518,7 +518,7 @@ const compileMacroAstWithObserver = (
   if (root.name !== 'GRID') throw new Error('根节点必须是 GRID(...)。')
   const { content, options } = splitOptions(root.arguments)
   const colorTheme = compileOptions.colorTheme ?? AUTO_COLOR_THEME
-  const autoColor = getBoolean(options.get('autoColor'), 'GRID 的 autoColor', true)
+  const autoColor = getBoolean(options.get('autoColor'), 'GRID 的 autoColor', compileOptions.colorTheme !== undefined)
   const trackUnit = options.get('trackUnit') ?? 'full'
   if (trackUnit !== 'full' && trackUnit !== 'half') throw new Error('GRID 的 trackUnit 只能是 full 或 half。')
   const rowCalls = content.map((node) => getCall(node, 'ROW')).filter((node): node is MacroCall => node !== undefined)

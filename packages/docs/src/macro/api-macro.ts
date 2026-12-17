@@ -85,7 +85,7 @@ console.log(scene.elements.length, themedScene.elements.length) // 文本与线�
             [
               '`options.colorTheme`',
               '`AutoColorTheme`',
-              '覆盖 autoColor 的固定语义颜色；颜色值可以是普通 CSS 色值。省略时使用内置 JavaScript 主题，主题会在编译阶段写入 GridScene。',
+              '传入语义颜色主题可启用自动配色，宏中显式写有 `KV(autoColor, false)` 时优先服从宏配置。显式开启但未传主题时使用内置颜色。',
             ],
             [
               '`options.fontFamily`',

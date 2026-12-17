@@ -42,6 +42,6 @@ describe('autoColor 固定语义主题', () => {
   test('固定主题不再按行数限制 autoColor', () => {
     const rowCount = 80
     const source = Array.from({ length: rowCount }, (_, index) => `ROW(MM(${index % 10}))`).join(', ')
-    expect(() => compileMacro(source)).not.toThrow()
+    expect(() => compileMacro(source, { colorTheme: AUTO_COLOR_THEME })).not.toThrow()
   })
 })

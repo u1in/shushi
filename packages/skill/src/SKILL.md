@@ -25,7 +25,7 @@ metadata:
 
 门户返回 `computation`、`source`、`scene`、`rendered` 和 `inspection`。默认 `svg-string` 适用于 Node.js、SSR 和文件导出；浏览器可选 `div` 或 `svg`，需要挂载时传 `el`，并按需导入 `@u1in/shushi-core/renderer.css`。独立 SVG 可用 `embedFont: true` 嵌入内置字体。计算过程、宏源码和 `GridScene` 在渲染之前就已生成。
 
-手写宏优先用简易语法，例如 `3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;`。从 `@u1in/shushi-core` 5.0.0 起，计算器生成的宏不包含样式 `KV`，主题由编译器自动应用。复制计算器生成的宏用 `minifyMacroForCopy(source)`；需要显式结构或场景配置时用 `completeMacro(source)`。可视化编辑用 `createMacroAstInspection`；用 `updateElementSymbol` 把居中文字改为 `SQ`、`TRI`、`RND`，再用返回的 `scene` 渲染、`source` 或 AST 回写。该接口从 `@u1in/shushi-core` 4.3.0 开始提供；细节见 [API 参考](references/api.md)。
+手写宏优先用简易语法，例如 `3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;`。从 `@u1in/shushi-core` 5.0.0 起，计算器生成的宏不包含样式 `KV`，自动配色默认关闭。向门户或宏编译器传入 `colorTheme` 来启用，或在显式宏中使用 `KV(autoColor, true)` 启用内置主题。复制计算器生成的宏用 `minifyMacroForCopy(source)`；需要显式结构或场景配置时用 `completeMacro(source)`。可视化编辑用 `createMacroAstInspection`；用 `updateElementSymbol` 把居中文字改为 `SQ`、`TRI`、`RND`，再用返回的 `scene` 渲染、`source` 或 AST 回写。该接口从 `@u1in/shushi-core` 4.3.0 开始提供；细节见 [API 参考](references/api.md)。
 
 ## 按需查阅
 

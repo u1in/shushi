@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { AUTO_COLOR_THEME_FALLBACK, shushiCore } from '@u1in/shushi-core'
+import { shushiCore } from '@u1in/shushi-core'
 import {
   completeMacro,
   createMacroAstInspection,
@@ -26,16 +26,7 @@ const DEFAULT_GRID_SETTINGS = {
   showGuideGrid: false,
 }
 const rendererFont = ref<RendererFontFamily>(DEFAULT_RENDERER_FONT)
-const previewTheme = ref<AutoColorThemeColorValues>({
-  text: AUTO_COLOR_THEME_FALLBACK.text,
-  carry: AUTO_COLOR_THEME_FALLBACK.carry,
-  borrow: AUTO_COLOR_THEME_FALLBACK.borrow,
-  operator: AUTO_COLOR_THEME_FALLBACK.operator,
-  decimal: AUTO_COLOR_THEME_FALLBACK.decimal,
-  strike: AUTO_COLOR_THEME_FALLBACK.strike,
-  rule: AUTO_COLOR_THEME_FALLBACK.rule.color!,
-  bracketRule: AUTO_COLOR_THEME_FALLBACK.bracketRule.color!,
-})
+const previewTheme = ref<AutoColorThemeColorValues>()
 const getCompileOptions = (): {
   fontFamily: RendererFontFamily
   colorTheme: ReturnType<typeof toAutoColorTheme>
@@ -64,7 +55,6 @@ const createInspectionFromExpression = (inputExpression: string): MacroAstInspec
     const result = shushiCore({
       operation: 'division',
       fontFamily: rendererFont.value,
-      colorTheme: toAutoColorTheme(previewTheme.value),
       divisor,
       dividend,
       calculation: { maxDecimalDigits: 24 },
@@ -81,7 +71,6 @@ const createInspectionFromExpression = (inputExpression: string): MacroAstInspec
   const result = shushiCore({
     operation: 'composite',
     fontFamily: rendererFont.value,
-    colorTheme: toAutoColorTheme(previewTheme.value),
     expression: normalizedExpression,
     settings: {
       ...DEFAULT_GRID_SETTINGS,
@@ -178,7 +167,7 @@ const compileSource = (fontFamily = rendererFont.value): boolean => {
 }
 
 /** 颜色主题通过编译选项写入场景，避免依赖预览容器的 CSS 继承。 */
-const handleThemeChange = (theme: AutoColorThemeColorValues): void => {
+const handleThemeChange = (theme: AutoColorThemeColorValues | undefined): void => {
   previewTheme.value = theme
   compileSource()
 }

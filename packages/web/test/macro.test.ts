@@ -132,7 +132,7 @@ describe('网格宏编译器', () => {
 
     expect(line).toMatchObject({
       position: { kind: 'edge', column: 0, row: 0, columnSpan: 1, edge: 'bottom' },
-      content: { kind: 'line', color: AUTO_COLOR_THEME.rule.color, thickness: AUTO_COLOR_THEME.rule.thickness },
+      content: { kind: 'line', thickness: 2 },
     })
   })
 
@@ -180,7 +180,7 @@ describe('网格宏编译器', () => {
     })
     expect(bracketHead).toMatchObject({
       position: { kind: 'edge', column: 2, row: 0, columnSpan: 2, edge: 'top' },
-      content: { kind: 'line', thickness: 2, color: AUTO_COLOR_THEME.bracketRule.color },
+      content: { kind: 'line', thickness: 2 },
     })
   })
 
@@ -286,8 +286,8 @@ describe('网格宏编译器', () => {
   })
 
   test('MTD 是 MT(·) 的零参数简写，并保持借位锚点、字号与配色', () => {
-    const compact = compileMacro('GRID(ROW(CELL(MM(3), MTD), CELL(MM(5), MTD())))')
-    const explicit = compileMacro('GRID(ROW(CELL(MM(3), MT(·)), CELL(MM(5), MT(·))))')
+    const compact = compileMacro('GRID(KV(autoColor, true), ROW(CELL(MM(3), MTD), CELL(MM(5), MTD())))')
+    const explicit = compileMacro('GRID(KV(autoColor, true), ROW(CELL(MM(3), MT(·)), CELL(MM(5), MT(·))))')
     const annotations = compact.elements.filter(({ content }) => content.kind === 'text' && content.text === '·')
 
     expect(annotations).toHaveLength(2)
@@ -367,8 +367,8 @@ ROW(MM(6), MM(3), MM(4))`)
     })
   })
 
-  test('零参数宏可省略括号，显式关闭 autoColor 时 LINE 使用默认黑色基线', () => {
-    const scene = compileMacro('GRID(KV(autoColor, false), ROW(MM(5), MM(6)), LINE)')
+  test('默认不自动配色，GRID 显式关闭时传入主题也不会覆盖 STYLE', () => {
+    const scene = compileMacro('GRID(ROW(MM(5), MM(6)), LINE)')
     const line = scene.elements.find(({ content }) => content.kind === 'line')
 
     expect(line).toMatchObject({
@@ -376,6 +376,15 @@ ROW(MM(6), MM(3), MM(4))`)
       content: { kind: 'line', thickness: 2 },
     })
     expect(line?.content.kind === 'line' && line.content.color).toBeUndefined()
+    expect(scene.elements.every(({ content }) => content.color === undefined)).toBe(true)
+    const styled = compileMacro(
+      'GRID(KV(autoColor, false), ROW(MM(5)), LINE(STYLE(KV(color, "#123456"), KV(thickness, 3))))',
+      { colorTheme: AUTO_COLOR_THEME },
+    )
+    expect(styled.elements.find(({ content }) => content.kind === 'line')?.content).toMatchObject({
+      color: '#123456',
+      thickness: 3,
+    })
     expect(scene.defaultTextStyleToken).toBeUndefined()
     expect(scene.showGuideGrid).toBe(false)
     expect(compileMacro('GRID(KV(showGrid, true), ROW(MM(5)))').showGuideGrid).toBe(true)
@@ -396,9 +405,9 @@ ROW(MM(6), MM(3), MM(4))`)
     })
   })
 
-  test('autoColor 默认开启，为运算符、文字行、进位、借位、小数点及所有线段分配固定主题色', () => {
+  test('显式开启 autoColor 时，为运算符、文字行、进位、借位、小数点及线段分配内置主题色', () => {
     const scene = compileMacro(
-      'GRID(ROW(CELL(MM(5), RB(1)), MM(+), CELL(MM(9), DOT), CELL(MM(7), MT(·)), BRACKET, MM(8)), LINE)',
+      'GRID(KV(autoColor, true), ROW(CELL(MM(5), RB(1)), MM(+), CELL(MM(9), DOT), CELL(MM(7), MT(·)), BRACKET, MM(8)), LINE)',
     )
     const textByValue = (text: string) =>
       scene.elements.find(({ content }) => content.kind === 'text' && content.text === text)
@@ -430,7 +439,7 @@ ROW(MM(6), MM(3), MM(4))`)
   })
 
   test('普通文本行共享固定主题色', () => {
-    const scene = compileMacro('ROW(MM(1)), ROW(MM(2)), ROW(MM(3))')
+    const scene = compileMacro('ROW(MM(1)), ROW(MM(2)), ROW(MM(3))', { colorTheme: AUTO_COLOR_THEME })
     const colors = scene.elements
       .filter(({ content }) => content.kind === 'text')
       .map(({ content }) => (content.kind === 'text' ? content.color : undefined))
@@ -626,7 +635,7 @@ CELL(
     const source = `GRID(
   KV(columns, 2), KV(trackUnit, full), KV(unitWidth, 30), KV(unitHeight, 46),
   KV(paddingX, 20), KV(paddingY, 12), KV(fontSizeRatio, 1), KV(fontSize, 30),
-  KV(showGrid, false), KV(autoColor, true), KV(ariaLabel, "宏公式预览"),
+  KV(showGrid, false), KV(ariaLabel, "宏公式预览"),
   ROW(MM(5), MM(6), KV(align, right)),
   LINE(KV(span, previous)),
   ROW(CELL(MM(7), KV(columnSpan, 1)))
@@ -635,6 +644,16 @@ CELL(
 
     expect(compact).toBe('5,6;LN;7;')
     expect(compileMacro(compact)).toEqual(compileMacro(source))
+  })
+
+  test.each([true, false])('最简化保留显式 autoColor=%s 和主题行为', (autoColor) => {
+    const source = `GRID(KV(autoColor, ${autoColor}), ROW(MM(1)))`
+    const compact = minifyMacro(source)
+
+    expect(compact).toContain(`KV(autoColor,${autoColor})`)
+    for (const colorTheme of [undefined, AUTO_COLOR_THEME]) {
+      expect(compileMacro(compact, { colorTheme })).toEqual(compileMacro(source, { colorTheme }))
+    }
   })
 
   test('最简化会利用 ROW 默认右对齐省略行首 EMPTY，并保留必要列数', () => {
@@ -660,9 +679,9 @@ CELL(
       'GRID(KV(columns,2),KV(autoColor,true),KV(ariaLabel,"加法 5 加 6"),ROW(MM(5,KV(style,addition.addend)),CELL(MM(6,KV(style,addition.addend)),RB(1,KV(style,addition.carry)))))'
     const compact = minifyMacroForCopy(source)
 
-    expect(compact).toBe('5,[6,RB(1)];')
     expect(minifyMacroForCopyAst(parseMacro(source))).toBe(compact)
-    expect(compact).not.toContain('KV(')
+    expect(compact).toContain('KV(autoColor,true)')
+    expect(compact).not.toMatch(/KV\((?:ariaLabel|style),/)
     const toVisibleElements = (value: string) =>
       compileMacro(value).elements.map(({ position, content }) => ({
         position,

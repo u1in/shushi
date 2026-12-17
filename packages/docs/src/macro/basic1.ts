@@ -93,8 +93,8 @@ export const basicPagesPartOne: MacroDocPage[] = [
               [
                 '`autoColor`',
                 '`true` 或 `false`',
-                '`true`',
-                '启用固定语义区域的自动配色，并覆盖线条的显式颜色与粗细；颜色由编译选项中的 `colorTheme` 配置。',
+                '未传主题时为 `false`，传入主题时为 `true`',
+                '显式开关优先于编译选项中的 `colorTheme`。开启后使用语义配色及主题线宽。',
               ],
               ['`style`', '语义样式 token', '未设置', '场景默认文本样式 token；单元格或图元可以覆盖。'],
               ['`ariaLabel`', '文本', '`宏公式预览`', '渲染结果的 ARIA 标签；短除法模式默认是 `短除法宏公式预览`。'],
@@ -103,8 +103,8 @@ export const basicPagesPartOne: MacroDocPage[] = [
           {
             type: 'callout',
             tone: 'warn',
-            title: '自动配色的两个副作用',
-            text: '`autoColor` 默认开启：普通数字使用石墨灰，进位、借位、运算符和小数点分别使用深蓝、墨绿、暗红和梅紫。LINE、边框、BRACKET 使用主题线条。默认颜色来自内置 JavaScript 主题，此时 `STYLE` 里的颜色和线宽只保留在源码，不参与最终输出。需要精确样式时写 `KV(autoColor, false)`。',
+            title: '如何开启自动配色',
+            text: '`autoColor` 默认关闭。用 `KV(autoColor, true)` 启用内置主题，也可通过 `colorTheme` 启用自定义主题。配色启用后，LINE、边框和 BRACKET 使用主题线条。要让宏始终使用显式 `STYLE`，写 `KV(autoColor, false)`。',
           },
         ],
       },
