@@ -83,7 +83,20 @@ const scene = compileMacro('GRID(ROW(MM(3), MM(+), MM(5)), LINE, ROW(MM(8)))', {
 
 ## 默认主题与精细控制
 
-省略 `colorTheme` 时使用 `AUTO_COLOR_THEME` 内置主题。需要读取默认色值时，可以使用 `AUTO_COLOR_THEME_FALLBACK`：
+省略 `colorTheme` 时使用 `AUTO_COLOR_THEME` 内置主题。普通数字采用石墨灰，进位、借位、运算符和小数点各用一种颜色区分。文字色在白底上的对比度不低于 6:1，线条色不低于 3:1。其他背景应按实际使用场景检查对比度。需要保持旧配色的调用方可以通过 `colorTheme` 显式传入原来的颜色。
+
+| 字段          | 用途       | 默认颜色       |
+| ------------- | ---------- | -------------- |
+| `text`        | 石墨灰数字 | `#25282d`      |
+| `carry`       | 深蓝进位   | `#285d98`      |
+| `borrow`      | 墨绿借位   | `#2f694b`      |
+| `operator`    | 暗红运算符 | `#9a4045`      |
+| `decimal`     | 梅紫小数点 | `#69355f`      |
+| `strike`      | 中灰删除线 | `#6e7379`      |
+| `rule`        | 深灰普通线 | `#4c5158`，2px |
+| `bracketRule` | 蓝灰厂字   | `#344d62`，2px |
+
+可通过 `AUTO_COLOR_THEME_FALLBACK` 读取内置色值：
 
 ```typescript
 import { AUTO_COLOR_THEME, AUTO_COLOR_THEME_FALLBACK } from '@u1in/shushi-core'

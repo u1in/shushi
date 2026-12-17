@@ -104,7 +104,7 @@ export const basicPagesPartOne: MacroDocPage[] = [
             type: 'callout',
             tone: 'warn',
             title: '自动配色的两个副作用',
-            text: '`autoColor` 默认开启：它会按固定语义区域分配文字颜色，并让 LINE、边框、BRACKET 使用主题线条；默认颜色来自内置 JavaScript 主题，此时 `STYLE` 里的颜色和线宽只保留在源码，不参与最终输出。需要精确样式时写 `KV(autoColor, false)`。',
+            text: '`autoColor` 默认开启：普通数字使用石墨灰，进位、借位、运算符和小数点分别使用深蓝、墨绿、暗红和梅紫。LINE、边框、BRACKET 使用主题线条。默认颜色来自内置 JavaScript 主题，此时 `STYLE` 里的颜色和线宽只保留在源码，不参与最终输出。需要精确样式时写 `KV(autoColor, false)`。',
           },
         ],
       },

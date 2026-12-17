@@ -20,32 +20,23 @@ describe('autoColor 固定语义主题', () => {
     expect(AUTO_COLOR_THEME).toEqual(AUTO_COLOR_THEME_FALLBACK)
   })
 
-  test('fallback 颜色在白底上保持屏幕可读对比度', () => {
-    const colors = [
+  test('文字和辅助标记在白底上保持可读对比度', () => {
+    const textColors = [
       AUTO_COLOR_THEME_FALLBACK.text,
       AUTO_COLOR_THEME_FALLBACK.carry,
       AUTO_COLOR_THEME_FALLBACK.borrow,
       AUTO_COLOR_THEME_FALLBACK.operator,
       AUTO_COLOR_THEME_FALLBACK.decimal,
+    ]
+    const lineColors = [
       AUTO_COLOR_THEME_FALLBACK.strike,
       AUTO_COLOR_THEME_FALLBACK.rule.color!,
       AUTO_COLOR_THEME_FALLBACK.bracketRule.color!,
     ]
 
-    colors.forEach((color) => expect(contrastOnWhite(color)).toBeGreaterThanOrEqual(3))
-  })
-
-  test('fallback 使用首页的蓝色主轴和低饱和语义色', () => {
-    expect(AUTO_COLOR_THEME_FALLBACK).toEqual({
-      text: '#d95070',
-      carry: '#0b9b86',
-      borrow: '#8957c8',
-      operator: '#e27624',
-      decimal: '#d74783',
-      strike: '#949494',
-      rule: { color: '#7c5366', thickness: 2 },
-      bracketRule: { color: '#a84b6b', thickness: 2 },
-    })
+    textColors.forEach((color) => expect(contrastOnWhite(color)).toBeGreaterThanOrEqual(6))
+    lineColors.forEach((color) => expect(contrastOnWhite(color)).toBeGreaterThanOrEqual(3))
+    expect(new Set(textColors).size).toBe(textColors.length)
   })
 
   test('固定主题不再按行数限制 autoColor', () => {

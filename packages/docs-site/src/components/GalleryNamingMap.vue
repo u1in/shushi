@@ -265,7 +265,7 @@ watch(selected, syncHighlightVisibility, { deep: true })
   transform: translateX(calc(var(--division-stroke, 3px) / -2));
 }
 
-/* 与主演示页及 macro autoColor 色板保持一致，确保同一 GridScene 在文档站中不换主题。 */
+/* 与主演示页的运算专属语义 token 保持一致；autoColor 的内容色优先于这些样式。 */
 .gallery-map-render-host .grid-text[data-style-token='division.divisor'] {
   color: #c43e49;
   font-weight: 800;

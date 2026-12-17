@@ -261,7 +261,7 @@ compileMacro(source, options?: MacroCompileOptions)
 createMacroAstInspection(source, options?: MacroCompileOptions)
 ```
 
-`MacroCompileOptions` 支持 `colorTheme`、`fontFamily` 和 `showGuideGrid`。`showGuideGrid: true` 为返回的 `scene` 打开辅助网格，源码保持原样。宏命令和简易写法见[宏语法快速开始](macro-syntax.md)。
+`MacroCompileOptions` 支持 `colorTheme`、`fontFamily` 和 `showGuideGrid`。默认主题以石墨灰显示数字，并用深蓝、墨绿、暗红和梅紫区分进位、借位、运算符和小数点。需要固定配色时显式传入 `colorTheme`。`showGuideGrid: true` 为返回的 `scene` 打开辅助网格，源码保持原样。宏命令和简易写法见[宏语法快速开始](macro-syntax.md)。
 
 计算器生成的源码复制到宏编辑器时使用：
 

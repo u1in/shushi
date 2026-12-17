@@ -27,16 +27,16 @@ export interface AutoColorTheme {
 
 /** 内置默认主题，也作为首页颜色编辑器的初始值。 */
 export const AUTO_COLOR_THEME_FALLBACK: AutoColorTheme = {
-  // 用珊瑚红、薄荷绿、紫罗兰和橙色组成明亮但有层次的课堂色板，
-  // 避开首页蓝色界面，同时让每种计算语义都能快速区分。
-  text: '#d95070',
-  carry: '#0b9b86',
-  borrow: '#8957c8',
-  operator: '#e27624',
-  decimal: '#d74783',
-  strike: '#949494',
-  rule: { color: '#7c5366', thickness: 2 },
-  bracketRule: { color: '#a84b6b', thickness: 2 },
+  // 数字和线条以中性色为主，让蓝、绿、暗红和梅紫集中标记辅助信息。
+  // 小字号的进位、借位和小数点在白底上保留至少 6:1 的对比度。
+  text: '#25282d',
+  carry: '#285d98',
+  borrow: '#2f694b',
+  operator: '#9a4045',
+  decimal: '#69355f',
+  strike: '#6e7379',
+  rule: { color: '#4c5158', thickness: 2 },
+  bracketRule: { color: '#344d62', thickness: 2 },
 }
 
 /** 默认自动配色主题；颜色通过 JavaScript 配置固定写入 GridScene。 */
