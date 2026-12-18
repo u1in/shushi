@@ -140,3 +140,5 @@ CompositeVerticalArithmeticResult
 - 不从宏字符串中手工删除 `KV`；
 - 不在渲染器中判断进位、借位、部分积、商或余数；
 - 不引用工作区内部路径代替 `@u1in/shushi-core`。
+
+KaTeX 入口：`createKatexMacros()` 注册公式命令，`renderKatexGrid(scene)` 转换已有场景。

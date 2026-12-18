@@ -11,7 +11,7 @@
 
 | 类型     | 回答的问题             | 总览页               | 目录与内容                                                                                    |
 | -------- | ---------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| 教程     | “带我第一次成功”       | `tutorials/index.md` | `latex.md`、`tutorials/web-api.md`、`tutorials/mathjax.md`                                    |
+| 教程     | “带我第一次成功”       | `tutorials/index.md` | `latex.md`、`tutorials/web-api.md`、`tutorials/mathjax.md`、`katex.md`                        |
 | 操作指南 | “我要完成某个具体任务” | `guides/index.md`    | `guides/step-playback.md`、`guides/troubleshooting.md`                                        |
 | 参考     | “精确查某个东西”       | `reference/index.md` | `technical/api/`（API）、`macro/`（宏语言）、`reference/latex-package.md`、`gallery/`（图例） |
 | 解释     | “为什么这样设计”       | `explain/index.md`   | `explain/architecture.md`、`explain/outlets.md`                                               |
@@ -32,7 +32,7 @@
 
 面向用户的进入顺序：
 
-1. 按环境选择教程：[教程总览](./tutorials/index.md) → [原生 LaTeX](./latex.md) 或 [网页与 Node.js](./tutorials/web-api.md)；
+1. 按环境选择教程：[教程总览](./tutorials/index.md) → [原生 LaTeX](./latex.md) 、[KaTeX](./katex.md) 或 [网页与 Node.js](./tutorials/web-api.md)；
 2. 需要完成具体任务时进入[操作指南总览](./guides/index.md)；
 3. 精确查 API、命令或宏时进入[参考总览](./reference/index.md)；
 4. 想理解设计原因时进入[解释总览](./explain/index.md)。

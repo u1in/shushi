@@ -139,3 +139,5 @@ const text = renderSvgString(scene)
 - 是否根据目标环境选择 `div`、`svg` 或 `svg-string`；
 - 选择原生 LaTeX 出口时，是否遵守原生 LaTeX 范围与最简宏限制；
 - 是否运行了与宿主改动风险相称的验证命令。
+
+KaTeX 公式：使用 `createKatexMacros()` 创建宏表，传给宿主 KaTeX 的 `macros`；不要把它当成原生 LaTeX 宏包。

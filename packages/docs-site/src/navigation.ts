@@ -40,6 +40,7 @@ export const docScenarios: DocScenarioGroup[] = [
     items: [
       { label: '在 Overleaf / LaTeX 中排版竖式', link: '/latex' },
       { label: '在网页或 Node.js 中生成竖式', link: '/tutorials/web-api' },
+      { label: '在 KaTeX 公式中输入竖式', link: '/katex' },
       { label: '在 MathJax 网页中输入竖式', link: '/tutorials/mathjax' },
     ],
   },
@@ -78,6 +79,7 @@ const tutorialGroup = {
     { text: '教程总览', link: '/tutorials/' },
     { text: '原生 LaTeX 教程', link: '/latex' },
     { text: '网页与 Node.js 教程', link: '/tutorials/web-api' },
+    { text: 'KaTeX 教程', link: '/katex' },
     { text: 'MathJax 网页教程', link: '/tutorials/mathjax' },
   ],
 }
@@ -200,12 +202,14 @@ const commonApiLinks = [
   { text: 'createMacroAstInspection', link: '/technical/api/createMacroAstInspection' },
   { text: 'renderDomGrid', link: '/technical/api/renderDomGrid' },
   { text: 'renderSvgGrid', link: '/technical/api/renderSvgGrid' },
+  { text: 'createKatexMacros', link: '/technical/api/createKatexMacros' },
   { text: 'renderSvgString', link: '/technical/api/renderSvgString' },
   { text: 'GridScene', link: '/technical/api/GridScene' },
   { text: 'extractVisibleTextRows', link: '/technical/api/extractVisibleTextRows' },
 ]
 
 const advancedApiLinks = [
+  { text: 'renderKatexGrid', link: '/technical/api/renderKatexGrid' },
   { text: 'compileMacroAst', link: '/technical/api/compileMacroAst' },
   { text: 'minifyMacroAst', link: '/technical/api/minifyMacroAst' },
   { text: 'minifyMacroForCopyAst', link: '/technical/api/minifyMacroForCopyAst' },
@@ -275,6 +279,7 @@ const referenceGroup = () => ({
       collapsible: true,
       children: macroGroups,
     },
+    { text: 'KaTeX 宏命令参考', link: '/reference/katex-commands' },
     { text: '原生 LaTeX 宏包参考', link: '/reference/latex-package' },
     {
       text: '图例文档',

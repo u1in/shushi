@@ -6,6 +6,11 @@
 
 - [colorTheme 颜色主题](./colorTheme主题.md)：说明主题切换原理、`AutoColorTheme` 字段和各入口的使用方式。
 
+## KaTeX 接口
+
+- [`createKatexMacros`](./api/createKatexMacros.md)：注册公式命令。
+- [`renderKatexGrid`](./api/renderKatexGrid.md)：将已有场景转为 KaTeX 源码。
+
 ## API 分类
 
 - [API 参考](./api/)：`technical/api` 平铺并直接链接所有面向用户的公共 API 页面。

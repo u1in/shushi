@@ -31,7 +31,7 @@ export const guidePages: MacroDocPage[] = [
           },
           {
             type: 'paragraph',
-            text: '在 MathJax 4 和原生 LaTeX 中，可用 `\\shushiMacro{...}` 输入手写网格宏；原生 LaTeX 宏包仅支持分号行最简宏。算式入口使用 `\\shushi{...}`。',
+            text: '在 KaTeX、MathJax 4 和原生 LaTeX 中，可用 `\\shushiMacro{...}` 输入手写网格宏；原生 LaTeX 宏包仅支持分号行最简宏。算式入口使用 `\\shushi{...}`。',
           },
           {
             type: 'paragraph',

@@ -17,6 +17,10 @@ title: 参考
 - **步骤播放与文本提取**：[`extractVisibleTextRows`](../technical/api/extractVisibleTextRows.md) 与各 `get*StepCount` 函数
 - **网格与几何测量**：[`resolveGridMetrics`](../technical/api/resolveGridMetrics.md)、[`getGridPositionRect`](../technical/api/getGridPositionRect.md)、[`getGridElementRect`](../technical/api/getGridElementRect.md)
 
+## KaTeX 宏命令参考
+
+- [KaTeX 宏命令参考](./katex-commands.md)：命令、选项与渲染限制。
+
 ## 原生 LaTeX 宏包参考
 
 - [原生 LaTeX 宏包参考](./latex-package.md)：`\shushi`、`\shushiMacro`、输入范围、长除法模式和预览限制。

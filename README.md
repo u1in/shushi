@@ -31,13 +31,14 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 | 出口           | 一道算式              | 手写最简宏                                                |
 | -------------- | --------------------- | --------------------------------------------------------- |
 | LaTeX          | `\shushi{356+278}`    | `\shushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
+| KaTeX          | `\shushi{356+278}`    | `\shushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
 | MathJax 4      | `\shushi{356+278}`    | `\shushiMacro{3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;}`   |
 | 网页 / Node.js | `shushi('356 + 278')` | `compileMacro('3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;')` |
 
 想交互修改算式、查看步骤播放效果，可以直接打开[在线主页](https://u1in.github.io/shushi/)试用。
 
 - **运算**：加、减、乘、长除法、短除法（质因数分解、公因数、2–36 进制转换），以及按书写顺序执行的组合加减乘。
-- **输出**：原生 LaTeX 宏包（pdfLaTeX / XeLaTeX / LuaLaTeX）、MathJax 4 插件、DOM/CSS、SVG 和 SVG 字符串。
+- **输出**：原生 LaTeX 宏包（pdfLaTeX / XeLaTeX / LuaLaTeX）、MathJax 4 插件、KaTeX 宏、DOM/CSS、SVG 和 SVG 字符串。
 - **过程**：每次计算同时保留逐步过程数据、可复制编辑的宏源码和统一的 `GridScene`，可用于教学播放、检查和二次开发。
 
 ## 快速开始
@@ -96,6 +97,10 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 ```
 
 通过本地 HTTP 服务打开网页，即可看到加法竖式。插件与 MathJax 本身需要分别加载；手写宏、更多算式和使用限制见 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html)。
+
+### 4. 在 KaTeX 公式中输入竖式
+
+安装 `katex` 和 `@u1in/shushi-core`，将 `createKatexMacros()` 的结果传入 KaTeX 的 `macros` 选项，即可使用 `\shushi` 和 `\shushiMacro`。见 [KaTeX 教程](https://u1in.github.io/shushi/doc/katex.html)。
 
 ## 文档入口
 

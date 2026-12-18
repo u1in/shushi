@@ -9,3 +9,6 @@ export * from '@u1in/shushi-macro'
 export { renderDomGrid, renderSvgGrid } from '@u1in/shushi-renderers'
 export * from './svg-string'
 export * from './vertical-arithmetic'
+
+export * from './katex'
+export { renderKatexGrid } from '@u1in/shushi-renderers'

@@ -1,6 +1,7 @@
 import type { ApiTierId, DocGroup, MacroDocApiNavGroup, MacroDocNavGroup, MacroDocPage } from './types'
 import { guidePages } from './guide'
 import { macroApiPages } from './api-macro'
+import { katexApiPage, katexRendererApiPage } from './api-katex'
 import { renderApiPages } from './api-render'
 import { gridApiPages } from './api-grid'
 import { layoutApiPages } from './api-layout'
@@ -52,12 +53,14 @@ const apiTierOrder: Record<ApiTierId, string[]> = {
     'renderDomGrid',
     'renderSvgGrid',
     'renderSvgString',
+    'createKatexMacros',
     'GridScene',
     'extractVisibleTextRows',
   ],
   advanced: [
     'shushiCore',
     'compileMacroAst',
+    'renderKatexGrid',
     'minifyMacroAst',
     'minifyMacroForCopyAst',
     'computeAddition',
@@ -95,6 +98,8 @@ const pagesByGroup: Record<DocGroup['id'], MacroDocPage[]> = {
   api: removePracticeSections([
     ...macroApiPages,
     ...renderApiPages,
+    katexApiPage,
+    katexRendererApiPage,
     ...gridApiPages,
     ...layoutApiPages,
     ...calculatorApiPages,

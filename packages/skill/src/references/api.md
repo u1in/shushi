@@ -322,3 +322,5 @@ extractVisibleTextRows(scene)
 ```
 
 从 `@u1in/shushi-core` 5.0.0 起，自动生成的运算宏不含样式 `KV`，编译时可传入 `colorTheme` 启用语义配色；自动生成的场景不再附带运算专属样式 token。旧短除法宏的 `separatorStyle` / `barStyle` 也会在 `minifyMacroForCopy` 中移除；手写宏如需保留自定义 token，应使用 `minifyMacro`。
+
+KaTeX 公式通过 `createKatexMacros()` 注册 `\shushi[选项]{算式}` 和 `\shushiMacro{网格宏}`；`renderKatexGrid(scene)` 可将已有场景转换为 KaTeX 源码。长除法默认最多五位小数，详细选项见 [KaTeX 参考](https://u1in.github.io/shushi/doc/reference/katex-commands.html)。
