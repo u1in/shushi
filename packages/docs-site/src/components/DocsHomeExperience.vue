@@ -4,11 +4,12 @@ import { withBase } from 'vuepress/client'
 import { shushi } from '@u1in/shushi-core'
 import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
 import { docScenarios } from '../navigation'
+import { katexQuickStart } from '../../../docs/src/katex-quick-start'
 import { mathjaxQuickStart } from '../../../docs/src/mathjax-quick-start'
 
 const resultHost = ref<HTMLElement>()
 const stageHost = ref<HTMLElement>()
-type InstallMethod = 'latex' | 'npm' | 'mathjax' | 'skill'
+type InstallMethod = 'latex' | 'katex' | 'mathjax' | 'skill' | 'npm'
 type CopySection = 'install' | 'usage'
 type InstallCopyState = CopySection | 'failed' | null
 type CopyTimer = { id?: number }
@@ -50,6 +51,22 @@ const installGuides: Record<InstallMethod, InstallGuide> = {
       { label: '原生 LaTeX 宏包参考', link: '/reference/latex-package' },
     ],
   },
+  katex: katexQuickStart,
+  mathjax: mathjaxQuickStart,
+  skill: {
+    label: 'Skill',
+    install: skillInstallPrompt,
+    usage: '$u1in-shushi 请开始交互式竖式实现。',
+    installHint: '把这句话复制到你的 Agent 对话。',
+    usageHint: '在 Agent 对话中调用 Skill，按提示确认运算与输出方式。',
+    links: [
+      {
+        label: 'Skill 发布目录',
+        link: 'https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi',
+        external: true,
+      },
+    ],
+  },
   npm: {
     label: 'Npm',
     install: 'npm install @u1in/shushi-core',
@@ -65,21 +82,6 @@ shushi('356 + 278', {
     links: [
       { label: '网页与 Node.js 教程', link: '/tutorials/web-api' },
       { label: 'shushi API 参考', link: '/technical/api/shushi' },
-    ],
-  },
-  mathjax: mathjaxQuickStart,
-  skill: {
-    label: 'Skill',
-    install: skillInstallPrompt,
-    usage: '$u1in-shushi 请开始交互式竖式实现。',
-    installHint: '把这句话复制到你的 Agent 对话。',
-    usageHint: '在 Agent 对话中调用 Skill，按提示确认运算与输出方式。',
-    links: [
-      {
-        label: 'Skill 发布目录',
-        link: 'https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi',
-        external: true,
-      },
     ],
   },
 }
@@ -383,7 +385,7 @@ onBeforeUnmount(() => {
 
 .docs-home-install-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   width: min(100%, 72rem);
   margin-top: 0.55rem;

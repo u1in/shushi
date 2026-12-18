@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
+import katex from 'katex'
+import { createKatexMacros } from '@u1in/shushi-core'
+import { katexQuickStart } from '../../docs/src/katex-quick-start'
 import { mathjaxQuickStart } from '../../docs/src/mathjax-quick-start'
 import { createDocSidebar, docCategories, docHeroActions, docNavbar, docScenarios } from '../src/navigation'
 
@@ -34,6 +37,16 @@ const linkedMarkdownFiles = (filePath: string): string[] => {
 }
 
 describe('文档站导航', () => {
+  test('KaTeX 首页标签提供可渲染的算式示例和参考入口', () => {
+    const homeSource = readFileSync(resolve(process.cwd(), 'src/components/DocsHomeExperience.vue'), 'utf8')
+    expect(homeSource).toContain('katex: katexQuickStart')
+    expect(katexQuickStart.install).toBe('npm install katex @u1in/shushi-core')
+    const formula = katexQuickStart.usage.match(/String\.raw`([^`]*)`/)?.[1]
+    expect(formula).toBe(String.raw`\shushi{356+278}`)
+    expect(katex.renderToString(formula!, { macros: createKatexMacros(), throwOnError: true })).toContain('katex')
+    for (const { link } of katexQuickStart.links) expect(existsSync(routeToFile(link))).toBe(true)
+  })
+
   test('MathJax 首页快速开始使用可加载的组件配置，并通往教程', () => {
     const configSource = mathjaxQuickStart.usage.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1]
     expect(configSource).toBeTruthy()

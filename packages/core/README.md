@@ -57,7 +57,30 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 预期：编译后的 PDF 中生成保留进位过程的教学竖式。完整步骤见 [原生 LaTeX 教程](https://u1in.github.io/shushi/doc/latex.html)。
 
-### 2. 需要过程数据或细粒度控制的开发者
+### 2. 在 KaTeX 公式中输入竖式
+
+安装 KaTeX 和核心包：
+
+```bash
+npm install katex @u1in/shushi-core
+```
+
+在浏览器中加载 KaTeX 样式，并将宏表传入 `macros` 选项：
+
+```typescript
+import katex from 'katex'
+import { createKatexMacros } from '@u1in/shushi-core'
+import 'katex/dist/katex.min.css'
+
+const element = document.createElement('div')
+document.body.append(element)
+const formula = String.raw`\shushi{356+278}`
+katex.render(formula, element, { macros: createKatexMacros() })
+```
+
+预期：页面显示保留进位过程的加法竖式。Node.js、SSR 和更多选项见 [KaTeX 教程](https://u1in.github.io/shushi/doc/katex.html)。
+
+### 3. 需要过程数据或细粒度控制的开发者
 
 环境：网页或 Node.js（Node.js ≥ 16.6）项目。
 
@@ -80,7 +103,7 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 
 需要明确指定运算类型、短除法模式、步骤显示或渲染方式时，改用 `shushiCore({ operation, ... })`。完整步骤见 [网页与 Node.js 教程](https://u1in.github.io/shushi/doc/tutorials/web-api.html)，参数见 [`shushi`](https://u1in.github.io/shushi/doc/technical/api/shushi.html) 与 [`shushiCore`](https://u1in.github.io/shushi/doc/technical/api/shushiCore.html) 参考。
 
-### 3. 在 MathJax 网页中输入竖式
+### 4. 在 MathJax 网页中输入竖式
 
 从 [GitHub Releases](https://github.com/u1in/shushi/releases) 下载 `shushi-mathjax.js`，放在网页旁，然后在加载 MathJax 4 前配置插件：
 
@@ -97,10 +120,6 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 ```
 
 通过本地 HTTP 服务打开网页，即可看到加法竖式。插件与 MathJax 本身需要分别加载；手写宏、更多算式和使用限制见 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html)。
-
-### 4. 在 KaTeX 公式中输入竖式
-
-安装 `katex` 和 `@u1in/shushi-core`，将 `createKatexMacros()` 的结果传入 KaTeX 的 `macros` 选项，即可使用 `\shushi` 和 `\shushiMacro`。见 [KaTeX 教程](https://u1in.github.io/shushi/doc/katex.html)。
 
 ## 文档入口
 
