@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { katexQuickStart } from '../../../docs/src/katex-quick-start'
 import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CompositeArithmeticCalculator from '../components/CompositeArithmeticCalculator.vue'
@@ -7,7 +8,7 @@ import MacroAstInspector from '../components/MacroAstInspector.vue'
 import ThemeControl from '../components/ThemeControl.vue'
 
 const showBackToTop = ref(false)
-type InstallMethod = 'npm' | 'skill' | 'latex'
+type InstallMethod = 'npm' | 'skill' | 'latex' | 'katex'
 
 type InstallGuide = {
   label: string
@@ -56,6 +57,7 @@ const { rendered: svg } = shushi('356 + 278', {
     installHint: '解压后，将 shushi.sty 放到主 .tex 文件旁边。',
     usageHint: '在 LaTeX 文档中输入算式或最简宏，编译即可得到竖式。',
   },
+  katex: katexQuickStart,
 }
 
 const activeInstallGuide = computed(() => installGuides[activeInstallMethod.value])

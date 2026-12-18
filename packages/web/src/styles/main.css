@@ -361,7 +361,8 @@ h1 {
 
 .install-guide__tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(60px, 1fr));
+  overflow-x: auto;
   gap: 4px;
   margin-top: 12px;
   padding: 4px;
@@ -371,6 +372,7 @@ h1 {
 }
 
 .install-guide__tab {
+  white-space: nowrap;
   padding: 10px 8px;
   border-radius: 9px;
   color: var(--text-muted);
