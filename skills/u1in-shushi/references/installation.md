@@ -78,3 +78,5 @@ if (!(rendered instanceof HTMLElement)) throw new Error('DOM 渲染验证失败'
 - `ERR_MODULE_NOT_FOUND`：检查依赖树和锁文件，不要修改 TypeScript 配置绕过导入错误。
 - `document is not defined`：把 DOM/SVG 渲染移到浏览器，或改用 `svg-string`。
 - 页面主题或默认字体缺失：浏览器入口导入 `@u1in/shushi-core/renderer.css`，它包含默认 STIX Two Math 和宿主主题入口；基础图元样式已由渲染器内联。若改用其他字体，改导入 `renderer-without-font.css` 并补充对应字体 CSS。
+
+KaTeX 宿主安装 `katex` 和 `@u1in/shushi-core`，将 `createKatexMacros()` 的结果传入 KaTeX 的 `macros`，浏览器需加载 KaTeX CSS。命令与选项见 [KaTeX 教程](https://u1in.github.io/shushi/doc/katex.html)。

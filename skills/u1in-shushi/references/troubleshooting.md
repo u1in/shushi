@@ -140,3 +140,5 @@ npm ls @u1in/shushi-core --depth=0
 ```bash
 node --input-type=module -e "import { shushi } from '@u1in/shushi-core'; const result = shushi('2 + 3'); if (result.computation.sumDigits !== '5' || result.scene.elements.length === 0) throw new Error('验证失败'); console.log('验证通过')"
 ```
+
+KaTeX 报命令未定义时，检查是否在每次渲染时传入 `createKatexMacros()` 的返回值，且命令首字母小写；KaTeX 升级后需重新验证函数宏兼容性。
