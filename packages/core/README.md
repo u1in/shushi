@@ -43,15 +43,22 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 ## 快速开始
 
-用 CLI 把宏源码导出为图片时，将宏放在引号里作为一个参数传入。双格式程序默认输出 SVG。
+用 CLI 导出图片时，先安装 `shushi-image`。
 
-```sh
+```bash
 npm install -g @u1in/shushi-image
+```
+
+也可下载独立程序，把示例中的 `shushi-image` 换成可执行文件的路径。[GitHub Releases](https://github.com/u1in/shushi/releases)
+
+把宏源码放在引号里传给命令。默认导出 SVG，加上 `--format png` 即可导出 PNG。
+
+```bash
 shushi-image "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.svg
 shushi-image --format png "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.png
 ```
 
-也可使用独立可执行文件。用 `--config image.json` 复用格式和字体设置，省略宏参数时从标准输入读取。[独立程序下载](https://github.com/u1in/shushi/releases) · [CLI 教程](https://u1in.github.io/shushi/doc/tutorials/cli.html) · [导出指南](https://u1in.github.io/shushi/doc/guides/macro-image.html)
+打开 `result.svg` 或 `result.png`，可看到保留进位过程的加法竖式。配置文件和标准输入的用法见导出指南。[CLI 教程](https://u1in.github.io/shushi/doc/tutorials/cli.html) · [导出指南](https://u1in.github.io/shushi/doc/guides/macro-image.html)
 
 ### 1. 在 Overleaf 或 LaTeX 文档中排版竖式
 
