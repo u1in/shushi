@@ -130,6 +130,12 @@ const text = renderSvgString(scene)
 
 三个渲染器必须消费同一份 `scene`。DOM/SVG 图元会内联基础视觉属性；浏览器入口仍可导入 CSS 以获得默认字体和宿主主题，`renderSvgString(scene, { embedFont: true })` 的结果则连场景使用的内置字体也会打包，可脱离外部 CSS 保存为 `.svg` 或放入 Base64 `img`。开启后默认只嵌入竖式字符子集，未知字符自动回退完整字体，也可传 `fontSubset: 'full'` 强制使用完整字体；`embedFont` 默认关闭，自定义字体仍需由宿主提供。
 
+### 导出宏图片文件
+
+Node.js 使用 `@u1in/shushi-image` 的 `renderMacroImage(source, options)`。双格式 CLI 与 Node.js 接口默认导出 SVG。未指定颜色或样式的文字和线条使用黑色。需要自动配色时在宏中显式设置 `KV(autoColor, true)`。
+
+CLI 将带引号的宏源码作为一个参数传入，例如 `shushi-image --format png "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.png`。省略宏参数时从标准输入读取 UTF-8 内容。图片字节写到标准输出。使用 `--config image.json` 可复用包含 `format` 和 `fontFiles` 的配置。显式的命令行参数覆盖对应配置项。示例见[宏图片导出指南](https://u1in.github.io/shushi/doc/guides/macro-image.html)。
+
 ## 9. 交付检查
 
 - 是否使用了正确的门户入口；
