@@ -1,12 +1,30 @@
-# `@u1in/shushi-core` 安装参考
+# Shushi 安装参考
 
-本页用于把 npm 包接入宿主项目。要把 `u1in-shushi` 本身装到 Agent，参阅 Skill 发布目录中的 `INSTALL.md`。
+本页说明如何获取和验证 Shushi 的使用入口。要把 `u1in-shushi` 本身装到 Agent，参阅 Skill 发布目录中的 `INSTALL.md`。
 
 原生 LaTeX 文档使用独立的 `shushi.sty`，不通过 npm 发布。从[原生 LaTeX 下载页](https://u1in.github.io/shushi/doc/latex.html)获取 ZIP，把 `shushi.sty` 放到主 `.tex` 文件旁（或与示例一起上传 Overleaf），在导言区用 `\usepackage{shushi}` 加载。需要 LaTeX 2022-06-01 或更新版本、PGF/TikZ 和 xint，可用 pdfLaTeX、XeLaTeX 或 LuaLaTeX 编译。
 
 ## MathJax 网页
 
 使用 MathJax 4 时，从 [GitHub Releases](https://github.com/u1in/shushi/releases) 下载独立 `shushi-mathjax.js`，按 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html) 在加载 MathJax 前配置组件路径及 `tex.packages`。公式使用 `\shushi{算式}` 或 `\shushiMacro{网格宏}`。该文件不是 `shushi.sty`，也不包含 MathJax；MathJax 3 及更早版本不受支持。
+
+## 图片导出 CLI
+
+通过 npm 安装 `shushi-image` 命令。
+
+```bash
+npm install -g @u1in/shushi-image
+```
+
+也可下载对应平台的独立程序，将示例中的 `shushi-image` 换成可执行文件路径。[GitHub Releases](https://github.com/u1in/shushi/releases)
+
+将带引号的宏源码作为一个参数传入，生成 SVG 文件以验证命令。
+
+```bash
+shushi-image "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.svg
+```
+
+PNG、配置文件和标准输入见[导出工作流](workflows.md#导出宏图片文件)。在 Node.js 项目中调用图片导出 API 时，使用宿主包管理器添加 `@u1in/shushi-image` 依赖。
 
 ## 安装前
 
