@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 /**
  * 在 Vite 产出任何文件前执行根工作区质量检查，避免单独运行包构建时绕过统一校验。
@@ -15,9 +14,11 @@ export const qualityCheckPlugin = (): Plugin => ({
   apply: 'build',
   enforce: 'pre',
   buildStart: () => {
-    const result = spawnSync(npmCommand, ['run', 'quality:check'], {
+    // Windows 的 npm 入口是批处理脚本，固定命令由系统 shell 执行。
+    const result = spawnSync('npm run quality:check', {
       cwd: projectRoot,
       env: process.env,
+      shell: true,
       stdio: 'inherit',
     })
 
