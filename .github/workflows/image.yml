@@ -1,0 +1,83 @@
+name: Build image CLI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_ref:
+        description: 'Source revision to build'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build image CLI (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x64
+            executable: shushi-image-linux-x64
+          - runner: windows-2022
+            platform: windows-x64
+            executable: shushi-image-windows-x64.exe
+    runs-on: ${{ matrix.runner }}
+    env:
+      TJS_VERSION: '26.11.0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Build txiki.js on Linux
+        if: runner.os == 'Linux'
+        env:
+          TJS_COMMIT: 5133e8a48d57d0634705915537247c8abcc4d6de
+        run: |
+          source_dir="$RUNNER_TEMP/txiki.js"
+          git clone --branch "v$TJS_VERSION" --depth 1 https://github.com/saghul/txiki.js.git "$source_dir"
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "$TJS_COMMIT"
+          git -C "$source_dir" submodule update --init --recursive --depth 1 --jobs 4
+          cmake -S "$source_dir" -B "$source_dir/build" -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_WITH_WASM=ON -DBUILD_WITH_FFI=OFF -DBUILD_WITH_STRIP=ON \
+            -DCMAKE_C_FLAGS=-Wno-error=unknown-pragmas -DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++
+          cmake --build "$source_dir/build" --target tjs-cli --parallel 4
+          echo "$source_dir/build" >> "$GITHUB_PATH"
+
+      - name: Download txiki.js on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          TJS_SHA256: 93879731c79039af97cece865442d300e1bcf2af0760b60aea70a2949ce7fbac
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'txiki-windows-x86_64.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'txiki.js'
+          Invoke-WebRequest "https://github.com/saghul/txiki.js/releases/download/v$env:TJS_VERSION/txiki-windows-x86_64.zip" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:TJS_SHA256) {
+            throw 'Unexpected txiki.js archive checksum'
+          }
+          Expand-Archive $archive -DestinationPath $destination
+          Join-Path $destination 'txiki-windows-x86_64' >> $env:GITHUB_PATH
+
+      - run: npm run build:core
+      - run: npm run build:dual --workspace @u1in/shushi-image
+      - name: Smoke test standalone image exports
+        run: node packages/image/scripts/smoke-cli.js packages/image/dist/${{ matrix.executable }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shushi-image-${{ matrix.platform }}
+          path: packages/image/dist/${{ matrix.executable }}
+          if-no-files-found: error

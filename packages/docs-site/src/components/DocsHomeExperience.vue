@@ -4,12 +4,13 @@ import { withBase } from 'vuepress/client'
 import { shushi } from '@u1in/shushi-core'
 import { skillInstallPrompt } from '@u1in/shushi-skill/install-prompt'
 import { docScenarios } from '../navigation'
+import { cliQuickStart } from '../../../docs/src/cli-quick-start'
 import { katexQuickStart } from '../../../docs/src/katex-quick-start'
 import { mathjaxQuickStart } from '../../../docs/src/mathjax-quick-start'
 
 const resultHost = ref<HTMLElement>()
 const stageHost = ref<HTMLElement>()
-type InstallMethod = 'latex' | 'katex' | 'mathjax' | 'skill' | 'npm'
+type InstallMethod = 'latex' | 'katex' | 'mathjax' | 'skill' | 'npm' | 'cli'
 type CopySection = 'install' | 'usage'
 type InstallCopyState = CopySection | 'failed' | null
 type CopyTimer = { id?: number }
@@ -84,6 +85,7 @@ shushi('356 + 278', {
       { label: 'shushi API 参考', link: '/technical/api/shushi' },
     ],
   },
+  cli: cliQuickStart,
 }
 
 const activeInstallGuide = computed(() => installGuides[activeInstallMethod.value])
@@ -210,8 +212,7 @@ onBeforeUnmount(() => {
   <div class="docs-home-experience">
     <section class="docs-home-install" aria-labelledby="docs-home-install-title">
       <p class="docs-home-eyebrow">QUICK START</p>
-      <h2 id="docs-home-install-title">从排版环境开始，跑通第一个竖式</h2>
-      <p class="docs-home-lead">按环境选择接入方式；这里只给安装和最小调用，完整步骤放在教程，参数与命令放在参考。</p>
+      <h2 id="docs-home-install-title">生成第一个竖式</h2>
       <div class="docs-home-install-tabs" role="tablist" aria-label="接入方式">
         <button
           v-for="(guide, method) in installGuides"
@@ -385,7 +386,7 @@ onBeforeUnmount(() => {
 
 .docs-home-install-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
   width: min(100%, 72rem);
   margin-top: 0.55rem;
@@ -823,14 +824,6 @@ onBeforeUnmount(() => {
 
 .docs-home-result .grid-edge[data-style-token='addition.sum-bar'] {
   background: #4a5f78;
-}
-
-.docs-home-lead {
-  max-width: 55rem;
-  margin: 1rem 0 0;
-  color: var(--vp-c-text-mute);
-  font-size: 1rem;
-  line-height: 1.85;
 }
 
 .docs-home-feature-section {

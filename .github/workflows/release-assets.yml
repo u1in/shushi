@@ -17,12 +17,14 @@ concurrency:
   group: release-assets-${{ inputs.release_tag || github.event.release.tag_name }}
 
 jobs:
-  attach:
+  resolve:
     # LaTeX releases attach their files in latex.yml, including releases made by GITHUB_TOKEN.
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      tag: ${{ steps.target.outputs.tag }}
+      source_ref: ${{ steps.source.outputs.source_ref }}
+      build_image: ${{ steps.source.outputs.build_image }}
     steps:
       - name: Resolve release tag
         id: target
@@ -38,23 +40,62 @@ jobs:
         with:
           ref: refs/tags/${{ steps.target.outputs.tag }}
           persist-credentials: false
+      - name: Verify the package version and detect the image build
+        id: source
+        env:
+          RELEASE_TAG: ${{ steps.target.outputs.tag }}
+        run: |
+          version="$(jq -r '.version' packages/core/package.json)"
+          if [[ "$RELEASE_TAG" != "v$version" ]]; then
+            echo '::error::Release tag and package version do not match'
+            exit 1
+          fi
+          echo "source_ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ -f packages/image/scripts/smoke-cli.js ]]; then
+            echo 'build_image=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  image:
+    needs: resolve
+    if: needs.resolve.outputs.build_image == 'true'
+    uses: ./.github/workflows/image.yml
+    with:
+      source_ref: ${{ needs.resolve.outputs.source_ref }}
+
+  attach:
+    needs: [resolve, image]
+    if: >-
+      !cancelled() && needs.resolve.result == 'success' &&
+      (needs.image.result == 'success' || needs.image.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.resolve.outputs.source_ref }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Verify the package version
-        env:
-          RELEASE_TAG: ${{ steps.target.outputs.tag }}
-        run: |
-          node -e 'const version = require("./packages/core/package.json").version; if (process.env.RELEASE_TAG !== `v${version}`) { console.error("Release tag and package version do not match"); process.exit(1) }'
       - run: npm run build:mathjax
+      - uses: actions/download-artifact@v4
+        if: needs.resolve.outputs.build_image == 'true'
+        with:
+          pattern: shushi-image-*
+          path: image-assets
+          merge-multiple: true
       - name: Attach individual files to the existing release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ steps.target.outputs.tag }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          BUILD_IMAGE: ${{ needs.resolve.outputs.build_image }}
         run: |
-          gh release upload "$RELEASE_TAG" \
-            dist/mathjax/shushi-mathjax.js \
-            packages/latex/shushi.sty packages/latex/example.tex --clobber
+          assets=(dist/mathjax/shushi-mathjax.js packages/latex/shushi.sty packages/latex/example.tex)
+          if [[ "$BUILD_IMAGE" == true ]]; then
+            assets+=(image-assets/shushi-image-linux-x64 image-assets/shushi-image-windows-x64.exe)
+          fi
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber

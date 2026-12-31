@@ -1,5 +1,5 @@
 import { getGridElementRect, getGridTextAnchor, resolveGridMetrics, type GridScene } from '@u1in/shushi-grid'
-import { DEFAULT_EDGE_THICKNESS, getLineStyle, getTextStyle } from './svg-renderer-core'
+import { DEFAULT_EDGE_THICKNESS, getLineStyle, getTextStyle } from './grid-drawing'
 
 const escapeText = (text: string): string =>
   text.replace(/[\\{}$%#&_~^]|\s/gu, (character) => {

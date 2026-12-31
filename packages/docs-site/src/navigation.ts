@@ -42,6 +42,7 @@ export const docScenarios: DocScenarioGroup[] = [
       { label: '在网页或 Node.js 中生成竖式', link: '/tutorials/web-api' },
       { label: '在 KaTeX 公式中输入竖式', link: '/katex' },
       { label: '在 MathJax 网页中输入竖式', link: '/tutorials/mathjax' },
+      { label: '用 CLI 将宏导出为图片', link: '/tutorials/cli' },
     ],
   },
   {
@@ -81,6 +82,7 @@ const tutorialGroup = {
     { text: '网页与 Node.js 教程', link: '/tutorials/web-api' },
     { text: 'KaTeX 教程', link: '/katex' },
     { text: 'MathJax 网页教程', link: '/tutorials/mathjax' },
+    { text: 'CLI 图片导出教程', link: '/tutorials/cli' },
   ],
 }
 
@@ -89,6 +91,7 @@ const guideGroup = {
   collapsible: false,
   children: [
     { text: '操作指南总览', link: '/guides/' },
+    { text: '将宏导出为 SVG 或 PNG', link: '/guides/macro-image' },
     { text: '获取过程数据并播放步骤', link: '/guides/step-playback' },
     { text: '常见问题与排查', link: '/guides/troubleshooting' },
   ],

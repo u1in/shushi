@@ -39,6 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release_tag: ${{ steps.target.outputs.release_tag }}
+      source_ref: ${{ steps.image.outputs.source_ref }}
+      build_image: ${{ steps.image.outputs.build_image }}
     steps:
       - name: Resolve the source revision
         id: target
@@ -63,6 +65,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ steps.target.outputs.source_ref }}
+
+      - name: Detect the image build in the release source
+        id: image
+        if: steps.target.outputs.release_tag != ''
+        run: |
+          echo "source_ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ -f packages/image/scripts/smoke-cli.js ]]; then
+            echo 'build_image=true' >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-node@v4
         with:
@@ -104,9 +115,18 @@ jobs:
             dist/latex/shushi-mathjax.js
           if-no-files-found: error
 
-  publish:
-    if: needs.build.outputs.release_tag != ''
+  image:
     needs: build
+    if: needs.build.outputs.build_image == 'true'
+    uses: ./.github/workflows/image.yml
+    with:
+      source_ref: ${{ needs.build.outputs.source_ref }}
+
+  publish:
+    needs: [build, image]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.build.outputs.release_tag != '' &&
+      (needs.image.result == 'success' || needs.image.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -122,25 +142,36 @@ jobs:
           name: shushi-latex
           path: assets
 
+      - uses: actions/download-artifact@v4
+        if: needs.build.outputs.build_image == 'true'
+        with:
+          pattern: shushi-image-*
+          path: image-assets
+          merge-multiple: true
+
       - name: Publish LaTeX preview
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+          BUILD_IMAGE: ${{ needs.build.outputs.build_image }}
         run: |
           version="${RELEASE_TAG#latex-v}"
           asset="shushi-latex-$version"
           # 旧标签的源码可能尚无 MathJax 构建；保留旧版补发能力。
-          plugin_assets=()
+          optional_assets=()
           if [[ -f assets/shushi-mathjax.js ]]; then
-            plugin_assets+=("assets/shushi-mathjax.js")
+            optional_assets+=("assets/shushi-mathjax.js")
+          fi
+          if [[ "$BUILD_IMAGE" == true ]]; then
+            optional_assets+=(image-assets/shushi-image-linux-x64 image-assets/shushi-image-windows-x64.exe)
           fi
           if release=$(gh release view "$RELEASE_TAG" --json isDraft,assets); then
             # 重复触发发布或补发旧版本时，确保 ZIP、PDF 和两个单文件附件都存在。
             gh release upload "$RELEASE_TAG" \
               "assets/$asset.zip" "assets/$asset.pdf" \
               "assets/shushi.sty" "assets/example.tex" \
-              "${plugin_assets[@]}" --clobber
+              "${optional_assets[@]}" --clobber
             if [[ "$(jq -r .isDraft <<< "$release")" == true ]]; then
               gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
             fi
@@ -149,7 +180,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               "assets/$asset.zip" "assets/$asset.pdf" \
               "assets/shushi.sty" "assets/example.tex" \
-              "${plugin_assets[@]}" \
+              "${optional_assets[@]}" \
               --verify-tag --title "v$version" --prerelease --latest=false --notes-file "$RUNNER_TEMP/shushi-latex-notes.md"
           fi
 

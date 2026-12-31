@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import katex from 'katex'
 import { createKatexMacros } from '@u1in/shushi-core'
+import { cliQuickStart } from '../../docs/src/cli-quick-start'
 import { katexQuickStart } from '../../docs/src/katex-quick-start'
 import { mathjaxQuickStart } from '../../docs/src/mathjax-quick-start'
 import { createDocSidebar, docCategories, docHeroActions, docNavbar, docScenarios } from '../src/navigation'
@@ -37,6 +38,15 @@ const linkedMarkdownFiles = (filePath: string): string[] => {
 }
 
 describe('文档站导航', () => {
+  test('CLI 首页标签与教程使用相同的安装命令和直接传参示例', () => {
+    const homeSource = readFileSync(resolve(process.cwd(), 'src/components/DocsHomeExperience.vue'), 'utf8')
+    expect(homeSource).toContain('cli: cliQuickStart')
+    expect(cliQuickStart.links.some(({ link }) => link === '/tutorials/cli')).toBe(true)
+    const tutorial = readFileSync(routeToFile('/tutorials/cli'), 'utf8')
+    expect(tutorial).toContain(cliQuickStart.install)
+    expect(tutorial).toContain(cliQuickStart.usage)
+  })
+
   test('KaTeX 首页标签提供可渲染的算式示例和参考入口', () => {
     const homeSource = readFileSync(resolve(process.cwd(), 'src/components/DocsHomeExperience.vue'), 'utf8')
     expect(homeSource).toContain('katex: katexQuickStart')
@@ -137,6 +147,7 @@ describe('文档站导航', () => {
         join(docsRoot, 'latex.md'),
         join(docsRoot, 'tutorials/web-api.md'),
         join(docsRoot, 'tutorials/mathjax.md'),
+        join(docsRoot, 'tutorials/cli.md'),
       ]),
     )
 

@@ -1,0 +1,55 @@
+{
+  "name": "@u1in/shushi-image",
+  "version": "0.1.0",
+  "description": "在 Node.js 中将 Shushi 宏导出为 SVG 或 PNG。",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.6"
+  },
+  "bin": {
+    "shushi-image": "./src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src/*.js",
+    "src/index.d.ts",
+    "dist/macro-entry.js",
+    "dist/png-renderer.js",
+    "fonts",
+    "README.md"
+  ],
+  "scripts": {
+    "build:renderer": "node scripts/build-renderers.js",
+    "build:binaries": "npm run build:renderer && node scripts/build-binaries.js",
+    "build:dual": "npm run build:renderer && node scripts/build-binaries.js --dual-only",
+    "build:png": "npm run build:renderer && node scripts/build-binaries.js --png-only",
+    "pretest": "npm run build:renderer",
+    "test": "node --test test/*.test.js",
+    "prepack": "npm run build:renderer",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@u1in/shushi-core": "^5.6.0",
+    "canvaskit-wasm": "0.43.1",
+    "color": "^4.2.3"
+  },
+  "devDependencies": {
+    "@types/color": "^4.2.1",
+    "pngjs": "^7.0.0",
+    "rolldown": "^1.2.15"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/u1in/shushi.git",
+    "directory": "packages/image"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

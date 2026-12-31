@@ -1,7 +1,7 @@
 /** DOM + CSS grid renderer: draws a GridScene without knowing any operation rules. */
 import { getGridElementRect, getGridTextAnchor, resolveGridMetrics } from '@u1in/shushi-grid'
 import type { GridElement, GridMetrics, GridScene } from '@u1in/shushi-grid'
-import { DEFAULT_EDGE_THICKNESS, SVG_DEFAULT_FONT_FAMILY, getLineStyle, getTextStyle } from './svg-renderer-core'
+import { DEFAULT_EDGE_THICKNESS, DEFAULT_RENDER_FONT_FAMILY, getLineStyle, getTextStyle } from './grid-drawing'
 
 const setStyleToken = (node: HTMLElement, styleToken: string | undefined): void => {
   if (styleToken) node.dataset.styleToken = styleToken
@@ -67,7 +67,7 @@ const renderDomElement = (parent: HTMLElement, element: GridElement, scene: Grid
     node.style.fontWeight = String(textStyle.fontWeight)
     node.style.lineHeight = '1'
     // 文本可覆盖场景字体；把场景默认值也写到文字节点，避免宿主 CSS 覆盖继承变量后字体选择失效。
-    node.style.fontFamily = element.content.fontFamily ?? scene.fontFamily ?? SVG_DEFAULT_FONT_FAMILY
+    node.style.fontFamily = element.content.fontFamily ?? scene.fontFamily ?? DEFAULT_RENDER_FONT_FAMILY
     setElementId(node, element)
     parent.appendChild(node)
     return

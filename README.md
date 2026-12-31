@@ -130,6 +130,7 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 | 在 Overleaf / LaTeX 文档中排版竖式   | [原生 LaTeX 教程](https://u1in.github.io/shushi/doc/latex.html)                               |
 | 在 MathJax 4 网页公式中输入竖式      | [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html)                      |
 | 在网页或 Node.js 中生成、渲染竖式    | [网页与 Node.js 教程](https://u1in.github.io/shushi/doc/tutorials/web-api.html)               |
+| 用 CLI 将宏导出为 SVG 或 PNG         | [CLI 图片导出教程](https://u1in.github.io/shushi/doc/tutorials/cli.html)                      |
 | 控制运算步骤显示、获取过程数据并播放 | [操作指南：过程数据与步骤播放](https://u1in.github.io/shushi/doc/guides/step-playback.html)   |
 | 排查输入、渲染或宏源码问题           | [操作指南：常见问题与排查](https://u1in.github.io/shushi/doc/guides/troubleshooting.html)     |
 | 查阅门户、宏和渲染 API               | [参考总览](https://u1in.github.io/shushi/doc/reference/)                                      |
@@ -143,6 +144,7 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 | 文档与题库排版  | 在 LaTeX 文档中直接输入算式或手写网格宏，随正文排版。                                                                                      |
 | 交互教学页面    | 用网页 API 挂载 DOM 或 SVG 竖式，逐步播放进位、借位、部分积和试商。                                                                        |
 | SSR、导出与截图 | 用 `svg-string` 模式在 Node.js 中生成 SVG 字符串，支持嵌入内置字体。                                                                       |
+| 命令行图片导出  | `shushi-image` 接收宏源码参数，省略参数时从标准输入读取，从标准输出导出 SVG 或 PNG。                                                       |
 | 检查与二次编辑  | 从返回结果读取过程数据 `computation`、可编辑宏源码 `source`、场景 `scene` 和 AST 检查器 `inspection`。                                     |
 | AI Agent 接入   | 安装 `u1in-shushi` Skill：`把这个技能装到你自己身上，装完确认它能用：https://github.com/u1in/shushi/tree/skill-release/skills/u1in-shushi` |
 

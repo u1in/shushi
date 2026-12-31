@@ -2,7 +2,7 @@
 name: u1in-shushi
 description: Use when a task needs @u1in/shushi-core to calculate or play back vertical arithmetic, write or edit grid macros, inspect GridScene, or render Shushi in LaTeX, DOM, or SVG.
 metadata:
-  version: 1.7.0
+  version: 1.8.0
 ---
 
 # `u1in-shushi` Skill
@@ -15,6 +15,7 @@ metadata:
 - 在 KaTeX 公式中使用竖式时，安装 `katex` 与核心包，将 `createKatexMacros()` 传给 `macros`，使用 `\shushi{...}` 或 `\shushiMacro{...}`；见[安装参考](references/installation.md)。
 - 在 MathJax 4 网页公式中使用竖式时，加载独立 `shushi-mathjax.js`，使用 `\shushi{356+278}` 或 `\shushiMacro{...}`；安装和限制见[安装参考](references/installation.md)。
 - 需要网页或 Node.js 竖式时，使用 `shushi()` 或 `shushiCore()` 输出 DOM/SVG。
+- 将宏导出为 SVG 或 PNG 时，使用 `@u1in/shushi-image` 的 API 或 `shushi-image` 命令。CLI 接收宏源码参数，支持用 `--config` 读取 JSON 配置。参见[CLI 图片导出教程](https://u1in.github.io/shushi/doc/tutorials/cli.html)。
 - 用户给出算式时调用 `shushi(expression, options?)`。普通加减乘从左到右计算，乘号也接受 `*`、`x`、`X`。长除法单独输入，如 `10230 ÷ 25` 或 `10230 / 25`。短除法的 `|48` 表示质因数分解，`|12 18` 表示自动试除求公因数，`(13)2` 表示转为二进制。
 - 请求已经结构化或明确要求指定短除法除数等细节时，调用 `shushiCore(request)`。结构化长除法使用 `divisor` 和 `dividend`，底层 `computeDivision` 的位置参数也按除数、被除数顺序传入。
 - 只取计算过程时使用 `compute*`；从计算过程生成源码时使用 `create*MacroSource`；手写宏使用 `compileMacro`；已有 `GridScene` 时可直接用对应渲染器。
