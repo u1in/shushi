@@ -43,6 +43,16 @@ Shushi 是一个竖式生成与排版工具：输入算式或网格宏，保留�
 
 ## 快速开始
 
+用 CLI 把宏源码导出为图片时，将宏放在引号里作为一个参数传入。双格式程序默认输出 SVG。
+
+```sh
+npm install -g @u1in/shushi-image
+shushi-image "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.svg
+shushi-image --format png "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.png
+```
+
+也可使用独立可执行文件。用 `--config image.json` 复用格式和字体设置，省略宏参数时从标准输入读取。[独立程序下载](https://github.com/u1in/shushi/releases) · [CLI 教程](https://u1in.github.io/shushi/doc/tutorials/cli.html) · [导出指南](https://u1in.github.io/shushi/doc/guides/macro-image.html)
+
 ### 1. 在 Overleaf 或 LaTeX 文档中排版竖式
 
 环境：LaTeX 2022-06-01 或更新版本，支持 pdfLaTeX、XeLaTeX、LuaLaTeX。
@@ -120,23 +130,6 @@ const { computation, source, scene, rendered } = shushi('356 + 278', {
 ```
 
 通过本地 HTTP 服务打开网页，即可看到加法竖式。插件与 MathJax 本身需要分别加载；手写宏、更多算式和使用限制见 [MathJax 教程](https://u1in.github.io/shushi/doc/tutorials/mathjax.html)。
-
-### 5. 用 CLI 将宏导出为 SVG 或 PNG
-
-通过 npm 安装 `shushi-image`。也可下载独立程序，运行时用实际的可执行文件路径替换示例中的 `shushi-image`。[GitHub Releases](https://github.com/u1in/shushi/releases)
-
-```sh
-npm install -g @u1in/shushi-image
-```
-
-把宏源码放在引号里作为一个参数传入，用 `>` 保存生成的图片。双格式 CLI 默认导出 SVG。
-
-```sh
-shushi-image "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.svg
-shushi-image --format png "3,5,6;+,[2,RB(1)],[7,RB(1)],8;LN;6,3,4;" > result.png
-```
-
-用 `--config image.json` 复用格式和字体设置。省略宏源码参数时，命令从标准输入读取宏。更多用法见 [CLI 图片导出教程](https://u1in.github.io/shushi/doc/tutorials/cli.html)和[图片导出指南](https://u1in.github.io/shushi/doc/guides/macro-image.html)。
 
 ## 文档入口
 
