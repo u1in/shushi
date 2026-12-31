@@ -1,6 +1,6 @@
 {
   "name": "@u1in/shushi",
-  "description": "把加减乘除的每一步排成可编辑、可播放的教学竖式：支持原生 LaTeX、KaTeX、MathJax、网页 DOM/SVG 与网格宏。",
+  "description": "把加减乘除的每一步排成可编辑、可播放的教学竖式。支持原生 LaTeX、KaTeX、MathJax、网页 DOM/SVG 与网格宏，可用 CLI 将宏导出为 SVG 或 PNG。",
   "author": "u1in <u1in@qq.com>",
   "license": "MIT",
   "repository": {

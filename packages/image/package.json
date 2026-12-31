@@ -1,7 +1,7 @@
 {
   "name": "@u1in/shushi-image",
   "version": "0.2.0",
-  "description": "在 Node.js 中将 Shushi 宏导出为 SVG 或 PNG。",
+  "description": "提供 Node.js API 和 shushi-image CLI，将 Shushi 网格宏导出为 SVG 或 PNG。",
   "type": "module",
   "license": "MIT",
   "engines": {
